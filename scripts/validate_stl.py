@@ -2,8 +2,9 @@
 STL Validation Script
 ======================
 Loads an STL file with trimesh and runs a battery of quality checks:
-watertightness, valid volume, bounding box, triangle count, surface area,
-and volume. Optionally repairs the mesh and exports the fixed version.
+watertightness, valid volume, connected-component count, bounding box,
+triangle count, surface area, and volume. Optionally repairs the mesh and
+exports the fixed version.
 
 Usage (standalone):
     python -m scripts.validate_stl model.stl
@@ -29,6 +30,69 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 
+def _face_component_count(mesh) -> int:
+    """Count face-connected shells (point contact does not join two solids)."""
+
+    import trimesh
+
+    components = trimesh.graph.connected_components(
+        mesh.face_adjacency,
+        nodes=np.arange(len(mesh.faces)),
+    )
+    return len(components)
+
+
+def _update_geometry_metrics(report: "ValidationReport", mesh) -> None:
+    """Refresh every mesh-derived field after loading or repairing."""
+
+    report.triangle_count = len(mesh.faces)
+    report.vertex_count = len(mesh.vertices)
+    report.is_watertight = bool(mesh.is_watertight)
+    report.is_volume = bool(mesh.is_volume)
+    report.component_count = _face_component_count(mesh)
+    report.surface_area = float(mesh.area)
+    try:
+        report.volume = float(mesh.volume)
+    except Exception:
+        report.volume = 0.0
+
+    bbox = mesh.bounding_box.bounds
+    report.bbox_min = tuple(np.round(bbox[0], 4).tolist())
+    report.bbox_max = tuple(np.round(bbox[1], 4).tolist())
+    report.bbox_size = tuple(np.round(bbox[1] - bbox[0], 4).tolist())
+    try:
+        report.euler_number = int(mesh.euler_number)
+    except Exception as exc:
+        report.euler_number = None
+        logger.debug("Could not compute euler_number: %s", exc)
+    try:
+        report.edges_total = len(mesh.edges)
+    except Exception as exc:
+        report.edges_total = 0
+        logger.debug("Could not compute edge count: %s", exc)
+
+
+def _add_quality_findings(report: "ValidationReport", mesh) -> None:
+    """Populate warnings/errors for the final mesh state."""
+
+    if not report.is_volume:
+        report.warnings.append("Mesh is not a valid volume - volume may be inaccurate")
+    if not report.is_watertight:
+        report.warnings.append("Mesh is not watertight (has holes/gaps)")
+    if report.triangle_count < 4:
+        report.warnings.append(f"Very low triangle count ({report.triangle_count})")
+    if report.surface_area <= 0:
+        report.errors.append("Surface area is zero or negative")
+    try:
+        degen_count = int((mesh.area_faces < 1e-10).sum())
+        if degen_count > 0:
+            report.warnings.append(
+                f"{degen_count} degenerate (zero-area) triangles detected"
+            )
+    except Exception as exc:
+        logger.debug("Could not check degenerate triangles: %s", exc)
+
+
 # ---------------------------------------------------------------------------
 # Data Classes
 # ---------------------------------------------------------------------------
@@ -45,6 +109,7 @@ class ValidationReport:
     is_watertight: bool = False
     is_volume: bool = False
     is_empty: bool = True
+    component_count: int = 0
 
     # Metrics
     triangle_count: int = 0
@@ -79,6 +144,7 @@ class ValidationReport:
             "passed": self.passed,
             "watertight": self.is_watertight,
             "volume_valid": self.is_volume,
+            "components": self.component_count,
             "triangles": self.triangle_count,
             "vertices": self.vertex_count,
             "surface_area": round(self.surface_area, 4),
@@ -145,65 +211,10 @@ def validate_stl(
 
     report.is_empty = False
 
-    # --- Geometry metrics --------------------------------------------------
-    report.triangle_count = len(mesh.faces)
-    report.vertex_count = len(mesh.vertices)
-    report.is_watertight = bool(mesh.is_watertight)
-    report.is_volume = bool(mesh.is_volume)
-    report.surface_area = float(mesh.area)
-
-    if mesh.is_volume:
-        report.volume = float(mesh.volume)
-    else:
-        report.warnings.append(
-            "Mesh is not a valid volume - volume may be inaccurate"
-        )
-        try:
-            report.volume = float(mesh.volume)
-        except Exception:
-            report.volume = 0.0
-
-    # Bounding box
-    bbox = mesh.bounding_box.bounds  # (2, 3) array: [[min], [max]]
-    report.bbox_min = tuple(np.round(bbox[0], 4).tolist())
-    report.bbox_max = tuple(np.round(bbox[1], 4).tolist())
-    report.bbox_size = tuple(
-        np.round(bbox[1] - bbox[0], 4).tolist()
-    )
-
-    # Euler number
     try:
-        report.euler_number = int(mesh.euler_number)
+        _update_geometry_metrics(report, mesh)
     except Exception as exc:
-        logger.debug("Could not compute euler_number: %s", exc)
-
-    # Edge count
-    try:
-        report.edges_total = len(mesh.edges)
-    except Exception as exc:
-        logger.debug("Could not compute edge count: %s", exc)
-
-    # --- Quality checks ----------------------------------------------------
-    if not report.is_watertight:
-        report.warnings.append("Mesh is not watertight (has holes/gaps)")
-
-    if report.triangle_count < 4:
-        report.warnings.append(
-            f"Very low triangle count ({report.triangle_count})"
-        )
-
-    if report.surface_area <= 0:
-        report.errors.append("Surface area is zero or negative")
-
-    # Degenerate triangle check (near-zero-area faces)
-    try:
-        degen_count = int((mesh.area_faces < 1e-10).sum())
-        if degen_count > 0:
-            report.warnings.append(
-                f"{degen_count} degenerate (zero-area) triangles detected"
-            )
-    except Exception as exc:
-        logger.debug("Could not check degenerate triangles: %s", exc)
+        report.errors.append(f"Could not compute mesh metrics: {exc}")
 
     # --- Repair ------------------------------------------------------------
     if fix:
@@ -220,16 +231,25 @@ def validate_stl(
             mesh.export(str(output_path))
             report.repaired = True
             report.repaired_path = str(output_path)
-            report.is_watertight = bool(mesh.is_watertight)
-            report.is_volume = bool(mesh.is_volume)
+            _update_geometry_metrics(report, mesh)
             logger.info("Repaired mesh saved to %s", output_path)
         except Exception as exc:
             report.errors.append(f"Repair failed: {exc}")
 
+    # Findings describe the final in-memory mesh (repaired when --fix ran).
+    _add_quality_findings(report, mesh)
+
     # --- Overall verdict ---------------------------------------------------
+    if report.component_count != 1:
+        report.errors.append(
+            "Mesh has "
+            f"{report.component_count} disconnected components; expected exactly 1"
+        )
+
     report.passed = (
         report.is_watertight
         and report.is_volume
+        and report.component_count == 1
         and report.triangle_count >= 4
         and report.surface_area > 0
         and len(report.errors) == 0
@@ -272,6 +292,11 @@ def print_report(report: ValidationReport) -> None:
 
     table.add_row("Watertight", str(report.is_watertight), _yn(report.is_watertight))
     table.add_row("Valid Volume", str(report.is_volume), _yn(report.is_volume))
+    table.add_row(
+        "Connected Components",
+        str(report.component_count),
+        _yn(report.component_count == 1),
+    )
     table.add_row("Triangles", f"{report.triangle_count:,}", "")
     table.add_row("Vertices", f"{report.vertex_count:,}", "")
     table.add_row("Surface Area", f"{report.surface_area:,.4f}", "")

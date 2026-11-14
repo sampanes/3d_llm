@@ -21,8 +21,68 @@ class ValidateStlTests(unittest.TestCase):
             self.assertTrue(report.passed)
             self.assertTrue(report.is_watertight)
             self.assertTrue(report.is_volume)
+            self.assertEqual(report.component_count, 1)
+            self.assertEqual(report.summary_dict()["components"], 1)
             for axis in report.bbox_size:
                 self.assertAlmostEqual(axis, 10.0, places=3)
+
+    def test_disconnected_watertight_bodies_fail(self):
+        import trimesh
+
+        with tempfile.TemporaryDirectory() as d:
+            stl = Path(d) / "two_boxes.stl"
+            left = trimesh.creation.box(extents=(2.0, 2.0, 2.0))
+            right = left.copy()
+            right.apply_translation((5.0, 0.0, 0.0))
+            trimesh.util.concatenate((left, right)).export(str(stl))
+
+            report = validate_stl(stl)
+
+            self.assertTrue(report.is_watertight)
+            self.assertTrue(report.is_volume)
+            self.assertEqual(report.component_count, 2)
+            self.assertFalse(report.passed)
+            self.assertTrue(
+                any("disconnected components" in error for error in report.errors)
+            )
+
+    def test_point_contact_does_not_merge_two_printable_solids(self):
+        import trimesh
+
+        with tempfile.TemporaryDirectory() as d:
+            stl = Path(d) / "corner_touch.stl"
+            first = trimesh.creation.box(extents=(2.0, 2.0, 2.0))
+            second = first.copy()
+            second.apply_translation((2.0, 2.0, 2.0))
+            trimesh.util.concatenate((first, second)).export(stl)
+
+            report = validate_stl(stl)
+
+            self.assertEqual(report.component_count, 2)
+            self.assertFalse(report.passed)
+
+    def test_repair_refreshes_report_metrics_from_repaired_mesh(self):
+        import numpy as np
+        import trimesh
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            broken_path = root / "broken.stl"
+            fixed_path = root / "fixed.stl"
+            broken = trimesh.creation.box(extents=(3.0, 4.0, 5.0))
+            broken.update_faces(np.arange(len(broken.faces)) != 0)
+            broken.remove_unreferenced_vertices()
+            broken.export(broken_path)
+
+            report = validate_stl(broken_path, fix=True, output_path=fixed_path)
+            repaired = trimesh.load_mesh(fixed_path, force="mesh")
+
+            self.assertTrue(report.repaired)
+            self.assertEqual(report.triangle_count, len(repaired.faces))
+            self.assertEqual(report.vertex_count, len(repaired.vertices))
+            self.assertAlmostEqual(report.surface_area, repaired.area)
+            self.assertAlmostEqual(report.volume, repaired.volume)
+            self.assertEqual(report.component_count, 1)
 
     def test_empty_file_fails_with_error(self):
         with tempfile.TemporaryDirectory() as d:
