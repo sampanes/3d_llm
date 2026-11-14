@@ -33,7 +33,8 @@ World frame = the user's `mockup.blend`: X right, Y back (screen hangs at -Y), Z
 | Square head in cup pocket, thumbscrew + 8 mm lip nut | good | fit test 2026-11-10 |
 | #8 pilot / clearance | 3.6 / 4.6 | gear3d planetary fidget |
 | Other screw joints | #8-32 machine screw + captive hex nut (8.7 AF, 3.2 thick) | user 2026-11-11: through-bolt into a nut, not self-tapping ("I find that satisfying"); the eight spine pockets have the newer dimensions below |
-| Spine hex hardware, all 8 pockets | head measured 10.9 AF x 4.5 tall; rod measured about 6.1; model 11.3 AF x 4.8 deep with a 0.6 opening lead-in and 6.8 through-bore | user 2026-11-14; this revision changes only the spine and coupon. Separately record 11.1 AF x 5.5 deep for later mating hardware, and update the other parts one at a time |
+| Spine hex hardware, all 8 pockets | head measured 10.9 AF x 4.5 tall; rod measured about 6.1; model 11.3 AF x 4.8 deep with a 0.6 opening lead-in and 6.8 through-bore | user 2026-11-14; this row remains the head geometry. The 11.1 AF x 5.5 mating nut is now parameterized separately for the lugs below; update the remaining parts one at a time |
+| Spine-to-lug nuts, 4 pockets | nut measured 11.1 AF x 5.5 tall; coupon-selected pocket 11.3 AF, 3.0 capture depth, 6.8 through-bore, 18 x 3 downward collar | user 2026-11-14: the middle coupon feels good for both nut and bolt. The nut may protrude; preserve the original 6 mm flange as its load-bearing roof |
 | Printed threads | M12 x 1.75, BOSL2 $slop 0.15 | test knob + lock bolt printed 2026-11-10: runs smooth |
 
 ## Parts (print orientation, supports)
@@ -42,9 +43,9 @@ World frame = the user's `mockup.blend`: X right, Y back (screen hangs at -Y), Z
 | --- | --- | --- | --- |
 | mount | 1 | front face down, tree supports (the click block's channel lips are a 12 mm flat overhang at 12.5 mm; Studio flags it as a floating cantilever) | click-in block + two rails + deck over the tongue + front cheek + 8 mm stub axle; 2 hex nuts slide into the rails' outer faces |
 | rear_cheek | 1 | flat | M12 thread for the axle bolt, arc slot for the lock, crossbar bolted to both rail ends (2 #8 x 3/4 + nuts) |
-| lug_front, lug_rear | 1 + 1 | flat, bearing face down | 608 each; rear has the lock boss (M12). 2 #8 x 3/4 each, head under the flange, nut sunk in the spine top |
+| lug_front, lug_rear | 1 + 1 | flat, bearing face down | 608 each; rear has the lock boss (M12). The spine captures two bolt heads per lug; each 6.1 shank passes down through a 6.8 bore into an 11.3 AF nut collar under the flange. Print/test `lug_front` first |
 | spine | 1 | upside down, no supports | drone-frame style (user 2026-11-12: "not so blocky and boring"): waisted bar, 7 diamond windows (45 deg, self-supporting), swept ear wings; all 8 top-opening hex pockets use the 2026-11-14 measured hardware. v2 (2026-11-13, folds flat): pivots at x +-56 front, +-29 back, full-depth gusset under the front wings |
-| spine_hex_coupon | 1 test only | pocket openings down, matching the spine | left-to-right: 11.1 / 11.3 / 11.5 AF for the 10.9 mm hardware; print this first and select the smallest reliable fit |
+| spine_hex_coupon | 1 test only | pocket openings down, matching the spine | left-to-right: 11.1 / 11.3 / 11.5 AF. Physical result 2026-11-14: middle 11.3 feels good for both nut and bolt; 4.8 depth leaves the bolt head barely shy, while the taller nut would need more depth to sit shy |
 | arm | 4 | flat | tapered (28 -> 20), knuckle bore 11.5 on the spigot, window, side flutes, #8 slot 45..145 from the pivot |
 | cup_front_r/l | 1 + 1 | on the outer wall | rounded shelf + side wall that ramps down by 18 mm (ports start at 19); #8 nut in the shelf top |
 | cup_back_r/l | 1 + 1 | on the outer wall | rounded shelf, side + back walls that swoop up to the lip, lip with a printed nut + thumbscrew; #8 nut in the shelf top |
@@ -97,8 +98,10 @@ fit coupon first, then reprint the 8 knobs (the 2026-11-13 gold SHCS knobs are s
 Listed at Home Depot (checked 2026-11-13): 3/4 in = Everbilt 35642 Phillips hex 25-pack
 (homedepot.com/p/203437537), 806402 zinc 50-pack (/p/204283034), Everbilt 810811 slotted hex
 8-pack (/p/204791404); 1 in = Prime-Line slotted indented hex 100-pack (seen in search, listing
-not confirmed). Need: 3/4 in x 10 (4 lug, 2 rear cheek, 4 hinge), 1 in x 4 (cups), 14 hex nuts.
-Lug and cheek screws can be any head (round counterbores, turned with a driver).
+not confirmed). The four new spine-to-lug bolts are approximately 1 in / 25 mm for the measured
+6.1 mm shank hardware; confirm the exact standard and length against the physical bolt. The old
+list still applies to unchanged joints: 3/4 in x 6 (2 rear cheek, 4 hinge), 1 in x 4 (cups), plus
+their #8 nuts. Cheek screws can use any head (round counterbores, turned with a driver).
 Also still to print: a second thumbscrew + lip_nut pair (only the orange fit-test pair exists).
 
 ## Folding (user 2026-11-13: "folds smaller")
@@ -133,10 +136,13 @@ Clearance rules in `assembly.py` (pairs whose bounding boxes never come within 5
 that rolls >= 0.5 mm over the full +-12 deg sweep, except the designed gaps: rear cheek vs
 rear lug and lock bolt >= 0.1, mount vs front lug >= 0.3. The laptop stand-in may touch the
 cups, cup bolt heads and thumbscrew tips (contact, no overlap) and must stay >= 1 mm from
-everything else. Bearings, pins and screws are not modelled.
+everything else. Bearings, pins and screws are not modelled; the four new lug nuts are modelled
+at their measured 11.1 AF x 5.5 envelope so their downward protrusion is included in the sweep.
 
 ## Open checks
 
 - Arm head vs the floor: WRONG at first (3 mm relief); fixed by the rails + deck redesign, see "Arm head".
 - Printed M12 threads: checked 2026-11-10, the test knob runs smooth on the lock bolt
-  (PLA, 0.20 mm layers). No open checks remain before printing the full set.
+  (PLA, 0.20 mm layers).
+- Lug nut width: resolved by physical coupon at `LUG_NUT_POCKET_AF = 11.3`; print/test
+  `lug_front` in its horizontal-pocket orientation before `lug_rear`.

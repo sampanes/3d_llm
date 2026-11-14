@@ -13,8 +13,12 @@ P = json.loads((HERE / "params.json").read_text(encoding="utf-8"))
 R_BRG1 = P["R_BRG0"] + P["BRG_W"]
 R_CHEEK0 = R_BRG1 + P["BRG_PROUD"]
 R_CHEEK1 = R_CHEEK0 + P["R_CHEEK_T"]
+F_LUG0 = P["F_BRG0"] + P["BRG_PROUD"]
+F_LUG1 = F_LUG0 + P["LUG_T"]
 R_LUG1 = R_CHEEK0 - 0.2
 R_LUG0 = R_LUG1 - P["LUG_T"]
+F_SCREW_Y = (F_LUG1 + P["F_FLANGE_Y1"]) / 2
+R_SCREW_Y = (P["R_FLANGE_Y0"] + R_LUG0) / 2
 ZR = P["Z_ROLL"]
 T0 = math.radians(P["LOCK_THETA0"])
 BOSS = (P["LOCK_RS"] * math.cos(T0), ZR + P["LOCK_RS"] * math.sin(T0))
@@ -59,8 +63,8 @@ def Rz(deg):
 PRINT = {
     "mount":        (Rx(90),  1, "front face down (as the original block); tree supports for the channel lips"),
     "rear_cheek":   (Rx(90),  1, "flat, front face down"),
-    "lug_front":    (Rx(90),  1, "flat, bearing face down"),
-    "lug_rear":     (Rx(-90), 1, "flat, bearing face down"),
+    "lug_front":    (Rx(90),  1, "bearing face down; nut collars print horizontally with point-up hex roofs"),
+    "lug_rear":     (Rx(-90), 1, "bearing face down; nut collars print horizontally with point-up hex roofs"),
     "spine":        (Rx(180), 1, "upside down (top face on the bed); diamond windows need no support"),
     "spine_hex_coupon": (Rx(180), 1, "pocket openings on the same bed face as the spine; test before reprinting spine"),
     "arm":          (np.eye(4), 4, "flat, knuckle on the bed"),
@@ -75,7 +79,11 @@ PRINT = {
     "thumbscrew":   (Rx(180), 2, "knob down; 4 x 30.15 pin core"),
     "lip_nut":      (np.eye(4), 2, "flat"),
 }
-REFERENCE = {"laptop_dummy": np.eye(4), "armhead_dummy": np.eye(4)}   # not printed; only for the clearance sweep
+REFERENCE = {
+    "laptop_dummy": np.eye(4),
+    "armhead_dummy": np.eye(4),
+    "lug_nut_dummy": np.eye(4),
+}   # not printed; only for the clearance sweep
 
 
 def cup_bolts():
@@ -115,6 +123,10 @@ def instances():
         "laptop": ("laptop_dummy", np.eye(4), True),
         "armhead": ("armhead_dummy", np.eye(4), False),
     }
+    nut_z = SB - P["FLANGE_T"] - P["LUG_NUT_HARDWARE_H"]
+    for row, y in (("front", F_SCREW_Y), ("rear", R_SCREW_Y)):
+        for side, x in (("left", -8), ("right", 8)):
+            inst[f"lug_nut_{row}_{side}"] = ("lug_nut_dummy", T(x, y, nut_z), True)
     geo, pv, cb = arm_geometry(), pivots(), cup_bolts()
     for k in ("fr", "fl", "br", "bl"):
         ang, _ = geo[k]

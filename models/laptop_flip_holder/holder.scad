@@ -43,6 +43,7 @@ H_BACK = SHELF_T + LIP_GAP + LIP_T;    // back cup height above the arm top
 KN8_H_HINGE = KNOB8_FLOOR_HINGE + SHCS8_HEAD_H + 0.3;
 KN8_H_CUP = KNOB8_FLOOR_CUP + SHCS8_HEAD_H + 0.3;
 NUT8_D = (NUT8_AF + NUT8_CLR) / cos(30);
+LUG_NUT_D = LUG_NUT_POCKET_AF / cos(30);
 AX_TIP = R_BRG1 - (R_BRG0 + 0.3);
 AX_HEAD = 10.5;
 LK_THREAD = R_CHEEK1 - R_LUG0;        // starts 0.2 inside the boss, head stops 0.2 off the cheek
@@ -184,6 +185,25 @@ module lug_plate_2d() hull() {
     translate([0, Z_ROLL]) circle(r = LUG_R);
     translate([-LUG_HW, Z_ROLL]) square([2 * LUG_HW, SB - Z_ROLL]);
 }
+module lug_nut_collar(x, y) {
+    assert((LUG_NUT_COLLAR_D - LUG_NUT_D) / 2 >= 2,
+           "lug nut collar needs at least 2 mm wall at the hex corners");
+    assert(16 - LUG_NUT_POCKET_AF >= 4,
+           "paired lug nut pockets need at least a 4 mm center web");
+    assert((LUG_NUT_POCKET_AF - LUG_NUT_BORE) / 2 >= 2,
+           "lug nut needs at least a 2 mm bearing land around the bore");
+    translate([x, y, SB - FLANGE_T - LUG_NUT_COLLAR_H])
+        cylinder(d = LUG_NUT_COLLAR_D, h = LUG_NUT_COLLAR_H + E, $fn = 48);
+}
+module lug_nut_pocket(x, y) {
+    assert(LUG_NUT_POCKET_DEPTH <= LUG_NUT_COLLAR_H,
+           "lug nut pocket must stay inside the collar so the flange remains intact");
+    z0 = SB - FLANGE_T - LUG_NUT_COLLAR_H;
+    translate([x, y, z0 - E])
+        cylinder(d = LUG_NUT_BORE, h = LUG_NUT_COLLAR_H + FLANGE_T + 2 * E, $fn = 32);
+    translate([x, y, z0 - E]) rotate([0, 0, LUG_NUT_ROT])
+        cylinder(d = LUG_NUT_D, h = LUG_NUT_POCKET_DEPTH + E, $fn = 6);
+}
 module lug(front) {
     y0 = front ? F_LUG0 : R_LUG0;
     y1 = y0 + LUG_T;
@@ -194,6 +214,9 @@ module lug(front) {
         union() {
             along_y(y0, y1) lug_plate_2d();
             translate([-LUG_HW, fy0, SB - FLANGE_T]) cube([2 * LUG_HW, fy1 - fy0, FLANGE_T]);
+            // The nut points down in the assembly.  Its shallow collar captures rotation
+            // while leaving the original 6 mm flange intact as the load-bearing roof.
+            for (sx = [-1, 1]) lug_nut_collar(sx * 8, sy);
             if (!front) {
                 // web kept high near the axis: a hull from the hub came 0.3 mm from the rib at full roll
                 along_y(y0, y1) hull() { translate([10, Z_ROLL]) circle(r = 8); translate(BOSS) circle(r = TAB_R); }
@@ -212,8 +235,7 @@ module lug(front) {
             translate([BOSS[0], y0 - E, BOSS[1]]) rotate([-90, 0, 0]) m12_int(BOSS_Y1 - y0 + 2 * E);
         }
         for (sx = [-1, 1]) {
-            translate([sx * 8, sy, SB - FLANGE_T - E]) cylinder(d = CLEAR_8, h = FLANGE_T + 2 * E, $fn = 24);
-            translate([sx * 8, sy, SB - FLANGE_T - E]) cylinder(d = HEAD_8, h = 3, $fn = 32);
+            lug_nut_pocket(sx * 8, sy);
         }
     }
 }
@@ -434,6 +456,11 @@ module armhead_dummy() union() {
     translate([-HUB_T / 2, BRACKET[0], BRACKET[2]]) cube([HUB_T, BRACKET[1] - BRACKET[0], BRACKET[3] - BRACKET[2]]);
 }
 
+// Real-size nut envelope for the motion sweep only.  The four instances are
+// placed under the lug flanges by layout.py; this is not a printable part.
+module lug_nut_dummy() rotate([0, 0, LUG_NUT_ROT])
+    cylinder(d = LUG_NUT_HARDWARE_AF / cos(30), h = LUG_NUT_HARDWARE_H, $fn = 6);
+
 // ---------------- dispatch ----------------
 module part_by_name(PART) {
 if (PART == "mount") mount();
@@ -455,6 +482,7 @@ else if (PART == "thumbscrew") thumbscrew();
 else if (PART == "lip_nut") lip_nut();
 else if (PART == "laptop_dummy") laptop_dummy();
 else if (PART == "armhead_dummy") armhead_dummy();
+else if (PART == "lug_nut_dummy") lug_nut_dummy();
 else if (PART == "echo") echo(SB = SB, ST = ST, PAD_TOP = PAD_TOP, BOSS = BOSS,
                               KN8 = [KN8_H_HINGE, KN8_H_CUP], AX_TIP = AX_TIP, LK_THREAD = LK_THREAD);
 }
