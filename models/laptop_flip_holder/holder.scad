@@ -323,7 +323,8 @@ module arm() difference() {
         slab(SPINE_H, EDGE_R, EDGE_R, chb = true) arm_body_2d();
     }
     translate([0, 0, -1]) cylinder(d = KNUCKLE_BORE, h = SPINE_H + 2);
-    hull() for (r = [SLOT_R0, SLOT_R1]) translate([r, 0, -1]) cylinder(d = SLOT8_W, h = SPINE_H + 2, $fn = 24);
+    hull() for (r = [ARM_SLOT_R0, ARM_SLOT_R1])
+        translate([r, 0, -1]) cylinder(d = ARM_SLOT_W, h = SPINE_H + 2, $fn = 24);
     hull() { translate([25, 0, -1]) cylinder(d = 11, h = SPINE_H + 2); translate([37, 0, -1]) cylinder(d = 7, h = SPINE_H + 2); }
     translate([0, 0, SPINE_H / 2 - 2.5]) linear_extrude(5) intersection() {
         difference() { offset(delta = 1) arm_body_2d(); offset(delta = -1.2) arm_body_2d(); }

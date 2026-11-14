@@ -46,7 +46,7 @@ World frame = the user's `mockup.blend`: X right, Y back (screen hangs at -Y), Z
 | lug_front, lug_rear | 1 + 1 | flat, bearing face down | 608 each; rear has the lock boss (M12). The spine captures two bolt heads per lug; each 6.1 shank passes down through a 6.8 bore into an 11.3 AF nut collar under the flange. Print/test `lug_front` first |
 | spine | 1 | upside down, no supports | drone-frame style (user 2026-11-12: "not so blocky and boring"): waisted bar, 7 diamond windows (45 deg, self-supporting), swept ear wings; all 8 top-opening hex pockets use the 2026-11-14 measured hardware. v2 (2026-11-13, folds flat): pivots at x +-56 front, +-29 back, full-depth gusset under the front wings |
 | spine_hex_coupon | 1 test only | pocket openings down, matching the spine | left-to-right: 11.1 / 11.3 / 11.5 AF. Physical result 2026-11-14: middle 11.3 feels good for both nut and bolt; 4.8 depth leaves the bolt head barely shy, while the taller nut would need more depth to sit shy |
-| arm | 4 | flat | tapered (28 -> 20), knuckle bore 11.5 on the spigot, window, side flutes, #8 slot 45..145 from the pivot |
+| arm | 4 | flat | tapered (28 -> 20), knuckle bore 11.5 on the spigot, window, side flutes, 6.8-wide rod slot with centers 47..145 from the pivot |
 | cup_front_r/l | 1 + 1 | on the outer wall | rounded shelf + side wall that ramps down by 18 mm (ports start at 19); #8 nut in the shelf top |
 | cup_back_r/l | 1 + 1 | on the outer wall | rounded shelf, side + back walls that swoop up to the lip, lip with a printed nut + thumbscrew; #8 nut in the shelf top |
 | knob8_hinge | 4 | bearing face down | scalloped knob; a #8-32 x 3/4 socket head cap screw's head presses in from below (vise; hex socket stays reachable). Up through knuckle + ear into the nut: tip flush with the spine top |
@@ -90,11 +90,11 @@ screws + hex nuts (steel in tension, plastic only squeezed); see "Hardware to bu
 
 ## Hardware to buy (upper half)
 
-CHANGED 2026-11-13 (user): socket head cap screws are WRONG for the knobs. The round head in a
-round 6.8 press hole (0.06 interference) only holds by friction; past that the knob turns on the
-screw. Use #8-32 HEX HEAD machine screws, head in a hex pocket in the knob (like the nut pockets).
-Knob pocket size waits on the user's measured head (across flats, height, washer flange if any);
-fit coupon first, then reprint the 8 knobs (the 2026-11-13 gold SHCS knobs are spares).
+Knobs come last, after the arms (user 2026-11-14). They will capture hardware internally and
+their heights must be sized around the actual bolt lengths the user has. Their slicer jobs will
+need a pause at a precisely chosen layer so the hardware can be dropped in before the cavity
+closes. The user described both captive nuts and dropping bolts into the print; confirm which
+item each knob captures before changing their geometry. The 2026-11-13 gold SHCS knobs are spares.
 Listed at Home Depot (checked 2026-11-13): 3/4 in = Everbilt 35642 Phillips hex 25-pack
 (homedepot.com/p/203437537), 806402 zinc 50-pack (/p/204283034), Everbilt 810811 slotted hex
 8-pack (/p/204791404); 1 in = Prime-Line slotted indented hex 100-pack (seen in search, listing
@@ -111,8 +111,26 @@ front pivots sit wider (x +-56) than the rear (x +-29), so a folded front arm li
 folded rear arm. Rule: PX_F - PX_B >= the two arms' half widths where they overlap (23.6) + a
 gap. Each wing stays +-EAR_R wide for WING_FLAT (16) before its ear, so a folded arm body (which
 starts 14 from the pivot) passes it 1 mm clear. Cups slide along the slots to sit apart when
-folded, or come off. Fold check: scratch `fold_check.py` (folded pose, manifold overlaps).
+folded, or come off. Fold the rear/inner arms forward first, then the front/outer arms back;
+unfold in reverse order. Moving both arms on one side together makes their sweep paths cross.
+Committed `fold_check.py` sweeps that complete sequence with the four generated arm meshes,
+checking every arm against the generated spine and every arm pair that can approach on the same
+side; opposite-side arms remain in disjoint half-planes. `model.py` runs it automatically and
+writes `output/fold_report.json`.
 v1 spine (pivots +-32, printed 2026-11-12) could not fold: the front and rear arms met end to end.
+
+## Arm slot calibration (user 2026-11-14)
+
+The old long slot was 4.8 mm for an approximately 4.1 mm rod. The new hardware rod measures
+about 6.1 mm, so all four identical arms now use a parameterized 6.8 mm slot: 0.35 mm nominal
+clearance per side. Its centerline begins at 47 mm instead of 45 mm and still ends at 145 mm.
+This leaves a calculated 3.1 mm web after the decorative window while retaining at least the
+5 mm conservative fluted-side wall requirement. The deployed front and rear cup positions are
+checked against an 8 mm minimum margin at both ends of the slot on every build. The 11.5 mm
+knuckle bore is unchanged because it fits the separate 11.0 mm printed hinge spigot.
+The same build also sweeps an actual-diameter 6.1 mm rod proxy through the complete exported STL
+slot, including both rounded endpoints, requires at least 0.3 mm surface clearance, and writes
+`output/slider_report.json`.
 
 ## Axes, contacts, clearances
 

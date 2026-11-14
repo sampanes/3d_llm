@@ -20,6 +20,7 @@ import trimesh  # noqa: E402
 
 from scripts.openscad_runner import OpenSCADRunner  # noqa: E402
 import layout as L  # noqa: E402
+import fold_check as F  # noqa: E402
 
 OUT = MODEL_DIR / "output"
 GEN = OUT / "gen"
@@ -90,12 +91,75 @@ def main():
 
     print(f"roll axis z {L.ZR:.1f} | spine {L.SB:.1f}..{L.ST:.1f} | laptop bottom {L.PAD_TOP:.1f} "
           f"(mockup had 41.0, raised {L.PAD_TOP - 41.0:.1f})")
+    slot_r0 = L.P["ARM_SLOT_R0"]
+    slot_r1 = L.P["ARM_SLOT_R1"]
+    slot_w = L.P["ARM_SLOT_W"]
+    end_margin = L.P["ARM_SLOT_END_MARGIN"]
+    window_end = 37.0 + 7.0 / 2
+    window_web = slot_r0 - slot_w / 2 - window_end
+    # Conservative lower bound: the 20 mm tip is the arm's narrowest exterior,
+    # and the decorative side flute can recess it by 1.2 mm.
+    fluted_wall = L.P["ARM_TIP_W"] / 2 - slot_w / 2 - 1.2
+    folded_wing_clearance = L.P["ARM_BODY_X0"] - L.P["EAR_R"]
+    rod_side_clearance = (slot_w - L.P["ARM_ROD_MEASURED"]) / 2
+    print(f"arm slot: {slot_w:.1f} wide for {L.P['ARM_ROD_MEASURED']:.1f} rod "
+          f"({rod_side_clearance:.2f} per side); window web {window_web:.2f}; "
+          f"conservative fluted wall {fluted_wall:.2f}")
+    if rod_side_clearance < 0:
+        problems.append("arm slot is narrower than the measured rod")
+    if window_web < L.P["ARM_WINDOW_WEB_MIN"]:
+        problems.append(
+            f"arm slot leaves only {window_web:.2f} mm after the window "
+            f"(need {L.P['ARM_WINDOW_WEB_MIN']:.2f})"
+        )
+    if fluted_wall < L.P["ARM_FLUTED_WALL_MIN"]:
+        problems.append(
+            f"arm slot leaves only {fluted_wall:.2f} mm conservative fluted wall "
+            f"(need {L.P['ARM_FLUTED_WALL_MIN']:.2f})"
+        )
+    print(f"folded arm body/wing clearance: {folded_wing_clearance:.2f} mm")
+    if folded_wing_clearance < L.P["ARM_FOLD_WING_CLEARANCE_MIN"]:
+        problems.append(
+            f"folded arm clears its wing by only {folded_wing_clearance:.2f} mm "
+            f"(need {L.P['ARM_FOLD_WING_CLEARANCE_MIN']:.2f})"
+        )
     for k, (ang, r) in L.arm_geometry().items():
-        ok = L.P["SLOT_R0"] + 8 <= r <= L.P["SLOT_R1"] - 8
-        print(f"arm {k}: angle {ang:6.1f} deg, cup bolt at r {r:6.1f} (slot {L.P['SLOT_R0']:.0f}..{L.P['SLOT_R1']:.0f})"
-              + ("" if ok else "  [X] outside the slot"))
+        near_margin = r - slot_r0
+        far_margin = slot_r1 - r
+        ok = near_margin >= end_margin and far_margin >= end_margin
+        print(f"arm {k}: angle {ang:6.1f} deg, cup bolt at r {r:6.1f} "
+              f"(slot {slot_r0:.0f}..{slot_r1:.0f}; end margins {near_margin:.1f}/{far_margin:.1f})"
+              + ("" if ok else "  [X] outside the safe travel"))
         if not ok:
-            problems.append(f"arm {k}: cup bolt radius {r:.1f} outside the slot")
+            problems.append(
+                f"arm {k}: cup bolt radius {r:.1f} lacks the required "
+                f"{end_margin:.1f} mm slot-end margin"
+            )
+    fold = F.run()
+    (OUT / "fold_report.json").write_text(json.dumps(fold.summary_dict(), indent=2), encoding="utf-8")
+    fold_min = min((p.min_clearance_mm for p in fold.pairs), default=float("nan"))
+    print(f"arm fold sweep: {'PASS' if fold.passed else 'FAIL'} "
+          f"({fold.steps} steps, {len(fold.pairs)} pairs, minimum clearance {fold_min:.3f} mm)")
+    for pair in fold.pairs:
+        if not pair.passed:
+            problems.append(
+                f"fold {pair.a}/{pair.b}: clearance {pair.min_clearance_mm:.3f} mm, "
+                f"intersection {pair.max_intersection_mm3:.6g} mm^3"
+            )
+    problems.extend(f"fold sweep: {error}" for error in fold.errors)
+    slider = F.run_slider()
+    (OUT / "slider_report.json").write_text(json.dumps(slider.summary_dict(), indent=2), encoding="utf-8")
+    slider_pair = slider.pairs[0]
+    print(f"arm rod sweep: {'PASS' if slider.passed else 'FAIL'} "
+          f"({slider.steps} steps, clearance {slider_pair.min_clearance_mm:.3f} mm, "
+          f"intersection {slider_pair.max_intersection_mm3:.6g} mm^3)")
+    if not slider_pair.passed:
+        problems.append(
+            f"slider {slider_pair.a}/{slider_pair.b}: clearance "
+            f"{slider_pair.min_clearance_mm:.3f} mm, intersection "
+            f"{slider_pair.max_intersection_mm3:.6g} mm^3"
+        )
+    problems.extend(f"slider sweep: {error}" for error in slider.errors)
     if problems:
         for p in problems:
             print("[X]", p, file=sys.stderr)
