@@ -12,7 +12,8 @@ local only, not committed). Requirements, in the user's words and decisions:
 - Heavy laptop, 256 mm bed: multi-part, bearings and bolts. "Arms of a foldable drone but
   with stronger hinges", swinging out so a smaller laptop fits too.
 - Threads where they make it adjustable. Hardware on hand: 608 bearings, 4 mm steel pins
-  (4 x 25.15, 4 x 30.15), #8 machine screws. No M8 rod.
+  (4 x 25.15, 4 x 30.15), #8 machine screws, and the measured approximately 1/4 in
+  hardware now used by the spine, hinges, and arm sliders. No M8 rod.
 
 World frame = the user's `mockup.blend`: X right, Y back (screen hangs at -Y), Z up, mm.
 
@@ -35,6 +36,7 @@ World frame = the user's `mockup.blend`: X right, Y back (screen hangs at -Y), Z
 | Other screw joints | #8-32 machine screw + captive hex nut (8.7 AF, 3.2 thick) | user 2026-11-11: through-bolt into a nut, not self-tapping ("I find that satisfying"); the eight spine pockets have the newer dimensions below |
 | Spine hex hardware, all 8 pockets | head measured 10.9 AF x 4.5 tall; rod measured about 6.1; model 11.3 AF x 4.8 deep with a 0.6 opening lead-in and 6.8 through-bore | user 2026-11-14; this row remains the head geometry. The 11.1 AF x 5.5 mating nut is now parameterized separately for the lugs below; update the remaining parts one at a time |
 | Spine-to-lug nuts, 4 pockets | nut measured 11.1 AF x 5.5 tall; coupon-selected pocket 11.3 AF, 3.0 capture depth, 6.8 through-bore, 18 x 3 downward collar | user 2026-11-14: the middle coupon feels good for both nut and bolt. The nut may protrude; preserve the original 6 mm flange as its load-bearing roof |
+| Gold knob hardware, 8 identical | 1/4-20 x 1-1/4 in hex bolt (31.75 under-head), measured nut 11.1 AF x 5.5; knob pocket 11.3 AF x 6.0, 4.0 bearing floor, pause Z 10.0 after layer 50 at fixed 0.20 | user 2026-11-14: knobs capture the nuts and rotate; the stationary bolt heads remain in the spine or future slider rack. The 26.8 mm capped tower hides the hinge's worst-case 20.55 mm bolt protrusion |
 | Printed threads | M12 x 1.75, BOSL2 $slop 0.15 | test knob + lock bolt printed 2026-11-10: runs smooth |
 
 ## Parts (print orientation, supports)
@@ -49,8 +51,7 @@ World frame = the user's `mockup.blend`: X right, Y back (screen hangs at -Y), Z
 | arm | 4 | flat | tapered (28 -> 20), knuckle bore 11.5 on the spigot, window, side flutes, 6.8-wide rod slot with centers 47..145 from the pivot |
 | cup_front_r/l | 1 + 1 | on the outer wall | rounded shelf + side wall that ramps down by 18 mm (ports start at 19); #8 nut in the shelf top |
 | cup_back_r/l | 1 + 1 | on the outer wall | rounded shelf, side + back walls that swoop up to the lip, lip with a printed nut + thumbscrew; #8 nut in the shelf top |
-| knob8_hinge | 4 | bearing face down | scalloped knob; a #8-32 x 3/4 socket head cap screw's head presses in from below (vise; hex socket stays reachable). Up through knuckle + ear into the nut: tip flush with the spine top |
-| knob8_cup | 4 | bearing face down | same with #8-32 x 1: up through the arm slot + shelf into the nut, tip 0.6 under the laptop |
+| knob_q20 | 8 | bearing face down; fixed 0.20 layers; pause after layer 50 at Z 10.0 | one universal gold 26 mm scalloped knob. Drop a plain 1/4-20 nut into each calibrated 11.3 AF pocket, then the print contracts to a 7.2 mm blind well and closes as a capped teepee. Four serve the hinges; four are held for the replacement slider racks |
 | axle_bolt | 1 | knob down | rear 608 axle, threads into the rear cheek |
 | lock_bolt | 1 | knob down | roll lock through the arc slot into the rear lug |
 | thumbscrew, lip_nut | 2 + 2 | knob down / flat | press the palm-rest corners down |
@@ -85,23 +86,27 @@ The snapped bolt_cup split cleanly between two layers at the head/shank corner: 
 smooth face. The bolts print head down, so the clamp pulls the head off the shank straight across
 the layer bonds. At the profile default (2 walls, 15% infill) the shank ring between the outer
 walls and the pin-hole walls is mostly sparse infill, and the corner is sharp. Structural parts
-are sliced with `--walls 4 --infill 30`. Since 2026-11-12 the hinge and cup clamps are #8 socket head
-screws + hex nuts (steel in tension, plastic only squeezed); see "Hardware to buy".
+are sliced with at least `--walls 4 --infill 30`. The final hinge and future slider clamps use
+1/4-20 steel bolts plus plain hex nuts embedded in rotating knobs (steel in tension, plastic only
+squeezed); the rear-cheek screws remain #8. See "Hardware to buy".
 
 ## Hardware to buy (upper half)
 
-Knobs come last, after the arms (user 2026-11-14). They will capture hardware internally and
-their heights must be sized around the actual bolt lengths the user has. Their slicer jobs will
-need a pause at a precisely chosen layer so the hardware can be dropped in before the cavity
-closes. The user described both captive nuts and dropping bolts into the print; confirm which
-item each knob captures before changing their geometry. The 2026-11-13 gold SHCS knobs are spares.
-Listed at Home Depot (checked 2026-11-13): 3/4 in = Everbilt 35642 Phillips hex 25-pack
-(homedepot.com/p/203437537), 806402 zinc 50-pack (/p/204283034), Everbilt 810811 slotted hex
-8-pack (/p/204791404); 1 in = Prime-Line slotted indented hex 100-pack (seen in search, listing
-not confirmed). The four new spine-to-lug bolts are approximately 1 in / 25 mm for the measured
-6.1 mm shank hardware; confirm the exact standard and length against the physical bolt. The old
-list still applies to unchanged joints: 3/4 in x 6 (2 rear cheek, 4 hinge), 1 in x 4 (cups), plus
-their #8 nuts. Cheek screws can use any head (round counterbores, turned with a driver).
+The measured 6.1 mm shank, 10.9 mm head flats, and 11.1 x 5.5 mm nut resolve to ordinary
+1/4-20 hardware. Design length is **1-1/4 in / 31.75 mm under the head**. Home Depot listings
+checked 2026-11-14: Everbilt stainless hex bolts, model 812220, five-pack (buy two packs for
+eight plus two spares), `homedepot.com/p/302007771`; Everbilt zinc-plated plain hex nuts,
+model 802181, ten-pack, `homedepot.com/p/204274116`. Do not substitute nyloc or flange nuts
+inside the knobs. The existing 2026-11-13 gold #8 SHCS knobs are now spares.
+
+The eight new knobs capture the nuts, not the bolts. At the four hinges, each bolt head is
+captured by the spine while the knob remains free to rotate. Each future slider rack must
+capture or expose its bolt head above the arm and leave the knob/nut as the sole rotating end.
+Target slider clamp stack is arm 16 + rack load-bearing roof 3 = 19 mm. With a 31.75 mm bolt
+and the knob's 4 mm floor, a full 5.5 mm nut remains engaged with 3.25 mm of thread beyond it;
+the absolute full-nut stack limit is 22.25 mm. The replacement slider racks are not modelled yet.
+
+Unchanged rear-cheek screws may still use the earlier #8 hardware and driver-accessible heads.
 Also still to print: a second thumbscrew + lip_nut pair (only the orange fit-test pair exists).
 
 ## Folding (user 2026-11-13: "folds smaller")
@@ -144,11 +149,13 @@ slot, including both rounded endpoints, requires at least 0.3 mm surface clearan
 - Roll lock: lock bolt in the rear lug's boss through the arc slot; the lug face is 0.2 off
   the cheek and clamps on it. The path is knob -> cheek -> lug face; the rear 608 slides
   0.2 along its tip, so no lock force crosses a bearing.
-- Arm hinges: the knuckle turns on the ear's 11 mm printed spigot (bore 11.5); the #8 screw only
-  clamps: knob face -> knuckle -> ear -> nut. The spigot ends 1 mm above the knuckle bottom, so
-  the knob always bears on the knuckle.
-- Cups: #8 screw up through the knob and the arm slot into the nut in the cup shelf. Loose,
-  a cup slides and swivels to meet any corner.
+- Arm hinges: the knuckle turns on the ear's 11 mm printed spigot (bore 11.5). A 1/4-20 bolt
+  head is captured in the spine and its shank points down through the spigot; the embedded nut
+  rotates with the knob below. Clamp path is bolt head -> ear -> knuckle -> knob/nut. The spigot
+  ends 1 mm above the knuckle bottom, so the knob always bears on the knuckle.
+- Slider racks (next part): capture or expose the 1/4-20 bolt head above a 3 mm load-bearing
+  roof, pass its shank through the arm's 6.8 slot, and use the same rotating nut knob below.
+  The current cup meshes still contain the obsolete #8 interface and are not print-ready.
 
 Clearance rules in `assembly.py` (pairs whose bounding boxes never come within 5 mm over the roll range are skipped): fixed parts (mount, rear cheek, axle bolt) vs everything
 that rolls >= 0.5 mm over the full +-12 deg sweep, except the designed gaps: rear cheek vs
@@ -171,3 +178,8 @@ at their measured 11.1 AF x 5.5 envelope so their downward protrusion is include
   rotatable during assembly--normally a driver-accessible bolt head opposite one captive nut,
   or captured hardware inside a knob that itself rotates. Never capture both ends in stationary
   mating parts. The installed parts are accepted; no lug reprint is planned.
+- Gold nut knobs: CAD targets standard 1/4-20 x 1-1/4 in bolts, but confirm the purchased or
+  on-hand bolt's actual under-head length before printing all eight. The final sliced G-code must
+  be inspected to prove its pause occurs after layer 50 at Z 10.0, before the first capture-taper
+  path at Z 10.2. At the pause, all eight nuts must sit below the rim and all insertion bolts must
+  be removed before resume.

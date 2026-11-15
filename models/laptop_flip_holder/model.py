@@ -6,6 +6,7 @@ output/print_transforms.json (print = M @ generated frame) for assembly.py.
 Run:  .venv\\Scripts\\python -m scripts.build_model models\\laptop_flip_holder
 """
 import json
+import math
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -122,6 +123,67 @@ def main():
         problems.append(
             f"folded arm clears its wing by only {folded_wing_clearance:.2f} mm "
             f"(need {L.P['ARM_FOLD_WING_CLEARANCE_MIN']:.2f})"
+        )
+    # Universal captive-nut knob.  The hinge has the thinnest clamp stack and
+    # therefore sends the 1-1/4 in bolt farthest into the blind tip well.
+    pause_layers = L.P["KNOB_Q20_PAUSE_Z"] / L.P["KNOB_Q20_LAYER_H"]
+    nut_vertical_clearance = (
+        L.P["KNOB_Q20_PAUSE_Z"] - L.P["KNOB_Q20_FLOOR"] - L.P["LUG_NUT_HARDWARE_H"]
+    )
+    hinge_stack = L.P["SPINE_H"] - L.P["SPINE_HEX_DEPTH"]
+    hinge_tip_z = L.P["KNOB_Q20_BOLT_LENGTH"] - hinge_stack
+    slider_stack = L.P["SPINE_H"] + L.P["KNOB_Q20_SLIDER_ROOF"]
+    slider_tip_z = L.P["KNOB_Q20_BOLT_LENGTH"] - slider_stack
+    max_full_nut_stack = (
+        L.P["KNOB_Q20_BOLT_LENGTH"] - L.P["KNOB_Q20_FLOOR"] - L.P["LUG_NUT_HARDWARE_H"]
+    )
+    tip_clearance = L.P["KNOB_Q20_TIP_STRAIGHT_Z"] - hinge_tip_z
+    tower_span = L.P["KNOB_Q20_H"] - L.P["KNOB_Q20_TOWER_Z0"]
+    tip_fraction = (L.P["KNOB_Q20_TIP_STRAIGHT_Z"] - L.P["KNOB_Q20_TOWER_Z0"]) / tower_span
+    tower_d_at_tip = L.P["KNOB_Q20_TOWER_BASE_D"] + tip_fraction * (
+        L.P["KNOB_Q20_TOWER_TOP_D"] - L.P["KNOB_Q20_TOWER_BASE_D"]
+    )
+    tower_wall = (tower_d_at_tip - L.P["KNOB_Q20_TIP_CAVITY_D"]) / 2
+    nut_corner_wall = (
+        L.P["KNOB_Q20_D"] / 2
+        - L.P["LUG_NUT_POCKET_AF"] / (2 * math.cos(math.radians(30)))
+    )
+    print(
+        f"knob insert: pause after layer {pause_layers:.0f} at Z {L.P['KNOB_Q20_PAUSE_Z']:.1f}; "
+        f"nut top clearance {nut_vertical_clearance:.2f} mm; grip corner wall {nut_corner_wall:.2f} mm"
+    )
+    print(
+        f"knob bolt: 1/4-20 x {L.P['KNOB_Q20_BOLT_LENGTH']:.2f}; "
+        f"hinge stack/tip {hinge_stack:.2f}/{hinge_tip_z:.2f}; "
+        f"future slider stack/tip {slider_stack:.2f}/{slider_tip_z:.2f}; "
+        f"blind-well clearance {tip_clearance:.2f} mm"
+    )
+    if abs(pause_layers - round(pause_layers)) > 1e-6:
+        problems.append("knob nut pause does not fall on an exact fixed-height layer")
+    if abs(
+        L.P["KNOB_Q20_PAUSE_Z"]
+        - L.P["KNOB_Q20_FLOOR"]
+        - L.P["KNOB_Q20_NUT_POCKET_H"]
+    ) > 1e-6:
+        problems.append("knob nut pocket does not end exactly at the pause height")
+    if nut_vertical_clearance < 0.3:
+        problems.append(
+            f"knob nut is only {nut_vertical_clearance:.2f} mm below the pause rim (need 0.30)"
+        )
+    if tip_clearance < L.P["KNOB_Q20_MIN_TIP_CLEARANCE"]:
+        problems.append(
+            f"knob bolt-tip clearance {tip_clearance:.2f} mm is below "
+            f"{L.P['KNOB_Q20_MIN_TIP_CLEARANCE']:.2f} mm"
+        )
+    if tower_wall < L.P["KNOB_Q20_MIN_TOWER_WALL"]:
+        problems.append(
+            f"knob tower wall {tower_wall:.2f} mm is below "
+            f"{L.P['KNOB_Q20_MIN_TOWER_WALL']:.2f} mm"
+        )
+    if slider_stack > max_full_nut_stack:
+        problems.append(
+            f"future slider stack {slider_stack:.2f} mm exceeds the full-nut limit "
+            f"{max_full_nut_stack:.2f} mm"
         )
     for k, (ang, r) in L.arm_geometry().items():
         near_margin = r - slot_r0

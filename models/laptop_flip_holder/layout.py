@@ -28,8 +28,7 @@ PAD_TOP = ST + P["SHELF_T"]
 XE = P["LAPTOP_W"] / 2
 YF = P["HINGE_Y"]
 YB = YF + P["LAPTOP_D"]
-KN8_H_HINGE = P["KNOB8_FLOOR_HINGE"] + P["SHCS8_HEAD_H"] + 0.3
-KN8_H_CUP = P["KNOB8_FLOOR_CUP"] + P["SHCS8_HEAD_H"] + 0.3
+KNOB_Q20_H = P["KNOB_Q20_H"]
 
 
 def T(x=0.0, y=0.0, z=0.0):
@@ -72,8 +71,7 @@ PRINT = {
     "cup_front_l":  (Ry(-90), 1, "on its outer wall"),
     "cup_back_r":   (Ry(90),  1, "on its outer wall"),
     "cup_back_l":   (Ry(-90), 1, "on its outer wall"),
-    "knob8_hinge":  (Rx(180), 4, "bearing face down; press a #8-32 x 3/4 socket head screw in from below"),
-    "knob8_cup":    (Rx(180), 4, "bearing face down; press a #8-32 x 1 socket head screw in from below"),
+    "knob_q20":     (Rx(180), 8, "bearing face down; pause after layer 50 at Z=10.0 and insert 1/4-20 nuts"),
     "axle_bolt":    (Rx(180), 1, "knob down; 4 x 25.15 pin core"),
     "lock_bolt":    (Rx(180), 1, "knob down; 4 x 25.15 pin core"),
     "thumbscrew":   (Rx(180), 2, "knob down; 4 x 30.15 pin core"),
@@ -131,8 +129,11 @@ def instances():
     for k in ("fr", "fl", "br", "bl"):
         ang, _ = geo[k]
         inst[f"arm_{k}"] = ("arm", T(pv[k][0], pv[k][1], SB) @ Rz(ang), True)
-        inst[f"knob_hinge_{k}"] = ("knob8_hinge", T(pv[k][0], pv[k][1], SB - KN8_H_HINGE), True)
-        inst[f"knob_cup_{k}"] = ("knob8_cup", T(cb[k][0], cb[k][1], SB - KN8_H_CUP), True)
+        inst[f"knob_hinge_{k}"] = ("knob_q20", T(pv[k][0], pv[k][1], SB - KNOB_Q20_H), True)
+        # The current cup meshes still show the old #8 interface; these four
+        # placements reserve and clearance-check the same knob envelope for the
+        # replacement sliding racks that will capture 1/4-20 bolt heads.
+        inst[f"knob_cup_{k}"] = ("knob_q20", T(cb[k][0], cb[k][1], SB - KNOB_Q20_H), True)
         side = "r" if k[1] == "r" else "l"
         cy = YF if k[0] == "f" else YB
         cx = XE if side == "r" else -XE

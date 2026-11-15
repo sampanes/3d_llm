@@ -243,7 +243,8 @@ module lug(front) {
 // ---------------- moving: spine (drone-frame style) with the four hinge ears ----------------
 // Bar with a soft waist and a row of diamond windows (45 deg sides, print without support);
 // the ear wings sit above the arm knuckles. Each ear has a spigot the knuckle turns on and a
-// #8 nut on top: the screw comes up through the knob and knuckle (knob clamps knuckle to ear).
+// 1/4-20 bolt head captured on top; its shank points down through the spigot and knuckle into
+// the rotating captive-nut knob (the knob clamps the knuckle to the ear).
 PIVOTS = [[PX_F, PY_F], [-PX_F, PY_F], [PX_B, PY_B], [-PX_B, PY_B]];
 function sp_hw(y) = (y <= WAIST_Y[0] || y >= WAIST_Y[1]) ? SP_HW
     : SP_HW - (SP_HW - SP_WAIST_HW) * (1 - cos(360 * (y - WAIST_Y[0]) / (WAIST_Y[1] - WAIST_Y[0]))) / 2;
@@ -406,6 +407,58 @@ module knob8(floor) {
         translate([0, 0, -1]) cylinder(d = CLEAR_8, h = h + 2, $fn = 24);
     }
 }
+
+// Universal 1/4-20 captive-nut knob, used at all four arm hinges and reserved
+// for all four future sliding laptop racks.  knob_q20_print() is deliberately
+// written in print coordinates: the flat bearing face is z=0 on the bed, the
+// nut drops into the open hex at KNOB_Q20_PAUSE_Z, and the bolt-tip well closes
+// as self-supporting tapers.  knob_q20() flips it back into the assembly frame,
+// where the bearing face is the top and the capped "teepee" points down.
+module knob_q20_grip_2d() round2d(1) difference() {
+    circle(d = KNOB_Q20_D);
+    for (i = [0 : 5]) rotate(i * 60 + 30)
+        translate([KNOB_Q20_D / 2 + 2.5, 0]) circle(r = 5);
+}
+module knob_q20_print() {
+    nut_d = LUG_NUT_POCKET_AF / cos(30);
+    taper_z1 = KNOB_Q20_PAUSE_Z + KNOB_Q20_CAPTURE_TAPER_H;
+    assert(abs(KNOB_Q20_PAUSE_Z - (KNOB_Q20_FLOOR + KNOB_Q20_NUT_POCKET_H)) < 0.001,
+           "knob nut pocket must end exactly at the pause height");
+    assert(abs(KNOB_Q20_H - (KNOB_Q20_TIP_STRAIGHT_Z + KNOB_Q20_TIP_CONE_H + KNOB_Q20_CAP_H)) < 0.001,
+           "knob height must equal straight well + cone + cap");
+    difference() {
+        union() {
+            slab(KNOB_Q20_GRIP_H, 0, 1.0, cht = true) knob_q20_grip_2d();
+            translate([0, 0, KNOB_Q20_TOWER_Z0])
+                cylinder(d1 = KNOB_Q20_TOWER_BASE_D, d2 = KNOB_Q20_TOWER_TOP_D,
+                         h = KNOB_Q20_H - KNOB_Q20_TOWER_Z0, $fn = 64);
+        }
+        // Bolt entry through the load-bearing floor.
+        translate([0, 0, -E])
+            cylinder(d = LUG_NUT_BORE, h = KNOB_Q20_FLOOR + 2 * E, $fn = 32);
+        // The physically calibrated 11.3 AF pocket remains open at the pause.
+        translate([0, 0, KNOB_Q20_FLOOR]) rotate([0, 0, LUG_NUT_ROT])
+            cylinder(d = nut_d, h = KNOB_Q20_NUT_POCKET_H + E, $fn = 6);
+        // Contract from the hex to the round tip well over 3 mm.  This retains
+        // the nut with supported perimeter slopes instead of a flat bridge over metal.
+        hull() {
+            translate([0, 0, KNOB_Q20_PAUSE_Z - E]) rotate([0, 0, LUG_NUT_ROT])
+                cylinder(d = nut_d, h = 2 * E, $fn = 6);
+            translate([0, 0, taper_z1 - E])
+                cylinder(d = KNOB_Q20_TIP_CAVITY_D, h = 2 * E, $fn = 32);
+        }
+        translate([0, 0, taper_z1 - E])
+            cylinder(d = KNOB_Q20_TIP_CAVITY_D,
+                     h = KNOB_Q20_TIP_STRAIGHT_Z - taper_z1 + 2 * E, $fn = 32);
+        // A 45-degree internal tent closes the blind well; the final solid cap
+        // hides the bolt completely without a long unsupported ceiling.
+        translate([0, 0, KNOB_Q20_TIP_STRAIGHT_Z - E])
+            cylinder(d1 = KNOB_Q20_TIP_CAVITY_D, d2 = 0.8,
+                     h = KNOB_Q20_TIP_CONE_H + E, $fn = 32);
+    }
+}
+module knob_q20()
+    translate([0, 0, KNOB_Q20_H]) rotate([180, 0, 0]) knob_q20_print();
 // rear axle: tip into the rear 608 at z 0, thread through the cheek, knob head.
 // No shoulder: nothing fixed touches the rear inner ring, so the roll lock's clamp
 // (rear lug pulled 0.2 onto the cheek) goes lug -> cheek and never through the balls.
@@ -475,6 +528,7 @@ else if (PART == "cup_front_r") cup_front_r();
 else if (PART == "cup_front_l") mirror([1, 0, 0]) cup_front_r();
 else if (PART == "cup_back_r") cup_back_r();
 else if (PART == "cup_back_l") mirror([1, 0, 0]) cup_back_r();
+else if (PART == "knob_q20") knob_q20();
 else if (PART == "knob8_hinge") knob8(KNOB8_FLOOR_HINGE);
 else if (PART == "knob8_cup") knob8(KNOB8_FLOOR_CUP);
 else if (PART == "axle_bolt") axle_bolt();
