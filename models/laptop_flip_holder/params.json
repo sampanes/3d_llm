@@ -131,7 +131,7 @@
   "WALL_T": 4.0,
   "F_CUP_LEN": 28.0,
   "F_WALL_LEN": 12.0,
-  "F_WALL_H": 6.0,
+  "F_WALL_H": 10.5,
   "F_BOLT": [
     -14.0,
     16.0

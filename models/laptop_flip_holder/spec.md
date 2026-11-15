@@ -50,7 +50,7 @@ World frame = the user's `mockup.blend`: X right, Y back (screen hangs at -Y), Z
 | spine | 1 | upside down, no supports | drone-frame style (user 2026-11-12: "not so blocky and boring"): waisted bar, 7 diamond windows (45 deg, self-supporting), swept ear wings; all 8 top-opening hex pockets use the 2026-11-14 measured hardware. v2 (2026-11-13, folds flat): pivots at x +-56 front, +-29 back, full-depth gusset under the front wings |
 | spine_hex_coupon | 1 test only | pocket openings down, matching the spine | left-to-right: 11.1 / 11.3 / 11.5 AF. Physical result 2026-11-14: middle 11.3 feels good for both nut and bolt; 4.8 depth leaves the bolt head barely shy, while the taller nut would need more depth to sit shy |
 | arm | 4 | flat | tapered (28 -> 20), knuckle bore 11.5 on the spigot, window, side flutes, 6.8-wide rod slot with centers 47..145 from the pivot |
-| cup_front_r/l (front adjustment fins) | 1 + 1 | base down, no supports | rounded 8.5 mm shelf + low side fin that ramps away before the first port at 19 mm; top-loaded 1/4-20 head on a 3 mm floor |
+| cup_front_r/l (front adjustment fins) | 1 + 1 | base down, no supports | rounded 8.5 mm shelf + 10.5 mm tall side fin that ramps away before the first port at 19 mm; top-loaded 1/4-20 head on a 3 mm floor |
 | cup_back_r/l (rear scoop grabbers) | 1 + 1 | base down; tree supports below the upper lip | deep rounded scoop with rising side/back walls, M12 upper pressure adjuster, and the same top-loaded 1/4-20 slider interface |
 | knob_q20 | 8 | bearing face down; fixed 0.20 layers; pause after layer 50 at Z 10.0 | one universal gold 26 mm scalloped knob. Drop a plain 1/4-20 nut into each calibrated 11.3 AF pocket, then the print contracts to a 7.2 mm blind well and closes as a capped teepee. Four serve the hinges; four serve the laptop retainers |
 | axle_bolt | 1 | knob down | rear 608 axle, threads into the rear cheek |
@@ -113,8 +113,8 @@ Also still to print: a second thumbscrew + lip_nut pair (only the orange fit-tes
 
 ## Laptop retainers (2026-11-15 redesign)
 
-The existing contact geometry is intentionally preserved. The front parts are low locating fins,
-not top clamps: their 6 mm side wall stays full height for the first 12 mm from the hinge edge and
+The front parts are locating fins, not top clamps: their side wall rises 10.5 mm above the shelf
+(175% of the previous 6 mm height, requested 2026-11-15), stays full height for the first 12 mm from the hinge edge and
 then ramps into the shelf before the first laptop port at 19 mm. The rear parts remain deep scoop
 grabbers with rising side/back walls and the already fit-tested M12 pressure adjuster above the
 laptop. Retainers are allowed to swivel about their slider bolt as well as move along the arm slot;
