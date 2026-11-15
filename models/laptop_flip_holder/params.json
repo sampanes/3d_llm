@@ -181,6 +181,7 @@
   "SPINE_HEX_LEADIN_EXTRA": 0.6,
   "SPINE_HEX_PAD_WALL": 2.0,
   "_lug_nut_hardware": "User 2026-11-14: the four spine-to-lug bolts have their 10.9 mm heads captured in the spine and point down into nuts captured under the lug flanges. Nut measured 11.1 mm AF x 5.5 mm tall. Physical coupon result: the middle 11.3 mm AF pocket feels good for both nut and bolt. The nut need not sit flush in the downward collar.",
+  "_lug_assembly_lesson": "Physical installation 2026-11-14: opposing hex captures for the bolt head in the spine and nut in the lug prevented either fastener from turning once the mating surfaces were constrained. Thread phase is uncontrolled, so matching the pocket angles would not fix it. The user forced the assembly and marred the plastic. Future threaded joints must leave exactly one member rotatable; a captive-hardware knob works only because the knob itself rotates.",
   "LUG_NUT_HARDWARE_AF": 11.1,
   "LUG_NUT_HARDWARE_H": 5.5,
   "LUG_NUT_POCKET_AF": 11.3,

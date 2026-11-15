@@ -162,5 +162,12 @@ at their measured 11.1 AF x 5.5 envelope so their downward protrusion is include
 - Arm head vs the floor: WRONG at first (3 mm relief); fixed by the rails + deck redesign, see "Arm head".
 - Printed M12 threads: checked 2026-11-10, the test knob runs smooth on the lock bolt
   (PLA, 0.20 mm layers).
-- Lug nut width: resolved by physical coupon at `LUG_NUT_POCKET_AF = 11.3`; print/test
-  `lug_front` in its horizontal-pocket orientation before `lug_rear`.
+- Lug pair: printed in black and installed 2026-11-14. The 11.3 AF pockets fit, but the
+  installation exposed a mechanism error: the spine captured each bolt head against rotation
+  while the facing lug captured its nut against rotation. Once the two mating surfaces were
+  constrained, neither side could turn to engage or tighten the thread; uncontrolled thread
+  phase means matching the pocket angles would not solve it. Installation required forcing a
+  hex and marred the plastic. Future rule: every threaded joint must leave exactly one member
+  rotatable during assembly--normally a driver-accessible bolt head opposite one captive nut,
+  or captured hardware inside a knob that itself rotates. Never capture both ends in stationary
+  mating parts. The installed parts are accepted; no lug reprint is planned.
