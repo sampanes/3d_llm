@@ -67,10 +67,10 @@ PRINT = {
     "spine":        (Rx(180), 1, "upside down (top face on the bed); diamond windows need no support"),
     "spine_hex_coupon": (Rx(180), 1, "pocket openings on the same bed face as the spine; test before reprinting spine"),
     "arm":          (np.eye(4), 4, "flat, knuckle on the bed"),
-    "cup_front_r":  (Ry(90),  1, "on its outer wall"),
-    "cup_front_l":  (Ry(-90), 1, "on its outer wall"),
-    "cup_back_r":   (Ry(90),  1, "on its outer wall"),
-    "cup_back_l":   (Ry(-90), 1, "on its outer wall"),
+    "cup_front_r":  (np.eye(4), 1, "base down; front adjustment fin; no supports"),
+    "cup_front_l":  (np.eye(4), 1, "base down; front adjustment fin; no supports"),
+    "cup_back_r":   (np.eye(4), 1, "base down; rear scoop; tree supports below the upper lip"),
+    "cup_back_l":   (np.eye(4), 1, "base down; rear scoop; tree supports below the upper lip"),
     "knob_q20":     (Rx(180), 8, "bearing face down; pause after layer 50 at Z=10.0 and insert 1/4-20 nuts"),
     "axle_bolt":    (Rx(180), 1, "knob down; 4 x 25.15 pin core"),
     "lock_bolt":    (Rx(180), 1, "knob down; 4 x 25.15 pin core"),
@@ -81,6 +81,7 @@ REFERENCE = {
     "laptop_dummy": np.eye(4),
     "armhead_dummy": np.eye(4),
     "lug_nut_dummy": np.eye(4),
+    "slider_head_dummy": np.eye(4),
 }   # not printed; only for the clearance sweep
 
 
@@ -130,14 +131,19 @@ def instances():
         ang, _ = geo[k]
         inst[f"arm_{k}"] = ("arm", T(pv[k][0], pv[k][1], SB) @ Rz(ang), True)
         inst[f"knob_hinge_{k}"] = ("knob_q20", T(pv[k][0], pv[k][1], SB - KNOB_Q20_H), True)
-        # The current cup meshes still show the old #8 interface; these four
-        # placements reserve and clearance-check the same knob envelope for the
-        # replacement sliding racks that will capture 1/4-20 bolt heads.
+        # The captive-nut knob is the only rotating member.  The measured bolt
+        # head is captured in the retainer above the arm and checked against the
+        # laptop as a separate real-size hardware envelope.
         inst[f"knob_cup_{k}"] = ("knob_q20", T(cb[k][0], cb[k][1], SB - KNOB_Q20_H), True)
         side = "r" if k[1] == "r" else "l"
         cy = YF if k[0] == "f" else YB
         cx = XE if side == "r" else -XE
         inst[f"cup_{k}"] = (f"cup_{'front' if k[0] == 'f' else 'back'}_{side}", T(cx, cy, ST), True)
+        inst[f"slider_head_{k}"] = (
+            "slider_head_dummy",
+            T(cb[k][0], cb[k][1], ST + P["SLIDER_FLOOR"]),
+            True,
+        )
     ls = P["LIP_SCREW"]
     for side, sx in (("r", 1), ("l", -1)):
         x, y = sx * (XE + ls[0]), YB + ls[1]

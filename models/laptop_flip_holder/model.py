@@ -124,6 +124,49 @@ def main():
             f"folded arm clears its wing by only {folded_wing_clearance:.2f} mm "
             f"(need {L.P['ARM_FOLD_WING_CLEARANCE_MIN']:.2f})"
         )
+    # The slider bolt enters from the laptop side.  Its head bears on a solid
+    # printed floor, which is the only retainer thickness in the clamp stack.
+    shelf_expected = L.P["SLIDER_FLOOR"] + L.P["SLIDER_HEAD_DEPTH"]
+    head_af_clearance = L.P["SLIDER_HEAD_POCKET_AF"] - L.P["SLIDER_HEAD_HARDWARE_AF"]
+    head_shy = L.P["SLIDER_HEAD_DEPTH"] - L.P["SLIDER_HEAD_HARDWARE_H"]
+    slider_rod_side_clearance = (L.P["SLIDER_BORE"] - L.P["ARM_ROD_MEASURED"]) / 2
+    boss_corner_wall = (
+        L.P["SLIDER_BOSS_D"]
+        - (L.P["SLIDER_HEAD_POCKET_AF"] + L.P["SLIDER_HEAD_LEADIN_EXTRA"])
+        / math.cos(math.radians(30))
+    ) / 2
+    floor_bearing_land = (L.P["SLIDER_HEAD_HARDWARE_AF"] - L.P["SLIDER_BORE"]) / 2
+    print(
+        f"retainer slider: {L.P['SLIDER_HEAD_POCKET_AF']:.1f} AF x "
+        f"{L.P['SLIDER_HEAD_DEPTH']:.1f} head pocket ({head_af_clearance:.2f} AF clearance, "
+        f"head {head_shy:.2f} shy); {L.P['SLIDER_FLOOR']:.1f} floor; "
+        f"{L.P['SLIDER_BORE']:.1f} bore ({slider_rod_side_clearance:.2f} per side)"
+    )
+    print(
+        f"retainer strength: {L.P['SLIDER_BOSS_D']:.1f} boss, "
+        f"{boss_corner_wall:.2f} wall at lead-in corners, "
+        f"{floor_bearing_land:.2f} head-contact land"
+    )
+    if abs(L.P["SHELF_T"] - shelf_expected) > 1e-6:
+        problems.append(
+            f"retainer shelf {L.P['SHELF_T']:.2f} must equal floor + head depth "
+            f"({shelf_expected:.2f} mm)"
+        )
+    if head_af_clearance < 0.3:
+        problems.append(f"retainer head pocket has only {head_af_clearance:.2f} mm AF clearance")
+    if head_shy < 0.2:
+        problems.append(f"retainer bolt head is only {head_shy:.2f} mm shy of the laptop plane")
+    if slider_rod_side_clearance < L.P["ARM_ROD_CLEARANCE_MIN"]:
+        problems.append(
+            f"retainer bore has only {slider_rod_side_clearance:.2f} mm shank clearance per side"
+        )
+    if boss_corner_wall < L.P["SLIDER_MIN_HEX_WALL"]:
+        problems.append(
+            f"retainer boss wall {boss_corner_wall:.2f} mm is below "
+            f"{L.P['SLIDER_MIN_HEX_WALL']:.2f} mm"
+        )
+    if L.P["SLIDER_FLOOR"] != L.P["KNOB_Q20_SLIDER_FLOOR"]:
+        problems.append("retainer floor no longer matches the knob slider-stack design")
     # Universal captive-nut knob.  The hinge has the thinnest clamp stack and
     # therefore sends the 1-1/4 in bolt farthest into the blind tip well.
     pause_layers = L.P["KNOB_Q20_PAUSE_Z"] / L.P["KNOB_Q20_LAYER_H"]
@@ -132,8 +175,14 @@ def main():
     )
     hinge_stack = L.P["SPINE_H"] - L.P["SPINE_HEX_DEPTH"]
     hinge_tip_z = L.P["KNOB_Q20_BOLT_LENGTH"] - hinge_stack
-    slider_stack = L.P["SPINE_H"] + L.P["KNOB_Q20_SLIDER_ROOF"]
+    slider_stack = L.P["SPINE_H"] + L.P["SLIDER_FLOOR"]
     slider_tip_z = L.P["KNOB_Q20_BOLT_LENGTH"] - slider_stack
+    slider_beyond_nut = (
+        L.P["KNOB_Q20_BOLT_LENGTH"]
+        - slider_stack
+        - L.P["KNOB_Q20_FLOOR"]
+        - L.P["LUG_NUT_HARDWARE_H"]
+    )
     max_full_nut_stack = (
         L.P["KNOB_Q20_BOLT_LENGTH"] - L.P["KNOB_Q20_FLOOR"] - L.P["LUG_NUT_HARDWARE_H"]
     )
@@ -155,7 +204,8 @@ def main():
     print(
         f"knob bolt: 1/4-20 x {L.P['KNOB_Q20_BOLT_LENGTH']:.2f}; "
         f"hinge stack/tip {hinge_stack:.2f}/{hinge_tip_z:.2f}; "
-        f"future slider stack/tip {slider_stack:.2f}/{slider_tip_z:.2f}; "
+        f"retainer slider stack/tip {slider_stack:.2f}/{slider_tip_z:.2f} "
+        f"({slider_beyond_nut:.2f} beyond full nut); "
         f"blind-well clearance {tip_clearance:.2f} mm"
     )
     if abs(pause_layers - round(pause_layers)) > 1e-6:
@@ -182,7 +232,7 @@ def main():
         )
     if slider_stack > max_full_nut_stack:
         problems.append(
-            f"future slider stack {slider_stack:.2f} mm exceeds the full-nut limit "
+            f"retainer slider stack {slider_stack:.2f} mm exceeds the full-nut limit "
             f"{max_full_nut_stack:.2f} mm"
         )
     for k, (ang, r) in L.arm_geometry().items():

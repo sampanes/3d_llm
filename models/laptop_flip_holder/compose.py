@@ -9,7 +9,7 @@ roll, out, with_laptop = float(sys.argv[1]), sys.argv[2], sys.argv[3] == "1"
 tr = {k: np.linalg.inv(np.array(v)) for k, v in json.loads((MD / "output/print_transforms.json").read_text()).items()}
 R = L.roll_matrix(roll)
 col = {"mount": (235, 235, 230), "rear_cheek": (235, 235, 230), "spine": (240, 240, 236), "lug": (90, 140, 210),
-       "arm": (240, 240, 236), "cup": (90, 140, 210), "bolt": (215, 170, 60), "knob": (215, 170, 60),
+       "arm": (240, 240, 236), "cup": (90, 140, 210), "slider": (170, 170, 175), "bolt": (215, 170, 60), "knob": (215, 170, 60),
        "thumb": (215, 170, 60), "lip": (215, 170, 60), "axle": (215, 170, 60), "lock": (215, 170, 60),
        "laptop": (70, 70, 80)}
 sc = trimesh.Scene()

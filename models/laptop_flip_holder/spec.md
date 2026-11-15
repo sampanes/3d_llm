@@ -25,9 +25,9 @@ World frame = the user's `mockup.blend`: X right, Y back (screen hangs at -Y), Z
 | Base thickness | 10 placeholder (9-16 closed incl. lid) | the back-cup thumbscrews take up any value |
 | Hinge edge | y -13.3 | user's mockup |
 | Ports from hinge edge | USB-C 19, audio 38 | measured by the user |
-| Roll axis | along Y at x 0, z 63 | |
+| Roll axis | along Y at x 0, z 103.5 | raised to clear the measured arm head |
 | Roll range | +-12 deg | |
-| Laptop bottom | z 100 (59 above the mockup) | |
+| Laptop bottom | z 144.0 | spine top 135.5 + 8.5 retainer shelf |
 | 608 seat | 21.9 press, ledge 20 | fit coupon (gear3d) |
 | Pin core hole | 4.3 slide with two 4.1 x 2 mm pinch rings (1 mm tapers) at 30% / 70% of the length; push by hand, never hammer | 4.1 was too tight over 25-30 mm vertical cores: hammering the pin in snapped a bolt_cup at the head (fit test 2026-11-10) |
 | 608 seat 21.9 / ledge 20 | good | fit test 2026-11-10 |
@@ -36,7 +36,8 @@ World frame = the user's `mockup.blend`: X right, Y back (screen hangs at -Y), Z
 | Other screw joints | #8-32 machine screw + captive hex nut (8.7 AF, 3.2 thick) | user 2026-11-11: through-bolt into a nut, not self-tapping ("I find that satisfying"); the eight spine pockets have the newer dimensions below |
 | Spine hex hardware, all 8 pockets | head measured 10.9 AF x 4.5 tall; rod measured about 6.1; model 11.3 AF x 4.8 deep with a 0.6 opening lead-in and 6.8 through-bore | user 2026-11-14; this row remains the head geometry. The 11.1 AF x 5.5 mating nut is now parameterized separately for the lugs below; update the remaining parts one at a time |
 | Spine-to-lug nuts, 4 pockets | nut measured 11.1 AF x 5.5 tall; coupon-selected pocket 11.3 AF, 3.0 capture depth, 6.8 through-bore, 18 x 3 downward collar | user 2026-11-14: the middle coupon feels good for both nut and bolt. The nut may protrude; preserve the original 6 mm flange as its load-bearing roof |
-| Gold knob hardware, 8 identical | 1/4-20 x 1-1/4 in hex bolt (31.75 under-head), measured nut 11.1 AF x 5.5; knob pocket 11.3 AF x 6.0, 4.0 bearing floor, pause Z 10.0 after layer 50 at fixed 0.20 | user 2026-11-14: knobs capture the nuts and rotate; the stationary bolt heads remain in the spine or future slider rack. The 26.8 mm capped tower hides the hinge's worst-case 20.55 mm bolt protrusion |
+| Gold knob hardware, 8 identical | 1/4-20 x 1-1/4 in hex bolt (31.75 under-head), measured nut 11.1 AF x 5.5; knob pocket 11.3 AF x 6.0, 4.0 bearing floor, pause Z 10.0 after layer 50 at fixed 0.20 | user 2026-11-14: knobs capture the nuts and rotate; the stationary bolt heads remain in the spine or laptop retainers. The 26.8 mm capped tower hides the hinge's worst-case 20.55 mm bolt protrusion |
+| Retainer slider hardware, 4 identical | measured head 10.9 AF x 4.5; pocket 11.3 AF x 5.5 with 0.6 lead-in; 6.8 bore; 3.0 load-bearing floor in an 8.5 shelf; 20.0 minimum boss | same 1/4-20 x 1-1/4 in bolt and rotating captive-nut knob as the hinges. The deeper application pocket leaves the head about 1.0 mm shy of the hard laptop plane; cover the support face with about 0.8 mm adhesive felt/TPU |
 | Printed threads | M12 x 1.75, BOSL2 $slop 0.15 | test knob + lock bolt printed 2026-11-10: runs smooth |
 
 ## Parts (print orientation, supports)
@@ -49,9 +50,9 @@ World frame = the user's `mockup.blend`: X right, Y back (screen hangs at -Y), Z
 | spine | 1 | upside down, no supports | drone-frame style (user 2026-11-12: "not so blocky and boring"): waisted bar, 7 diamond windows (45 deg, self-supporting), swept ear wings; all 8 top-opening hex pockets use the 2026-11-14 measured hardware. v2 (2026-11-13, folds flat): pivots at x +-56 front, +-29 back, full-depth gusset under the front wings |
 | spine_hex_coupon | 1 test only | pocket openings down, matching the spine | left-to-right: 11.1 / 11.3 / 11.5 AF. Physical result 2026-11-14: middle 11.3 feels good for both nut and bolt; 4.8 depth leaves the bolt head barely shy, while the taller nut would need more depth to sit shy |
 | arm | 4 | flat | tapered (28 -> 20), knuckle bore 11.5 on the spigot, window, side flutes, 6.8-wide rod slot with centers 47..145 from the pivot |
-| cup_front_r/l | 1 + 1 | on the outer wall | rounded shelf + side wall that ramps down by 18 mm (ports start at 19); #8 nut in the shelf top |
-| cup_back_r/l | 1 + 1 | on the outer wall | rounded shelf, side + back walls that swoop up to the lip, lip with a printed nut + thumbscrew; #8 nut in the shelf top |
-| knob_q20 | 8 | bearing face down; fixed 0.20 layers; pause after layer 50 at Z 10.0 | one universal gold 26 mm scalloped knob. Drop a plain 1/4-20 nut into each calibrated 11.3 AF pocket, then the print contracts to a 7.2 mm blind well and closes as a capped teepee. Four serve the hinges; four are held for the replacement slider racks |
+| cup_front_r/l (front adjustment fins) | 1 + 1 | base down, no supports | rounded 8.5 mm shelf + low side fin that ramps away before the first port at 19 mm; top-loaded 1/4-20 head on a 3 mm floor |
+| cup_back_r/l (rear scoop grabbers) | 1 + 1 | base down; tree supports below the upper lip | deep rounded scoop with rising side/back walls, M12 upper pressure adjuster, and the same top-loaded 1/4-20 slider interface |
+| knob_q20 | 8 | bearing face down; fixed 0.20 layers; pause after layer 50 at Z 10.0 | one universal gold 26 mm scalloped knob. Drop a plain 1/4-20 nut into each calibrated 11.3 AF pocket, then the print contracts to a 7.2 mm blind well and closes as a capped teepee. Four serve the hinges; four serve the laptop retainers |
 | axle_bolt | 1 | knob down | rear 608 axle, threads into the rear cheek |
 | lock_bolt | 1 | knob down | roll lock through the arc slot into the rear lug |
 | thumbscrew, lip_nut | 2 + 2 | knob down / flat | press the palm-rest corners down |
@@ -73,8 +74,9 @@ halfway up the window between block top and deck, so it stands only ~20 above th
 ~15-20 spare. The user likes the extra height: KEEP it; drop the deck only if they ask.
 
 Consequence: everything over the tongue must sit above block top + 38. The deck underside is
-3 mm over it (z 78.5), the roll axis went up 40.5 to z 103.5 (laptop bottom up the same), and
-the old floor + centre rib became two rails at x +-12..24 either side of the tongue and pipe.
+3 mm over it (z 78.5), and the roll axis went up 40.5 to z 103.5. The laptop support plane rose
+with that redesign and another 3.5 mm when the former 5 mm retainer shelf became 8.5 mm.
+The old floor + centre rib became two rails at x +-12..24 either side of the tongue and pipe.
 The rails' bottoms stay at z 50 behind the block (hub top ~40, bracket ~35). The rear cheek
 bolts onto the rail ends with two #8 x 3/4 screws into hex nuts slid into the rails' outer
 faces. `assembly.py` sweeps every part against an arm-head stand-in (tongue, pipe, hub,
@@ -86,7 +88,7 @@ The snapped bolt_cup split cleanly between two layers at the head/shank corner: 
 smooth face. The bolts print head down, so the clamp pulls the head off the shank straight across
 the layer bonds. At the profile default (2 walls, 15% infill) the shank ring between the outer
 walls and the pin-hole walls is mostly sparse infill, and the corner is sharp. Structural parts
-are sliced with at least `--walls 4 --infill 30`. The final hinge and future slider clamps use
+are sliced with at least `--walls 4 --infill 30`. The final hinge and retainer-slider clamps use
 1/4-20 steel bolts plus plain hex nuts embedded in rotating knobs (steel in tension, plastic only
 squeezed); the rear-cheek screws remain #8. See "Hardware to buy".
 
@@ -100,14 +102,36 @@ model 802181, ten-pack, `homedepot.com/p/204274116`. Do not substitute nyloc or 
 inside the knobs. The existing 2026-11-13 gold #8 SHCS knobs are now spares.
 
 The eight new knobs capture the nuts, not the bolts. At the four hinges, each bolt head is
-captured by the spine while the knob remains free to rotate. Each future slider rack must
-capture or expose its bolt head above the arm and leave the knob/nut as the sole rotating end.
-Target slider clamp stack is arm 16 + rack load-bearing roof 3 = 19 mm. With a 31.75 mm bolt
+captured by the spine while the knob remains free to rotate. At each laptop retainer, the bolt
+head enters from above and bears on a 3 mm printed floor; the knob/nut remains the sole rotating end.
+The slider clamp stack is arm 16 + retainer load-bearing floor 3 = 19 mm. With a 31.75 mm bolt
 and the knob's 4 mm floor, a full 5.5 mm nut remains engaged with 3.25 mm of thread beyond it;
-the absolute full-nut stack limit is 22.25 mm. The replacement slider racks are not modelled yet.
+the absolute full-nut stack limit is 22.25 mm.
 
 Unchanged rear-cheek screws may still use the earlier #8 hardware and driver-accessible heads.
 Also still to print: a second thumbscrew + lip_nut pair (only the orange fit-test pair exists).
+
+## Laptop retainers (2026-11-15 redesign)
+
+The existing contact geometry is intentionally preserved. The front parts are low locating fins,
+not top clamps: their 6 mm side wall stays full height for the first 12 mm from the hinge edge and
+then ramps into the shelf before the first laptop port at 19 mm. The rear parts remain deep scoop
+grabbers with rising side/back walls and the already fit-tested M12 pressure adjuster above the
+laptop. Retainers are allowed to swivel about their slider bolt as well as move along the arm slot;
+do not add an arm-edge key that would prevent the four arms from accommodating different widths.
+
+The former 5 mm/#8 shelf is now 8.5 mm: 3.0 mm of solid load-bearing floor plus a 5.5 mm top-opening
+hex recess. A 20 mm local boss leaves 3.13 mm outside the 11.9 AF lead-in's hex corners, and the
+measured 10.9 AF head has 2.05 mm of contact land per side around the 6.8 bore. Base-down printing
+puts the floor layers in compression when clamped and makes the vertical hardware fit accurate.
+The rear scoop needs removable tree support below its upper lip; the front fin needs no support.
+
+Laptop corner radii, feet, vents, and speaker positions have not yet been measured. First physical
+test should therefore be one right front fin plus one right rear scoop. Insert the bolt first, then
+cover the pocket and every laptop-contact face with thin adhesive felt or TPU. Verify the head stays
+below the hard support plane even under load, plus port clearance, foot clearance, scoop reach, and free
+sliding/swivelling before printing the mirrored pair. For compact folding, treat all four retainers
+as removable until a retainer-inclusive fold arrangement has been physically checked.
 
 ## Folding (user 2026-11-13: "folds smaller")
 
@@ -153,16 +177,18 @@ slot, including both rounded endpoints, requires at least 0.3 mm surface clearan
   head is captured in the spine and its shank points down through the spigot; the embedded nut
   rotates with the knob below. Clamp path is bolt head -> ear -> knuckle -> knob/nut. The spigot
   ends 1 mm above the knuckle bottom, so the knob always bears on the knuckle.
-- Slider racks (next part): capture or expose the 1/4-20 bolt head above a 3 mm load-bearing
-  roof, pass its shank through the arm's 6.8 slot, and use the same rotating nut knob below.
-  The current cup meshes still contain the obsolete #8 interface and are not print-ready.
+- Laptop-retainer sliders: the 1/4-20 bolt head enters from the laptop side into an 11.3 AF x
+  5.5 pocket and bears on a 3 mm printed floor. Its shank passes through the 6.8 arm slot into
+  the same rotating captive-nut knob below. Clamp path is head -> retainer floor -> arm ->
+  knob/nut. The measured 4.5 mm head remains about 1.0 mm shy of the bare support plane.
 
 Clearance rules in `assembly.py` (pairs whose bounding boxes never come within 5 mm over the roll range are skipped): fixed parts (mount, rear cheek, axle bolt) vs everything
 that rolls >= 0.5 mm over the full +-12 deg sweep, except the designed gaps: rear cheek vs
 rear lug and lock bolt >= 0.1, mount vs front lug >= 0.3. The laptop stand-in may touch the
 cups, cup bolt heads and thumbscrew tips (contact, no overlap) and must stay >= 1 mm from
-everything else. Bearings, pins and screws are not modelled; the four new lug nuts are modelled
-at their measured 11.1 AF x 5.5 envelope so their downward protrusion is included in the sweep.
+everything else. Bearings, pins and screw shanks are not modelled; the four new lug nuts are
+modelled at their measured 11.1 AF x 5.5 envelope, and the four retainer bolt heads are modelled
+at their measured 10.9 AF x 4.5 envelope so laptop clearance is checked rather than assumed.
 
 ## Open checks
 

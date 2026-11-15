@@ -81,7 +81,7 @@ for f in _FIXED:
 for m in _MOVING:
     if m == "laptop":
         continue
-    touching = m.startswith(("cup_", "thumbscrew_"))
+    touching = m.startswith(("cup_", "slider_head_", "thumbscrew_"))
     PAIRS.append(PairRule("laptop", m, min_clearance_mm=0.0 if touching else 1.0))
 
 

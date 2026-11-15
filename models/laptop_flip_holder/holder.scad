@@ -44,6 +44,7 @@ KN8_H_HINGE = KNOB8_FLOOR_HINGE + SHCS8_HEAD_H + 0.3;
 KN8_H_CUP = KNOB8_FLOOR_CUP + SHCS8_HEAD_H + 0.3;
 NUT8_D = (NUT8_AF + NUT8_CLR) / cos(30);
 LUG_NUT_D = LUG_NUT_POCKET_AF / cos(30);
+SLIDER_HEAD_D = SLIDER_HEAD_POCKET_AF / cos(30);
 AX_TIP = R_BRG1 - (R_BRG0 + 0.3);
 AX_HEAD = 10.5;
 LK_THREAD = R_CHEEK1 - R_LUG0;        // starts 0.2 inside the boss, head stops 0.2 off the cheek
@@ -93,13 +94,12 @@ module slab(h, rt = 0, rb = 0, cht = false, chb = false, n = 6) {
 // round inside corners (closing) and outside corners (opening) of a 2D shape
 module fillet2d(r) offset(r = -r) offset(r = r) children();
 module round2d(r) offset(r = r) offset(delta = -r) children();
-// #8 captive nut pocket opening at z_top, screw clearance below it down to z_bot
+// Legacy #8 captive-nut pocket retained for the old spare knob geometry.
 module nut8_pocket(x, y, z_top, z_bot) {
     translate([x, y, z_top - NUT8_POCKET]) cylinder(d = NUT8_D, h = NUT8_POCKET + 1, $fn = 6);
     translate([x, y, z_bot - 1]) cylinder(d = CLEAR_8, h = z_top - z_bot + 2, $fn = 24);
 }
-// The eight spine pockets use the user's larger 2026-11-14 hardware, not the
-// smaller #8 nut geometry used by the cups and mount.  The opening flare is on
+// The eight spine pockets use the user's larger 2026-11-14 hardware. The opening flare is on
 // the spine's top face, which is placed against the bed, to tolerate elephant
 // foot.  Rotate 30 degrees so the paired centre pockets face flats toward one
 // another and retain the most material between them.
@@ -111,6 +111,19 @@ module spine_hex_pocket(x, y, z_top, z_bot, af = SPINE_HEX_AF_MEASURED + SPINE_H
     translate([x, y, z_top - SPINE_HEX_LEADIN]) rotate([0, 0, 30])
         cylinder(d1 = d, d2 = d_open, h = SPINE_HEX_LEADIN + E, $fn = 6);
     translate([x, y, z_bot - 1]) cylinder(d = SPINE_HEX_BORE, h = z_top - z_bot + 2, $fn = 32);
+}
+// The slider bolt enters from the laptop side.  Its head bears on the solid
+// SLIDER_FLOOR below this pocket, so tightening the rotating nut-knob under
+// the arm clamps the retainer instead of merely squeezing the arm itself.
+module slider_head_pocket(x, y, z_top, z_bot) {
+    d_open = (SLIDER_HEAD_POCKET_AF + SLIDER_HEAD_LEADIN_EXTRA) / cos(30);
+    assert(abs((z_top - z_bot) - (SLIDER_FLOOR + SLIDER_HEAD_DEPTH)) < 0.001,
+           "slider shelf must equal the head recess plus its load-bearing floor");
+    translate([x, y, z_top - SLIDER_HEAD_DEPTH]) rotate([0, 0, 30])
+        cylinder(d = SLIDER_HEAD_D, h = SLIDER_HEAD_DEPTH - SLIDER_HEAD_LEADIN + E, $fn = 6);
+    translate([x, y, z_top - SLIDER_HEAD_LEADIN]) rotate([0, 0, 30])
+        cylinder(d1 = SLIDER_HEAD_D, d2 = d_open, h = SLIDER_HEAD_LEADIN + E, $fn = 6);
+    translate([x, y, z_bot - 1]) cylinder(d = SLIDER_BORE, h = z_top - z_bot + 2, $fn = 32);
 }
 module block() rotate([90, 0, 0]) import(BLOCK_STL, convexity = 8);
 module block_top_fp() projection(cut = true) translate([0, 0, -(BLK_TOP - 0.5)]) block();
@@ -333,13 +346,18 @@ module arm() difference() {
     }
 }
 
-// ---------------- moving: corner cups (local: laptop corner at origin, z 0 = arm top) ----------------
-// #8 x 1 in up through the knob and the arm slot into a nut sunk in the shelf top
-module cup_front_2d() hull() {
-    translate([-CUP_IN + 10, F_CUP_LEN - 10]) circle(r = 10);
-    translate([-CUP_IN + 3, CUP_CLR + 3]) circle(r = 3);
-    translate([CUP_CLR + WALL_T - 3, CUP_CLR + 3]) circle(r = 3);
-    translate([CUP_CLR + WALL_T - 3, F_CUP_LEN - 3]) circle(r = 3);
+// ---------------- moving: laptop retainers (local: laptop corner at origin, z 0 = arm top) ----------------
+// The front pair are low port-clearing fins; the rear pair are deep adjustable
+// scoops.  Each top-loaded 1/4-20 bolt passes through the arm slot to a rotating
+// captive-nut knob below.  A 20 mm bearing pad surrounds every head pocket.
+module cup_front_2d() union() {
+    hull() {
+        translate([-CUP_IN + 10, F_CUP_LEN - 10]) circle(r = 10);
+        translate([-CUP_IN + 3, CUP_CLR + 3]) circle(r = 3);
+        translate([CUP_CLR + WALL_T - 3, CUP_CLR + 3]) circle(r = 3);
+        translate([CUP_CLR + WALL_T - 3, F_CUP_LEN - 3]) circle(r = 3);
+    }
+    translate(F_BOLT) circle(d = SLIDER_BOSS_D);
 }
 module cup_front_r() difference() {
     union() {
@@ -355,7 +373,7 @@ module cup_front_r() difference() {
             linear_extrude(SHELF_T + F_WALL_H + 1) cup_front_2d();
         }
     }
-    nut8_pocket(F_BOLT[0], F_BOLT[1], SHELF_T, 0);
+    slider_head_pocket(F_BOLT[0], F_BOLT[1], SHELF_T, 0);
 }
 function ease(t) = (1 - cos(180 * t)) / 2;
 H_WALL = SHELF_T + LIP_GAP + 0.6;         // walls end inside the lip's bottom band (see the walls)
@@ -363,11 +381,14 @@ H_WALL = SHELF_T + LIP_GAP + 0.6;         // walls end inside the lip's bottom b
 module swoop2d(s0, s1) polygon(concat([[s0 - 1, 0], [s0 - 1, SHELF_T + 6]],
     [for (i = [0 : 16]) [s0 + (s1 - s0) * i / 16, SHELF_T + 6 + (H_WALL - SHELF_T - 6) * ease(i / 16)]],
     [[20, H_WALL], [20, 0]]));
-module cup_back_2d() hull() {
-    translate([CUP_CLR + WALL_T - 6, CUP_CLR + WALL_T - 6]) circle(r = 6);
-    translate([-CUP_IN + 3, CUP_CLR + WALL_T - 3]) circle(r = 3);
-    translate([-CUP_IN + 10, -B_CUP_LEN + 10]) circle(r = 10);
-    translate([CUP_CLR + WALL_T - 3, -B_CUP_LEN + 3]) circle(r = 3);
+module cup_back_2d() union() {
+    hull() {
+        translate([CUP_CLR + WALL_T - 6, CUP_CLR + WALL_T - 6]) circle(r = 6);
+        translate([-CUP_IN + 3, CUP_CLR + WALL_T - 3]) circle(r = 3);
+        translate([-CUP_IN + 10, -B_CUP_LEN + 10]) circle(r = 10);
+        translate([CUP_CLR + WALL_T - 3, -B_CUP_LEN + 3]) circle(r = 3);
+    }
+    translate(B_BOLT) circle(d = SLIDER_BOSS_D);
 }
 module cup_back_r() difference() {
     union() {
@@ -385,7 +406,7 @@ module cup_back_r() difference() {
             round2d(8) translate([-LIP_IN, -LIP_IN]) square([LIP_IN + 20, LIP_IN + 20]);
         }
     }
-    nut8_pocket(B_BOLT[0], B_BOLT[1], SHELF_T, 0);
+    slider_head_pocket(B_BOLT[0], B_BOLT[1], SHELF_T, 0);
     translate([LIP_SCREW[0], LIP_SCREW[1], SHELF_T + LIP_GAP - E]) {
         cylinder(d = (NUT_AF + 0.3) / cos(30), h = NUT_H + 0.3, $fn = 6);
         cylinder(d = HOLE12, h = LIP_T + 1);
@@ -408,8 +429,8 @@ module knob8(floor) {
     }
 }
 
-// Universal 1/4-20 captive-nut knob, used at all four arm hinges and reserved
-// for all four future sliding laptop racks.  knob_q20_print() is deliberately
+// Universal 1/4-20 captive-nut knob, used at all four arm hinges and all four
+// sliding laptop retainers.  knob_q20_print() is deliberately
 // written in print coordinates: the flat bearing face is z=0 on the bed, the
 // nut drops into the open hex at KNOB_Q20_PAUSE_Z, and the bolt-tip well closes
 // as self-supporting tapers.  knob_q20() flips it back into the assembly frame,
@@ -515,6 +536,11 @@ module armhead_dummy() union() {
 module lug_nut_dummy() rotate([0, 0, LUG_NUT_ROT])
     cylinder(d = LUG_NUT_HARDWARE_AF / cos(30), h = LUG_NUT_HARDWARE_H, $fn = 6);
 
+// Real measured bolt-head envelope for the laptop clearance sweep only.  It
+// is placed on the 3 mm slider floor by layout.py; this is not a printable part.
+module slider_head_dummy() rotate([0, 0, 30])
+    cylinder(d = SLIDER_HEAD_HARDWARE_AF / cos(30), h = SLIDER_HEAD_HARDWARE_H, $fn = 6);
+
 // ---------------- dispatch ----------------
 module part_by_name(PART) {
 if (PART == "mount") mount();
@@ -538,6 +564,7 @@ else if (PART == "lip_nut") lip_nut();
 else if (PART == "laptop_dummy") laptop_dummy();
 else if (PART == "armhead_dummy") armhead_dummy();
 else if (PART == "lug_nut_dummy") lug_nut_dummy();
+else if (PART == "slider_head_dummy") slider_head_dummy();
 else if (PART == "echo") echo(SB = SB, ST = ST, PAD_TOP = PAD_TOP, BOSS = BOSS,
                               KN8 = [KN8_H_HINGE, KN8_H_CUP], AX_TIP = AX_TIP, LK_THREAD = LK_THREAD);
 }
