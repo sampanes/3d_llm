@@ -347,7 +347,7 @@
   ],
   "M_SF_OFF": 0.8,
   "M_WALL": 3.5,
-  "M_RAIL_H": 40.0,
+  "M_RAIL_H": 70.0,
   "M_RAIL_DROP": 8.0,
   "M_DT_MOUTH": 16.0,
   "M_DT_DEPTH": 3.5,
@@ -358,8 +358,8 @@
   "M_KEEL_T": 3.8,
   "M_KEEL_SIDE": 4.0,
   "M_PAD_Z": [
-    7.0,
-    33.0
+    8.0,
+    62.0
   ],
   "M_COUPON_CLR": [
     0.0,

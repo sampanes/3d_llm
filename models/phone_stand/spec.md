@@ -60,8 +60,8 @@ only a small piece depends on the phone:
 | Part | Sized to the phone? | Notes |
 |---|---|---|
 | spine (`m_spine`) | no, the same for every phone | hub, back plate (phone back rests on its face), windows, rim, 4 stud holes; ~39 g |
-| shoe (`m_shoe`) | yes: width, thickness, lip, clearance | floor (6), screen-edge lips, 40 mm side rails, pad pockets; ~14 g |
-| pads (`m_pad`) | no | fit any shoe with rails >= ~40 |
+| shoe (`m_shoe`) | yes: width, thickness, lip, clearance | floor (6), screen-edge lips, 70 mm side rails, pad pockets; ~19 g |
+| pads (`m_pad`) | no | identical to the printed `t_pad` strips (54 long, `M_PAD_Z` = `T_PAD_Z`); need rails >= ~70 |
 
 Joint: a dovetail tab on the shoe's back (mouth 16, depth 3.5, 30 deg flanks, 22 long) hooks into an
 entry pocket in the spine's face and drops into the slot below it. The tab's underside and the slot's
@@ -88,6 +88,8 @@ measured thicknesses): spine width `T_CW` 44 -> 42.3 so its sides run flush with
 `T_WIN_W` 14 so the outer frame bars are 8.1 (were 10.8) and the centre column stays 39. Left alone
 on purpose: hub + stalk (the hinge load path), tab neck and the 3.2 behind the slot, 6 mm floor,
 5.7 mm rim (it is what stiffens the 3.2 plate), rail walls (pad pockets already take them to 2.1).
+Rails 40 -> 70 (2026-12-20) so the pad strips already printed with the arm fit: the 40 mm shoe had
+orphaned them. Rail tops stay under the phone's buttons (82). Shoe 14 -> 19 g; sweep still clear.
 
 ### Print status
 
@@ -98,4 +100,5 @@ on purpose: hub + stalk (the hinge load path), tab neck and the 3.2 behind the s
 | knob + 8 studs (gold, black mark) | printed 2026-12-20; 4 studs in the deck, 4 for the spine |
 | dovetail coupon | printing 2026-12-20 (job phone_m_coupon) |
 | spine + 2 x disc (brown) | sliced (job phone_m_spine, slim spine, 1h53, 49.7 g); does not depend on the coupon |
-| shoe + 2 x m_pad | not sliced; shoe waits on the coupon's `M_DT_CLR`. The old long pads do not fit (54 long, pockets 26) |
+| shoe | not sliced; waits on the coupon's `M_DT_CLR` |
+| pads | use the 2 printed with the arm (same part as `m_pad`) |
