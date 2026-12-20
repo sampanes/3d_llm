@@ -66,7 +66,8 @@ only a small piece depends on the phone:
 Joint: a dovetail tab on the shoe's back (mouth 16, depth 3.5, 30 deg flanks, 22 long) hooks into an
 entry pocket in the spine's face and drops into the slot below it. The tab's underside and the slot's
 seat are 45 deg, so the phone's weight pulls the shoe back against the spine. Fit clearance per side
-`M_DT_CLR` (0.1 until the coupon says otherwise). Fit coupon: `m_coupon_slot` + `m_coupon_tabs`
+`M_DT_CLR` 0.05, from the coupon (2026-12-20, brown PLA Basic, upright): 0 does not go on,
+0.05 no wiggle and no resistance (chosen), 0.10 slides but visibly wiggles. Fit coupon: `m_coupon_slot` + `m_coupon_tabs`
 (clearances 0 / 0.05 / 0.10 / 0.15, labelled in 0.01 mm).
 
 ### Loads (phone 230 g, CoG 82.4 up; cradle frame)
@@ -98,7 +99,6 @@ orphaned them. Rail tops stay under the phone's buttons (82). Shoe 14 -> 19 g; s
 | base (black + gold inlays) | printed 2026-12-19 |
 | arm + 2 pads (black + gold inlays) | printed 2026-12-19 (pads are the old long ones; shoe uses `m_pad`) |
 | knob + 8 studs (gold, black mark) | printed 2026-12-20; 4 studs in the deck, 4 for the spine |
-| dovetail coupon | printing 2026-12-20 (job phone_m_coupon) |
-| spine + 2 x disc (brown) | sliced (job phone_m_spine, slim spine, 1h53, 49.7 g); does not depend on the coupon |
-| shoe | not sliced; waits on the coupon's `M_DT_CLR` |
+| dovetail coupon | printed 2026-12-20; 0.05 chosen |
+| spine + shoe + 2 x disc (brown) | sliced as one plate, job phone_m_cradle (2h41, 70.2 g) |
 | pads | use the 2 printed with the arm (same part as `m_pad`) |
