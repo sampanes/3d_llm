@@ -100,5 +100,6 @@ orphaned them. Rail tops stay under the phone's buttons (82). Shoe 14 -> 19 g; s
 | arm + 2 pads (black + gold inlays) | printed 2026-12-19 (pads are the old long ones; shoe uses `m_pad`) |
 | knob + 8 studs (gold, black mark) | printed 2026-12-20; 4 studs in the deck, 4 for the spine |
 | dovetail coupon | printed 2026-12-20; 0.05 chosen |
-| spine + shoe + 2 x disc (brown) | sliced as one plate, job phone_m_cradle (2h41, 70.2 g) |
+| spine (BLACK, colourway C) | sliced, job phone_m_spine_blk (1h43, 46 g, 6 mm brim: stands on a 76.6 x 6.5 strip, auto brim skipped it) |
+| shoe + 2 x disc (brown) | sliced, job phone_m_shoe (1h08, 24.7 g) |
 | pads | use the 2 printed with the arm (same part as `m_pad`) |
