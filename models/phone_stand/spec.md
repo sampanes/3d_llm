@@ -1,0 +1,93 @@
+# Phone stand with a toothed tilt hinge
+
+A desk / nightstand stand for one phone (in its case). The phone slides down into a cradle
+whose side rails and bottom lip curl over the front edges without covering the screen. The
+cradle tilts on a Hirth (toothed face) hinge, the same tooth form as the laptop flip
+holder's arm hinges: loosen the knob, pull the cradle about 2 mm off the teeth, turn it,
+then tighten.
+
+Tilt only (no swivel, no portrait/landscape spin). No charging cable.
+
+## Phone (measured by the user, with case)
+
+| What | Value | Notes |
+|---|---|---|
+| Width at widest | 76.4 | rounded edges; section modelled as a 76.4 x 13.1 rounded rectangle, r 5.5 (estimated from a photo) |
+| Thickness | 13.1 | |
+| Lip over each front edge | 4.39 | holds the phone without covering the screen |
+| Centre of gravity | 82.4 above the bottom | |
+| Side buttons | from 82 up | rails must stop below this |
+| Flat back | up to 100 | camera bump above |
+| Bottom edge | mic, two speaker grilles, USB-C in the middle | floor has a 56 mm slot under them |
+| Length | not measured | not needed: the phone slides in from the top |
+
+## Hard dimensions
+
+| Item | Value | Tolerance |
+|---|---|---|
+| Channel clearance | 0.6 per side around the phone section | |
+| Side rails | 78 tall at the back, sloping 10 down to the front | under the 82 buttons |
+| Back plate | 97 tall at the centre (arched) | under the 100 camera line |
+| Tilt axis | 60 up the phone, 29 behind the phone back, 88 above the desk | raised from 80 so the cradle can face down |
+| Tilt steps | 30 teeth = 12 deg; meshes at 30, 42, 54, 66, 78, 90 (straight up), 102, 114, 126 (36 deg face down) | all swept clear in model.py; 138 hits the foot |
+| Tooth face | r 10 teeth, land r 10..13 flat on flat, 60 deg flanks, 0.2 gap, 15% tip cut | as the laptop holder |
+| Bolt | 1/4-20 hex bolt, 1-1/4 in (or 1-1/2 in); head trapped in the post | stack 17.5 under the head |
+| Knob | the laptop holder's gold `knob_q20`, nut dropped in at the Z 10.0 pause | |
+
+## Parts (print orientation is the STL as written)
+
+| Part | Qty | Orientation | Notes |
+|---|---|---|---|
+| base | 1 | foot down | hex head pocket and teardrop disc pocket are self-supporting (point up) |
+| cradle | 1 | standing on its floor, phone opening up | rails, lips, windows, stalk underside all <= 45 deg |
+| disc | 2 | flat, teeth up | identical; one drops into the post, one into the cradle hub, teardrop point up |
+| knob_q20 | 1 | bearing face down, pause after layer 50 (Z 10.0) | drop a 1/4-20 nut in |
+
+Assembly: disc into each pocket (point up), bolt from the post's outer face (head in the
+hex), through post, both discs, hub, then the knob. Tooth phase is built in: with both
+discs keyed point up the teeth mesh at the angles above.
+
+## Look
+
+Foot 96 x 116 (neck swept back so the cradle bottom clears it face down), a curved neck rising to a teardrop head, cradle with diamond windows in the
+back plate (same windows as the laptop holder's spine).
+
+## Tactical style, modular cradle (current design, STYLE "tactical")
+
+The parts in `tactical.scad` replace the original base/cradle above. The cradle is two parts so that
+only a small piece depends on the phone:
+
+| Part | Sized to the phone? | Notes |
+|---|---|---|
+| spine (`m_spine`) | no, the same for every phone | hub, back plate (phone back rests on its face), windows, rim, 4 stud holes; ~39 g |
+| shoe (`m_shoe`) | yes: width, thickness, lip, clearance | floor (6), screen-edge lips, 40 mm side rails, pad pockets; ~14 g |
+| pads (`m_pad`) | no | fit any shoe with rails >= ~40 |
+
+Joint: a dovetail tab on the shoe's back (mouth 16, depth 3.5, 30 deg flanks, 22 long) hooks into an
+entry pocket in the spine's face and drops into the slot below it. The tab's underside and the slot's
+seat are 45 deg, so the phone's weight pulls the shoe back against the spine. Fit clearance per side
+`M_DT_CLR` (0.1 until the coupon says otherwise). Fit coupon: `m_coupon_slot` + `m_coupon_tabs`
+(clearances 0 / 0.05 / 0.10 / 0.15, labelled in 0.01 mm).
+
+### Loads (phone 230 g, CoG 82.4 up; cradle frame)
+
+| Tilt | Into the spine | Down onto the shoe floor | Forward pull | Tip moment |
+|---|---|---|---|---|
+| 30 | +1.95 N | 1.13 N | 0 | 0 |
+| 90 | 0 | 2.26 N | 0 | 0 |
+| 126 | -1.33 N | 1.83 N | 1.33 N | 109 Nmm (2.7 N at the 40 mm rail tops) |
+
+Tilts above 90 pull the phone off the spine; that load runs rails -> floor -> tab neck -> dovetail.
+Sized for it (2026-12-20): tab neck 54 mm2 (was 35), floor strip behind the speaker slot 4.65 deep
+(was 3.2; slot now 5 wide, round ends). The 6 mm floor needed a 2.5 mm 45 deg bevel on the shoe's
+front-bottom edge to clear the deck at 122..126.
+
+### Print status
+
+| Part | Status |
+|---|---|
+| base (black + gold inlays) | printed 2026-12-19 |
+| arm + 2 pads (black + gold inlays) | printed 2026-12-19 (pads are the old long ones; shoe uses `m_pad`) |
+| knob + 8 studs (gold, black mark) | printed 2026-12-20; 4 studs in the deck, 4 for the spine |
+| dovetail coupon | not printed |
+| spine, shoe, 2 x m_pad, 2 x disc | not printed; waiting on the coupon |
