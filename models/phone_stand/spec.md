@@ -82,6 +82,13 @@ Sized for it (2026-12-20): tab neck 54 mm2 (was 35), floor strip behind the spea
 (was 3.2; slot now 5 wide, round ends). The 6 mm floor needed a 2.5 mm 45 deg bevel on the shoe's
 front-bottom edge to clear the deck at 122..126.
 
+Slimming pass (2026-12-20, from `render_slim.py` -> output/slim_sheet.png, a section sheet with
+measured thicknesses): spine width `T_CW` 44 -> 42.3 so its sides run flush with the shoe
+(`M_W` = PH_W/2 + CH_CLR + M_WALL; keep the two equal if the wall changes), windows `T_WIN_X` 26.5 /
+`T_WIN_W` 14 so the outer frame bars are 8.1 (were 10.8) and the centre column stays 39. Left alone
+on purpose: hub + stalk (the hinge load path), tab neck and the 3.2 behind the slot, 6 mm floor,
+5.7 mm rim (it is what stiffens the 3.2 plate), rail walls (pad pockets already take them to 2.1).
+
 ### Print status
 
 | Part | Status |
@@ -89,5 +96,6 @@ front-bottom edge to clear the deck at 122..126.
 | base (black + gold inlays) | printed 2026-12-19 |
 | arm + 2 pads (black + gold inlays) | printed 2026-12-19 (pads are the old long ones; shoe uses `m_pad`) |
 | knob + 8 studs (gold, black mark) | printed 2026-12-20; 4 studs in the deck, 4 for the spine |
-| dovetail coupon | not printed |
-| spine, shoe, 2 x m_pad, 2 x disc | not printed; waiting on the coupon |
+| dovetail coupon | printing 2026-12-20 (job phone_m_coupon) |
+| spine + 2 x disc (brown) | sliced (job phone_m_spine, slim spine, 1h53, 49.7 g); does not depend on the coupon |
+| shoe + 2 x m_pad | not sliced; shoe waits on the coupon's `M_DT_CLR`. The old long pads do not fit (54 long, pockets 26) |
