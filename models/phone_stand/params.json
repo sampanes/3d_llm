@@ -369,5 +369,15 @@
   ],
   "M_COUPON_TAB_L": 12.0,
   "M_SPK_H": 5.0,
-  "M_FRONT_C": 2.5
+  "M_FRONT_C": 2.5,
+  "PHONES": {
+    "_doc": "Per-phone shoe overrides: set PHONE=<key> for the build; it writes output/m_shoe_<key>.stl. Base PH_* values are phone a. PH_COG of b is an estimate (length not measured).",
+    "b": {
+      "PH_W": 84.75,
+      "PH_T": 13.75,
+      "PH_LIP": 5.0,
+      "PH_COG": 90.0,
+      "PH_BUTTONS_FROM": 90.0
+    }
+  }
 }
