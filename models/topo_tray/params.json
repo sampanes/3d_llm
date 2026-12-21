@@ -1,0 +1,55 @@
+{
+  "moving_assembly": false,
+  "tray_x_mm": 304.8,
+  "tray_y_mm": 203.2,
+  "corner_r_mm": 20.0,
+  "wall_mm": 4.0,
+  "floor_mm": 1.6,
+  "depth_mm": 12.7,
+  "top_round_mm": 1.6,
+  "foot_chamfer_mm": 0.4,
+  "dowel_d_mm": 2.0,
+  "dowel_depth_mm": 6.0,
+  "insert_clearance_mm": 0.3,
+  "insert_base_mm": 1.2,
+  "step_mm": 0.2,
+  "levels": 14,
+  "line_w_mm": 1.0,
+  "tread_min_mm": 1.8,
+  "min_island_mm2": 14.0,
+  "grid_mm": 0.4,
+  "band_depth_steps": 2,
+  "max_piece_mm": 248.0,
+  "seam_clear_mm": 15.0,
+  "dem_file": "refs/dem_wide.npy",
+  "dem_bbox_lon_lat": [
+    -117.56,
+    33.84,
+    -117.22,
+    34.04
+  ],
+  "frame_center_lon_lat": [
+    -117.29,
+    33.975
+  ],
+  "frame_width_km": 10.0,
+  "smooth_mm": 2.2,
+  "equalize": 0.75,
+  "dash": {
+    "enabled": true,
+    "start_top_x_range": [
+      30,
+      75
+    ],
+    "end_bottom_x_range": [
+      90,
+      140
+    ],
+    "cost_scale_m": 8.0,
+    "dash_mm": 4.0,
+    "gap_mm": 3.0,
+    "width_mm": 1.0,
+    "valley_sigma_mm": 12.0,
+    "path_smooth_mm": 10.0
+  }
+}
