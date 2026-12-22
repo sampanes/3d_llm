@@ -1,0 +1,18 @@
+{
+  "LEG_H": 110.0,
+  "VOXEL": 0.3,
+  "SMOOTH_PX": 17,
+  "N_SLAB": 10.0,
+  "N_FLARE": 4.0,
+  "N_SHIN": 2.3,
+  "RING_COUNT": 3,
+  "RING_BULGE": 0.7,
+  "legs": {
+    "front": {
+      "ref": "refs/front_leg_ref.png"
+    },
+    "back": {
+      "ref": "refs/back_leg_ref.png"
+    }
+  }
+}
