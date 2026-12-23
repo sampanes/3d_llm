@@ -48,7 +48,8 @@ module yz_cprism(x0, x1, c0, c1) translate([x0, 0, 0])
 // (x, z) profile along Y from y0 to y1, bevels cf at y0 (front) and cb at y1 (back)
 module xz_cprism(y0, y1, cf, cb) translate([0, y1, 0])
     multmatrix([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1]]) cprism(y1 - y0, cb, cf) children();
-module xz_extrude(y0, y1) xz_cprism(y0, y1, 0, 0) children();
+module xz_extrude(y0, y1) translate([0, y1, 0])   // plain (no roof), same frame as xz_cprism
+    multmatrix([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1]]) linear_extrude(y1 - y0) children();
 // convex 2D (x, z) cutter through y0..y1, flared by c at y1 (a bevelled hole rim)
 module xz_flared_cut(y0, y1, c) {
     xz_extrude(y0, y1 - c + 0.01) children();
@@ -391,6 +392,7 @@ M_SF = YC + M_SF_OFF;                                   // spine front face (pho
 M_DT_K = 0.3;                                          // flanks start this far behind the face
 M_DT_IN = M_DT_MOUTH + 2 * (M_DT_DEPTH - M_DT_K) * tan(M_DT_ANG);  // width at the slot bottom
 M_SEAT_Z = ZB + M_SLOT_SKIN;                            // seat height at the spine face
+M_PH_R = max(0.5, min(PH_R, PH_T / 2 - 0.3));                 // a too-big corner radius is clamped
 M_W = PH_W / 2 + CH_CLR + M_WALL;                       // shoe outer half width
 M_YF = M_SF - PH_T - 2 * CH_CLR - M_WALL;               // shoe front face
 function m_slot_z1(len) = M_SEAT_Z + len;               // top of the dovetail section
@@ -444,7 +446,7 @@ module m_spine_w() difference() {
 
 // ---- shoe ----
 module m_phone2d(c = CH_CLR) translate([0, M_SF - c - PH_T / 2])
-    offset(r = PH_R + c) square([PH_W - 2 * PH_R, PH_T - 2 * PH_R], center = true);
+    offset(r = M_PH_R + c) square([PH_W - 2 * M_PH_R, PH_T - 2 * M_PH_R], center = true);
 module m_shoe2d() let(w = M_W, k = T_RAIL_C, yf = M_YF)
     polygon([[-w + k, yf], [w - k, yf], [w, yf + k], [w, M_SF], [-w, M_SF], [-w, yf + k]]);
 module m_front_open2d() translate([-(PH_W / 2 - PH_LIP), M_YF - 1]) square([2 * (PH_W / 2 - PH_LIP), 1 + PH_T / 2 + M_WALL]);
@@ -453,41 +455,50 @@ module m_front_open2d() translate([-(PH_W / 2 - PH_LIP), M_YF - 1]) square([2 * 
 module m_spk2d() let(w = min(SPK_W, PH_W - 16), h = min(M_SPK_H, PH_T - 2 * SPK_EDGE), yc = M_SF - CH_CLR - PH_T / 2)
     hull() for (sx = [-1, 1]) translate([sx * (w - h) / 2, yc]) circle(d = h, $fn = 32);
 // pad outline in the (y, z) plane of a rail's outer face
-module m_pad2d(grow = 0) let(yc = (M_YF + M_SF) / 2, a = T_PAD_W / 2 + grow,
-                             z0 = ZL + M_PAD_Z[0] - grow, z1 = ZL + M_PAD_Z[1] + grow)
+module m_pad2d(grow = 0) let(yc = (M_YF + M_SF) / 2, a = M_PAD_W / 2 + grow,
+                             z0 = ZL + M_PAD_ZZ[0] - grow, z1 = ZL + M_PAD_ZZ[1] + grow)
     polygon([[yc - a, z0 + a], [yc, z0], [yc + a, z0 + a], [yc + a, z1 - a], [yc, z1], [yc - a, z1 - a]]);
+// grip pad pockets in the rail sides (pads are made from the same numbers, so they always fit)
+module m_pad_pockets(out = 0.6) for (sx = [-1, 1]) translate([sx * M_W, 0, 0]) mirror([sx < 0 ? 1 : 0, 0, 0]) hull() {
+    yz_extrude(-T_PAD_DEPTH, -T_PAD_DEPTH + 0.01) m_pad2d();
+    yz_extrude(out, out + 0.01) m_pad2d(1.2);
+}
+// the phone's space in the shoe (also kept clear of the hooks: a phone wider than the spine
+// reaches past the spine edge, where the hook uprights stand)
+module m_channel() translate([0, 0, ZL]) linear_extrude(300) union() {
+    m_phone2d();
+    translate([-(PH_W / 2 + CH_CLR - 0.5), M_SF - PH_T / 2]) square([PH_W + 2 * CH_CLR - 1, PH_T / 2 + 1]);
+}
+// pads shorten with low rails (rails kept under the phone's side buttons)
+// front-bottom bevel grows on thick phones: that corner swings nearest the deck at full forward tilt
+M_FRONT_CC = M_FRONT_C + max(0, PH_T + 2 * CH_CLR - 1.2 - M_FRONT_T0) * M_FRONT_K;
+M_PAD_ZZ = [M_PAD_Z[0], min(M_PAD_Z[1], M_RAIL_H - 8)];
+// ... and narrow on thin phones, clear of the rail's front chamfer
+M_PAD_W = min(T_PAD_W, (M_SF - M_YF) - T_RAIL_C - 2);
 module m_shoe_w() union() {
     m_shoe_body();
     if (M_HOOK) difference() {
         m_hooks();
-        for (sx = [-1, 1]) translate([sx * M_W, 0, 0]) mirror([sx < 0 ? 1 : 0, 0, 0]) hull() {
-            yz_cprism(-T_PAD_DEPTH, -T_PAD_DEPTH + 0.01, 0, 0) m_pad2d();
-            yz_cprism(0.6, 0.61, 0, 0) m_pad2d(1.2);
-        }
+        m_pad_pockets(T_PAD_PROUD + 1);
+        m_channel();
     }
 }
 module m_shoe_body() difference() {
     union() {
-        translate([0, 0, ZB]) cprism(FLOOR_T + M_RAIL_H, 0.6, 0) m_shoe2d();
+        translate([0, 0, ZB]) cprism_hull(FLOOR_T + M_RAIL_H, 0.6, 0) m_shoe2d();   // convex: no roof()
         m_tab();
     }
     // channel, open through the back: above the floor the tab starts 1 mm behind the spine face
-    translate([0, 0, ZL]) linear_extrude(300) union() {
-        m_phone2d();
-        translate([-(PH_W / 2 + CH_CLR - 0.5), M_SF - PH_T / 2]) square([PH_W + 2 * CH_CLR - 1, PH_T / 2 + 1]);
-    }
+    m_channel();
     translate([0, 0, ZL + PH_LIP]) linear_extrude(300) m_front_open2d();
     translate([0, 0, ZB - 1]) linear_extrude(FLOOR_T + 2) m_spk2d();
     // front-bottom edge bevelled 45 deg: it swings closest to the deck at full forward tilt
-    yz_extrude(-200, 200) polygon([[M_YF - 1, ZB + M_FRONT_C + 1], [M_YF - 1, ZB - 1], [M_YF + M_FRONT_C + 1, ZB - 1]]);
+    yz_extrude(-200, 200) polygon([[M_YF - 1, ZB + M_FRONT_CC + 1], [M_YF - 1, ZB - 1], [M_YF + M_FRONT_CC + 1, ZB - 1]]);
     // rail tops slope down toward the front
     yz_extrude(-200, 200) let(k = M_RAIL_DROP / (M_SF - M_YF), z1 = ZL + M_RAIL_H)
         polygon([[M_SF + 5, z1 + 5 * k], [M_YF - 5, z1 - (M_SF - M_YF + 5) * k], [M_YF - 5, 1000], [M_SF + 5, 1000]]);
     // grip pad pockets in the rail sides (same pad for every shoe)
-    for (sx = [-1, 1]) translate([sx * M_W, 0, 0]) mirror([sx < 0 ? 1 : 0, 0, 0]) hull() {
-        yz_cprism(-T_PAD_DEPTH, -T_PAD_DEPTH + 0.01, 0, 0) m_pad2d();
-        yz_cprism(0.6, 0.61, 0, 0) m_pad2d(1.2);
-    }
+    m_pad_pockets();
 }
 // ---- top hook: a finger behind each top gold stud ----
 // The shoe goes on by lifting it M_LIFT (tab above the slot), pushing it back into the entry
@@ -527,12 +538,12 @@ module m_hook_r() {
 module m_hooks() for (sx = [-1, 1]) mirror([sx < 0 ? 1 : 0, 0, 0]) m_hook_r();
 
 module m_pad() let(h = T_PAD_DEPTH - 0.1 + T_PAD_PROUD) difference() {
-    cprism(h, 0, T_PAD_BEVEL) m_pad_flat2d();
+    cprism_hull(h, 0, T_PAD_BEVEL) m_pad_flat2d();   // convex: no roof()
     for (s = [-40 : T_PAD_RIB_PITCH : 40]) translate([0, s, h - T_PAD_RIB_D])
         translate([-20, -T_PAD_RIB_W / 2, 0]) cube([40, T_PAD_RIB_W, 1]);
 }
-module m_pad_flat2d() offset(delta = -T_PAD_CLR) translate([-(M_YF + M_SF) / 2, -ZL - (M_PAD_Z[0] + M_PAD_Z[1]) / 2]) m_pad2d();
-module m_pads_w() for (sx = [-1, 1]) translate([sx * (M_W - T_PAD_DEPTH + 0.1), (M_YF + M_SF) / 2, ZL + (M_PAD_Z[0] + M_PAD_Z[1]) / 2])
+module m_pad_flat2d() offset(delta = -T_PAD_CLR) translate([-(M_YF + M_SF) / 2, -ZL - (M_PAD_ZZ[0] + M_PAD_ZZ[1]) / 2]) m_pad2d();
+module m_pads_w() for (sx = [-1, 1]) translate([sx * (M_W - T_PAD_DEPTH + 0.1), (M_YF + M_SF) / 2, ZL + (M_PAD_ZZ[0] + M_PAD_ZZ[1]) / 2])
     multmatrix([[0, 0, sx, 0], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1]]) m_pad();
 
 // ---- dovetail fit coupon: one slot block (spine side) + a tab per clearance (shoe side) ----

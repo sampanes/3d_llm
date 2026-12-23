@@ -108,6 +108,18 @@ Arm-head clearance (t_fin_clear): was an 80 mm cylinder that scooped 2.8 mm out 
 rim on the arm side (z 86-110) where nothing passes; now only the arm's width + T_FIN_CLEAR_X.
 The spine printed before this keeps that groove (cosmetic).
 
+Sharing (MakerWorld): the shoe is the only per-phone part, so it is published as ONE OpenSCAD file
+for MakerWorld's Parametric Model Maker (single file, no local includes, no roof()):
+`makerworld.py` writes makerworld/phone_shoe_maker.scad from stand.scad + tactical.scad (only
+the items the shoe and pads use) and checks it renders the same shoe as output/m_shoe.stl.
+Plates: mw_plate_1 = shoe, mw_plate_2 = 2 grip pads (pads follow rail height and phone thickness).
+Customizer ranges = the t_* phones in params PHONES, each built and passing every check:
+width 55-100, thickness 7-17.5, lip 2-8, rails 30-90, phone clearance 0.3-1.0, dovetail 0-0.2.
+Thick phones: the shoe's front-bottom bevel grows above 13.75 mm (M_FRONT_T0, M_FRONT_K) so the
+front corner clears the deck at tilts 114-126 (a 15 mm phone touched it with the fixed 2.5 bevel).
+Wide phones (wider than the spine): the hooks are cut clear of the phone channel.
+The universal parts (base, arm, knob, spine, discs, studs) go up as ordinary print files.
+
 ### Print status
 
 | Part | Status |
@@ -119,5 +131,5 @@ The spine printed before this keeps that groove (cosmetic).
 | spine (BLACK, colourway C) | sliced, job phone_m_spine_blk (1h43, 46 g, 6 mm brim: stands on a 76.6 x 6.5 strip, auto brim skipped it) |
 | shoe, phone a + 2 x disc (brown) | job phone_m_shoe is pre-hook: re-slice the shoe with hooks; discs already printed |
 | shoe, phone b + 2 x disc (brown) | printed 2026-12-20 (no hook); discs in use |
-| shoe, phone b with top hooks (brown) | built, not sliced |
+| shoe, phone b with top hooks (brown) | printing 2026-12-23, job phone_m_shoe_b2 (1h08, 25.2 g) |
 | pads | use the 2 printed with the arm (same part as `m_pad`) |

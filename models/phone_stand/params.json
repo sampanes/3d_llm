@@ -377,14 +377,46 @@
   "M_HOOK_FT": 3.0,
   "M_HOOK_GAP": 0.3,
   "M_HOOK_EAR": 3.0,
+  "M_FRONT_T0": 13.75,
+  "M_FRONT_K": 1.4,
   "PHONES": {
-    "_doc": "Per-phone shoe overrides: set PHONE=<key> for the build; it writes output/m_shoe_<key>.stl. Base PH_* values are phone a. PH_COG of b is an estimate (length not measured).",
+    "_doc": "Per-phone shoe overrides: set PHONE=<key> for the build; it writes output/m_shoe_<key>.stl. Base PH_* values are phone a. PH_COG of b is an estimate (length not measured). t_* entries are the corners of the customizer ranges, built to check them.",
     "b": {
       "PH_W": 84.75,
       "PH_T": 13.75,
       "PH_LIP": 5.0,
       "PH_COG": 90.0,
       "PH_BUTTONS_FROM": 90.0
+    },
+    "t_small_thin": {
+      "PH_W": 55.0,
+      "PH_T": 7.0,
+      "PH_LIP": 2.0,
+      "PH_R": 3.0
+    },
+    "t_small_thick": {
+      "PH_W": 55.0,
+      "PH_T": 17.5,
+      "PH_LIP": 3.0,
+      "PH_R": 6.0
+    },
+    "t_big_thin": {
+      "PH_W": 100.0,
+      "PH_T": 7.0,
+      "PH_LIP": 3.0,
+      "PH_R": 3.0
+    },
+    "t_big_thick": {
+      "PH_W": 100.0,
+      "PH_T": 17.5,
+      "PH_LIP": 8.0,
+      "PH_R": 8.0
+    },
+    "t_low_rails": {
+      "M_RAIL_H": 30.0
+    },
+    "t_high_rails": {
+      "M_RAIL_H": 90.0
     }
   }
 }
