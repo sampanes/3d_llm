@@ -260,6 +260,10 @@ module t_frame() intersection() {
     }
     xz_cprism(YF, YB + T_RIM_T, T_CHAMF, T_CHAMF) t_env2d();
 }
+// clearance for the arm's round head as the cradle tilts: a cylinder on the hinge axis, only as
+// wide as the arm (it used to run 80 mm and scooped the far rim corner for nothing)
+module t_fin_clear() let(x0 = T_ARM_X0 - T_FIN_CLEAR_X, x1 = JX + DISC_PROUD)
+    translate([x0, AY, AZ]) rotate([0, 90, 0]) cylinder(r = T_FIN_CLEAR_R, h = x1 - x0);
 module t_cradle_w() difference() {
     union() {
         t_frame();
@@ -288,7 +292,7 @@ module t_cradle_w() difference() {
     hub_axis() translate([0, 0, -DISC_LAND]) disc_pocket();
     hub_axis() bolt_bore(-HUB_T - 5, HUB_T + 10);
     // keep clear of the arm's head
-    translate([JX + DISC_PROUD - 80, AY, AZ]) rotate([0, 90, 0]) cylinder(r = T_FIN_CLEAR_R, h = 80);
+    t_fin_clear();
 }
 
 // ---------------- knob (print frame: hub face on the bed) ----------------
@@ -435,7 +439,7 @@ module m_spine_w() difference() {
         m_keel();
     }
     m_slot_cut();
-    translate([JX + DISC_PROUD - 80, AY, AZ]) rotate([0, 90, 0]) cylinder(r = T_FIN_CLEAR_R, h = 80);
+    t_fin_clear();
 }
 
 // ---- shoe ----
@@ -452,7 +456,17 @@ module m_spk2d() let(w = min(SPK_W, PH_W - 16), h = min(M_SPK_H, PH_T - 2 * SPK_
 module m_pad2d(grow = 0) let(yc = (M_YF + M_SF) / 2, a = T_PAD_W / 2 + grow,
                              z0 = ZL + M_PAD_Z[0] - grow, z1 = ZL + M_PAD_Z[1] + grow)
     polygon([[yc - a, z0 + a], [yc, z0], [yc + a, z0 + a], [yc + a, z1 - a], [yc, z1], [yc - a, z1 - a]]);
-module m_shoe_w() difference() {
+module m_shoe_w() union() {
+    m_shoe_body();
+    if (M_HOOK) difference() {
+        m_hooks();
+        for (sx = [-1, 1]) translate([sx * M_W, 0, 0]) mirror([sx < 0 ? 1 : 0, 0, 0]) hull() {
+            yz_cprism(-T_PAD_DEPTH, -T_PAD_DEPTH + 0.01, 0, 0) m_pad2d();
+            yz_cprism(0.6, 0.61, 0, 0) m_pad2d(1.2);
+        }
+    }
+}
+module m_shoe_body() difference() {
     union() {
         translate([0, 0, ZB]) cprism(FLOOR_T + M_RAIL_H, 0.6, 0) m_shoe2d();
         m_tab();
@@ -475,6 +489,43 @@ module m_shoe_w() difference() {
         yz_cprism(0.6, 0.61, 0, 0) m_pad2d(1.2);
     }
 }
+// ---- top hook: a finger behind each top gold stud ----
+// The shoe goes on by lifting it M_LIFT (tab above the slot), pushing it back into the entry
+// pocket, then dropping it.  Lifted, the finger is above the spine top; dropped, it slides
+// down behind the back face (clear of the stud heads, which stand proud of it) and ends up
+// behind the top stud, so a forward pull on the shoe's top presses the finger on the stud head.
+// The stud height is fixed on the spine, so the hook does not care how tall the rails are:
+// below the stud the upright reaches down to the rail, above it the rail is already there.
+M_LIFT = M_SLOT_SKIN + M_TAB_L;                          // tab bottom to slot top
+M_HK_Z = ZT - T_CSTUD_Z[1];                             // top stud centre
+M_HK_SX = T_CW - T_RIM_W / 2;
+M_HK_R = T_STUD_HEAD_D / 2;
+M_HK_XI = T_CW + M_HOOK_CLR;                            // upright inner face, beside the spine edge
+M_HK_XO = max(M_W - 0.3, M_HK_XI + M_HOOK_T);         // never flush with the rail face (coplanar union)
+M_HK_Y0 = YB + T_RIM_T + T_STUD_HEAD_H + M_HOOK_GAP;    // finger front face, behind the stud head
+M_HK_Y1 = M_HK_Y0 + M_HOOK_FT;
+M_HK_YE = M_SF - M_HOOK_EAR;                            // ear front, over the rail end
+M_HK_XIN = M_HK_SX - M_HK_R + 0.8;                      // finger inner end
+M_HK_TOP = M_HK_Z + M_HK_R + 1.5;
+M_HK_FB = M_HK_Z - M_HK_R - (M_HK_XI - M_HK_XIN);       // finger underside at the upright (45 deg)
+function m_rail_top(y) = ZL + M_RAIL_H - (M_SF - y) * M_RAIL_DROP / (M_SF - M_YF);
+M_HK_UB = min(M_HK_FB - 1 - (M_HK_Y1 - M_HK_YE), m_rail_top(M_HK_YE) - 2);   // upright underside at the ear
+M_HK_XW = M_W - M_WALL / 2;                             // bridge root, inside the rail wall
+M_HK_BB = M_HK_UB - (M_HK_XO - M_HK_XW);                // bridge underside at its root
+module m_hook_r() {
+    // finger: underside rises 45 deg inward, so it prints without support
+    xz_extrude(M_HK_Y0, M_HK_Y1 - 0.2) polygon([[M_HK_XIN, M_HK_Z - M_HK_R], [M_HK_XI + 0.5, M_HK_FB - 0.5],
+        [M_HK_XI + 0.5, M_HK_TOP], [M_HK_XIN, M_HK_TOP]]);
+    // upright beside the spine edge: underside rises 45 deg toward the back
+    yz_extrude(M_HK_XI, M_HK_XO) polygon([[M_HK_YE, M_HK_UB], [M_HK_Y1, M_HK_UB + (M_HK_Y1 - M_HK_YE)],
+        [M_HK_Y1, M_HK_TOP], [M_HK_YE, M_HK_TOP]]);
+    // bridge from the rail wall out to the upright, in front of the spine face, under the rail top
+    // (kept 0.2-0.3 inside the upright's faces: shared faces made the union non-manifold)
+    xz_extrude(M_HK_YE + 0.2, M_SF - M_HOOK_CLR) polygon([[M_HK_XW, M_HK_BB], [M_HK_XO - 0.3, M_HK_UB - 0.3],
+        [M_HK_XO - 0.3, m_rail_top(M_HK_YE) - 0.3], [M_HK_XW, m_rail_top(M_HK_YE) - 0.3]]);
+}
+module m_hooks() for (sx = [-1, 1]) mirror([sx < 0 ? 1 : 0, 0, 0]) m_hook_r();
+
 module m_pad() let(h = T_PAD_DEPTH - 0.1 + T_PAD_PROUD) difference() {
     cprism(h, 0, T_PAD_BEVEL) m_pad_flat2d();
     for (s = [-40 : T_PAD_RIB_PITCH : 40]) translate([0, s, h - T_PAD_RIB_D])
@@ -507,6 +558,10 @@ module m_coupon_fit_tab(i) m_coupon_tab(M_COUPON_CLR[i]);
 module t_part_by_name(p) {
     if (p == "m_spine_w" || p == "m_spine") m_spine_w();
     else if (p == "m_shoe_w" || p == "m_shoe") m_shoe_w();
+    else if (p == "m_shoe_lift_w") translate([0, -(M_DT_DEPTH + 1), M_LIFT + 0.3]) m_shoe_w();
+    else if (p == "m_shoe_up_w") translate([0, 0, M_LIFT + 0.3]) m_shoe_w();
+    else if (p == "m_shoe_mid_w") translate([0, 0, (M_LIFT + 0.3) / 2]) m_shoe_w();
+    else if (p == "m_shoe_low_w") translate([0, 0, (M_LIFT + 0.3) / 5]) m_shoe_w();
     else if (p == "m_tab_w") m_tab();
     else if (p == "m_pads_w") m_pads_w();
     else if (p == "m_pad") m_pad();

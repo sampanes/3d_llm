@@ -96,6 +96,18 @@ Per-phone shoes: params PHONES holds PH_* overrides per phone; `set PHONE=b` bef
 writes output/m_shoe_b.stl (the default build stays phone a). Only the shoe changes; spine, discs and
 pads are shared. All checks pass for phone b (CoG margin 34.6 mm at tilt 126 with an estimated PH_COG 90).
 
+Top hook (M_HOOK): each shoe rail grows an upright beside the spine edge with a finger that
+sits 0.3 mm behind the top gold stud (ZT - T_CSTUD_Z[1]); a forward pull on the shoe's top
+presses the finger on the stud head. Fits the printed spine (studs only, no spine change).
+Assembly: lift the shoe M_LIFT (24.2; the entry pocket allows up to 26.5) so the fingers clear
+the spine top, push back, drop. Checks: shoe vs studs seated, and the shoe on its way in
+(lifted + forward, lifted, half and 4/5 down) vs spine and studs. Undersides are 45 deg, no supports.
+The finger height follows the stud, not the rails, so any rail height works.
+
+Arm-head clearance (t_fin_clear): was an 80 mm cylinder that scooped 2.8 mm out of the back
+rim on the arm side (z 86-110) where nothing passes; now only the arm's width + T_FIN_CLEAR_X.
+The spine printed before this keeps that groove (cosmetic).
+
 ### Print status
 
 | Part | Status |
@@ -105,6 +117,7 @@ pads are shared. All checks pass for phone b (CoG margin 34.6 mm at tilt 126 wit
 | knob + 8 studs (gold, black mark) | printed 2026-12-20; 4 studs in the deck, 4 for the spine |
 | dovetail coupon | printed 2026-12-20; 0.05 chosen |
 | spine (BLACK, colourway C) | sliced, job phone_m_spine_blk (1h43, 46 g, 6 mm brim: stands on a 76.6 x 6.5 strip, auto brim skipped it) |
-| shoe, phone a + 2 x disc (brown) | sliced, job phone_m_shoe (1h08, 24.7 g); waits for a test on phone a |
-| shoe, phone b + 2 x disc (brown) | sliced, job phone_m_shoe_b (1h10, 26.5 g); 93 wide, 4.2 past the spine each side |
+| shoe, phone a + 2 x disc (brown) | job phone_m_shoe is pre-hook: re-slice the shoe with hooks; discs already printed |
+| shoe, phone b + 2 x disc (brown) | printed 2026-12-20 (no hook); discs in use |
+| shoe, phone b with top hooks (brown) | built, not sliced |
 | pads | use the 2 printed with the arm (same part as `m_pad`) |

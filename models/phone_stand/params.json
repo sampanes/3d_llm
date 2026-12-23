@@ -370,6 +370,13 @@
   "M_COUPON_TAB_L": 12.0,
   "M_SPK_H": 5.0,
   "M_FRONT_C": 2.5,
+  "T_FIN_CLEAR_X": 1.5,
+  "M_HOOK": 1,
+  "M_HOOK_CLR": 0.4,
+  "M_HOOK_T": 3.5,
+  "M_HOOK_FT": 3.0,
+  "M_HOOK_GAP": 0.3,
+  "M_HOOK_EAR": 3.0,
   "PHONES": {
     "_doc": "Per-phone shoe overrides: set PHONE=<key> for the build; it writes output/m_shoe_<key>.stl. Base PH_* values are phone a. PH_COG of b is an estimate (length not measured).",
     "b": {

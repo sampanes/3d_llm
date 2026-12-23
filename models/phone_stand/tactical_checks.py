@@ -21,7 +21,8 @@ PRINT = ["t_base", "t_base_inlay", "t_arm", "t_arm_inlay", "m_spine", "m_shoe", 
 SHARE_MATRIX = {"t_base_inlay": "t_base", "t_arm_inlay": "t_arm", "t_knob_inlay": "t_knob"}  # colour pairs
 FIXED = ["t_base_w", "t_arm_w", "t_arm_inlay_w", "fin_disc_asm", "t_base_studs_w"]
 MOVING = ["m_spine_w", "m_shoe_w", "hub_disc_asm", "t_knob_asm", "phone_dummy", "t_cradle_studs_w", "m_pads_w"]
-OTHER = ["t_inlay_w", "bolt_asm", "t_knob_inlay_asm", "m_coupon_tab_lo", "m_coupon_tab_hi"]
+OTHER = ["t_inlay_w", "bolt_asm", "t_knob_inlay_asm", "m_coupon_tab_lo", "m_coupon_tab_hi",
+         "m_shoe_lift_w", "m_shoe_up_w", "m_shoe_mid_w", "m_shoe_low_w"]   # shoe on its way in
 SWEEP_STEP = 4.0
 FILL = {"t_base_w": 0.55, "t_arm_w": 0.6, "m_spine_w": 0.7, "m_shoe_w": 0.8}   # printed mass / solid mass
 
@@ -64,6 +65,15 @@ def run(P, render, OUT, GEN, rot_about_axis, overlap):
                        ("m_shoe_w", "m_spine_w", "shoe tab in spine slot"),
                        ("phone_dummy", "m_shoe_w", "phone in shoe"),
                        ("phone_dummy", "m_spine_w", "phone on spine"),
+                       ("m_shoe_w", "t_cradle_studs_w", "shoe hooks vs studs"),
+                       ("m_shoe_lift_w", "m_spine_w", "shoe in, lifted + forward vs spine"),
+                       ("m_shoe_lift_w", "t_cradle_studs_w", "shoe in, lifted + forward vs studs"),
+                       ("m_shoe_up_w", "m_spine_w", "shoe in, lifted vs spine"),
+                       ("m_shoe_up_w", "t_cradle_studs_w", "shoe in, lifted vs studs"),
+                       ("m_shoe_mid_w", "m_spine_w", "shoe in, half down vs spine"),
+                       ("m_shoe_mid_w", "t_cradle_studs_w", "shoe in, half down vs studs"),
+                       ("m_shoe_low_w", "m_spine_w", "shoe in, 4/5 down vs spine"),
+                       ("m_shoe_low_w", "t_cradle_studs_w", "shoe in, 4/5 down vs studs"),
                        ("m_coupon_tab_lo", "m_coupon_slot", "coupon tightest tab"),
                        ("m_coupon_tab_hi", "m_coupon_slot", "coupon loosest tab"),
                        ("fin_disc_asm", "t_arm_w", "fin disc in pocket"),
