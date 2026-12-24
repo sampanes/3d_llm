@@ -417,6 +417,17 @@
     },
     "t_high_rails": {
       "M_RAIL_H": 90.0
+    },
+    "ipad_mini": {
+      "PH_W": 195.4,
+      "PH_T": 6.5,
+      "PH_LIP": 5.0,
+      "PH_R": 1.5,
+      "PH_COG": 67.4,
+      "PH_BUTTONS_FROM": 40.0,
+      "M_RAIL_H": 30,
+      "M_HOOK": 0,
+      "phone_mass_g": 300
     }
   }
 }

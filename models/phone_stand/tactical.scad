@@ -485,7 +485,9 @@ module m_shoe_w() union() {
 }
 module m_shoe_body() difference() {
     union() {
-        translate([0, 0, ZB]) cprism_hull(FLOOR_T + M_RAIL_H, 0.6, 0) m_shoe2d();   // convex: no roof()
+        // 1 mm taller than the rail: the sloped rail-top cut below removes the whole top face
+        // (flush, it left a zero-width strip at the back edge: non-manifold on wide shoes)
+        translate([0, 0, ZB]) cprism_hull(FLOOR_T + M_RAIL_H + 1, 0.6, 0) m_shoe2d();   // convex: no roof()
         m_tab();
     }
     // channel, open through the back: above the floor the tab starts 1 mm behind the spine face
