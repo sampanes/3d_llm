@@ -12,7 +12,7 @@ Frame: z = 0 is the bottom of the bands (sits on the zinc foot plate), z = LEG_H
 (slab on the bed), bands.json (band height for the colour change), and preview images.
 The traced silhouettes are stored in traces/<name>.json, so the legs rebuild without the images.
 
-Run:  .venv\\Scripts\\python models\\senet_legs\\model.py
+Run:  .venv\\Scripts\\python models\\senet_legs\\model.py [--retrace]
 """
 import json
 import sys
@@ -101,6 +101,11 @@ def profiles(t):
     band = rows >= t["y_band"]
     j = np.where(rows == t["y_band"] - 4)[0][0]
     a[band], b[band] = a[j], b[j]
+    # optional beef-up toward the top; the ankle keeps its size (it must fit the foot plate)
+    kt = P.get("THICKEN_TOP", 1.0)
+    if kt != 1.0:
+        f = 1.0 + (kt - 1.0) * np.clip(z / P["LEG_H"], 0.0, 1.0) ** 1.5
+        a, b, cy = a * f, b * f, cy * f
     # section exponent: square slab, flared capital, round shin
     n = np.interp(rows, [slab_bot, slab_bot + 15, slab_bot + 200],
                   [P["N_SLAB"], P["N_FLARE"], P["N_SHIN"]])
@@ -129,7 +134,10 @@ def leg_sdf(pr):
         w = 2.0 * (ph - np.floor(ph)) - 1.0                     # -1..1 across each ring
         ring = bulge * np.sqrt(np.clip(1.0 - w * w, 0.0, 1.0)) * (z < zb) * (z > 0)
         d = d - ring
-        return np.maximum(d, np.maximum(-z, z - H)).astype(np.float32)
+        d = np.maximum(d, np.maximum(-z, z - H))
+        # pilot hole in the slab top for the #8 screw from the stand frame
+        pil = np.maximum(np.hypot(x, y - CY[-1]) - P["TOP_PILOT_D"] / 2, (H - P["TOP_PILOT_DEPTH"]) - z)
+        return np.maximum(d, -pil).astype(np.float32)
     return f
 
 
@@ -204,7 +212,8 @@ def main():
         ext = mesh.extents
         info[name] = {"band_top_mm": round(pr["zb"], 2), "extents_mm": [round(e, 1) for e in ext],
                       "ankle_mm": [round(2 * pr["a"][0], 1), round(2 * pr["b"][0], 1)],
-                      "mm_per_px": round(pr["s"], 4), "volume_cm3": round(mesh.volume / 1000, 1)}
+                      "mm_per_px": round(pr["s"], 4), "volume_cm3": round(mesh.volume / 1000, 1),
+                      "slab_center_y_mm": round(float(pr["cy"][-1]), 2)}
         print(f"[OK] leg_{name}: {info[name]}")
     (OUT / "bands.json").write_text(json.dumps(info, indent=1), encoding="ascii")
     render(meshes, zbs)

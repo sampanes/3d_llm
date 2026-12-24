@@ -34,14 +34,17 @@ rebuild without the reference images (which stay local in `refs/`).
   smoothing left visible pixel terraces on the shin).
 - Check: `output/overlay_<leg>.png` draws the model outline on the reference; it sits on the edge.
 
-## Print plan (not decided yet)
+## Printed
 
-- `output/leg_<leg>_print.stl` is upside down (slab on the bed). The gold zone is then the top
-  `band_top_mm` of the print, so one filament change per plate gives black legs with gold rings.
+- Version 1 printed 2026-12-23: 4 legs on one plate, slab down, black with one swap to gold at
+  Z 102.6 for the rings. Frozen copy, settings and the v2 wish list: `printed_v1/README.md`.
+- Slab top has a d3.6 x 20 pilot (TOP_PILOT_D / TOP_PILOT_DEPTH) for a #8 screw from the frame.
+- The ankle face has no holes in v1; the feet are screwed on through hand-drilled pilots. v2 should
+  add small pilots for the foot screws (needs the foot's hole spacing and screw size).
 
 ## Open
 
-- Overall height, the foot's screw holes and screws, how the slab fixes to the board, colours.
+- The foot's screw-hole spacing and screw size (for the v2 ankle pilots).
 
 ## History
 

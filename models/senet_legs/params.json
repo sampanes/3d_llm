@@ -14,5 +14,7 @@
     "back": {
       "ref": "refs/back_leg_ref.png"
     }
-  }
+  },
+  "TOP_PILOT_D": 3.6,
+  "TOP_PILOT_DEPTH": 20.0
 }

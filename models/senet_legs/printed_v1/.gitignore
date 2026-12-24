@@ -1,0 +1,3 @@
+# big binaries stay local (rebuild from model.py + traces/)
+*.stl
+*.3mf

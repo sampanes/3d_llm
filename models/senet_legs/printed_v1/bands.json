@@ -1,0 +1,32 @@
+{
+ "front": {
+  "band_top_mm": 7.67,
+  "extents_mm": [
+   32.3,
+   34.1,
+   110.0
+  ],
+  "ankle_mm": [
+   12.6,
+   12.3
+  ],
+  "mm_per_px": 0.1278,
+  "volume_cm3": 38.0,
+  "slab_center_y_mm": 6.07
+ },
+ "back": {
+  "band_top_mm": 7.4,
+  "extents_mm": [
+   33.8,
+   36.4,
+   110.0
+  ],
+  "ankle_mm": [
+   11.7,
+   11.7
+  ],
+  "mm_per_px": 0.1276,
+  "volume_cm3": 45.3,
+  "slab_center_y_mm": 7.47
+ }
+}
