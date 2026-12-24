@@ -22,7 +22,7 @@ phone_clearance = 0.6; // [0.3:0.05:1]
 // Shoe-to-spine dovetail gap (mm); 0.05 slides in with no wiggle on a P1S, raise it if yours is tight
 dovetail_clearance = 0.05; // [0:0.01:0.2]
 // Hooks behind the spine's top studs, so the shoe's top cannot pull forward
-top_hooks = true;
+top_hooks = 1; // [1:Yes, 0:No]
 
 /* [Colours] */
 // Shoe
@@ -73,7 +73,7 @@ M_SLOT_SKIN = 2.2;
 M_PAD_Z = [8.0, 62.0];
 M_SPK_H = 5.0;
 M_FRONT_C = 2.5;
-M_HOOK = top_hooks ? 1 : 0;
+M_HOOK = (top_hooks == 1 || top_hooks == "1" || top_hooks == true || top_hooks == "true" || top_hooks == "Yes") ? 1 : 0;
 M_HOOK_CLR = 0.4;
 M_HOOK_T = 3.5;
 M_HOOK_FT = 3.0;

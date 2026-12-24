@@ -44,7 +44,9 @@ CUSTOM = [
     ("Fit", [
         ("phone_clearance", "CH_CLR", "[0.3:0.05:1]", "Gap around the phone (mm)"),
         ("dovetail_clearance", "M_DT_CLR", "[0:0.01:0.2]", "Shoe-to-spine dovetail gap (mm); 0.05 slides in with no wiggle on a P1S, raise it if yours is tight"),
-        ("top_hooks", "M_HOOK", None, "Hooks behind the spine's top studs, so the shoe's top cannot pull forward"),
+        # a dropdown, not a checkbox: MakerWorld's customizer turned the checkbox off after the
+        # first change to any other value and never back on (2026-12-23)
+        ("top_hooks", "M_HOOK", "[1:Yes, 0:No]", "Hooks behind the spine's top studs, so the shoe's top cannot pull forward"),
     ]),
 ]
 COLOURS = [("shoe_colour", "#6F5034", "Shoe"), ("pad_colour", "#000000", "Grip pads")]
@@ -125,8 +127,8 @@ def build_text(P):
         for name, key, rng, desc in rows:
             out.append(f"// {desc}")
             v = P[key]
-            if rng is None:
-                out.append(f"{name} = {'true' if v else 'false'};")
+            if key == "M_HOOK":
+                out.append(f"{name} = {1 if v else 0}; // {rng}")
             else:
                 out.append(f"{name} = {literal(v)}; // {rng}")
         out.append("")
@@ -138,7 +140,9 @@ def build_text(P):
     for k, v in params.items():
         if k in need:
             if k == "M_HOOK":
-                out.append(f"{k} = {alias[k]} ? 1 : 0;")
+                # whatever form the customizer hands the value back in (number, string, bool)
+                n = alias[k]
+                out.append(f'{k} = ({n} == 1 || {n} == "1" || {n} == true || {n} == "true" || {n} == "Yes") ? 1 : 0;')
             elif k in custom_keys:
                 out.append(f"{k} = {alias[k]};")
             else:
