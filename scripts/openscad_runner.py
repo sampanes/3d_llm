@@ -103,6 +103,7 @@ class OpenSCADRunner:
         self,
         binary_path: Optional[str] = None,
         timeout: int = 120,
+        enable: Optional[list[str]] = None,
     ):
         """
         Parameters
@@ -111,8 +112,11 @@ class OpenSCADRunner:
             Explicit path to the OpenSCAD binary. If *None*, auto-detect.
         timeout : int
             Maximum seconds to wait for any single OpenSCAD invocation.
+        enable : list[str] | None
+            Experimental features to pass as ``--enable=<name>`` (e.g. ``roof``).
         """
         self.timeout = timeout
+        self.enable = list(enable or [])
         self.binary = binary_path or self._detect_binary()
         if not self.binary:
             raise FileNotFoundError(
@@ -284,6 +288,7 @@ class OpenSCADRunner:
         cmd = [self.binary, "-o", str(stl_path)]
         if self.supports_manifold:
             cmd.append("--backend=Manifold")
+        cmd += [f"--enable={name}" for name in self.enable]
         cmd.append(str(scad_path))
         result = self._run(cmd)
         if result.success and stl_path.is_file():

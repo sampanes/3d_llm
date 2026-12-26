@@ -1,0 +1,433 @@
+{
+  "_note": "UPPERCASE keys are written to output/params.scad for stand.scad. World: X right, Y back (phone faces -Y), Z up, tilt axis along X at (JX, AY, AZ).",
+  "PH_W": 76.4,
+  "PH_T": 13.1,
+  "PH_R": 5.5,
+  "PH_LIP": 4.39,
+  "PH_L_DUMMY": 160.0,
+  "CH_CLR": 0.6,
+  "WALL": 2.6,
+  "BACK_T": 4.0,
+  "FLOOR_T": 6.0,
+  "PLATE_H": 97.0,
+  "RAIL_H": 78.0,
+  "RAIL_DROP": 10.0,
+  "PH_COG": 82.4,
+  "PH_FLAT_BACK": 100.0,
+  "PH_BUTTONS_FROM": 82.0,
+  "ARCH": 8.0,
+  "SPK_W": 56.0,
+  "SPK_EDGE": 2.6,
+  "WIN_X": 24.0,
+  "WIN_W": 17.0,
+  "WIN_H": 24.0,
+  "WIN_Z": [
+    16.0,
+    44.0,
+    72.0
+  ],
+  "TEST_CH_H": 14.0,
+  "TEST_POST_R": 26.0,
+  "D_AX": 29.0,
+  "S_AX": 60.0,
+  "JX": 0.0,
+  "AY": 0.0,
+  "AZ": 98.0,
+  "HUB_R": 18.0,
+  "HUB_FLOOR": 7.9,
+  "STALK_TOP": 12.0,
+  "HIRTH_N": 30,
+  "HIRTH_FLANK": 60.0,
+  "HIRTH_TRUNC": 0.15,
+  "HIRTH_GAP": 0.2,
+  "HIRTH_R": 10.0,
+  "HIRTH_LAND_R": 13.0,
+  "DISC_PHASE": 3.0,
+  "DISC_POCKET": 3.0,
+  "DISC_PROUD": 0.3,
+  "DISC_CLR": 0.15,
+  "DISC_KEY_R": 13.5,
+  "BOLT_BORE": 6.8,
+  "HEAD_AF": 11.3,
+  "HEAD_DEPTH": 5.5,
+  "FIN_FLOOR": 3.0,
+  "FIN_HEAD_R": 18.0,
+  "NECK_DY": 38.0,
+  "NECK_R_TOP": 13.0,
+  "NECK_R_BOT": 19.0,
+  "FOOT_W": 96.0,
+  "FOOT_Y0": -55.0,
+  "FOOT_Y1": 60.0,
+  "FOOT_T": 7.0,
+  "FOOT_CORNER": 22.0,
+  "FOOT_EDGE": 2.0,
+  "LUG_NUT_POCKET_AF": 11.3,
+  "LUG_NUT_BORE": 6.8,
+  "LUG_NUT_ROT": 30.0,
+  "KNOB_Q20_D": 26.0,
+  "KNOB_Q20_GRIP_H": 10.8,
+  "KNOB_Q20_TOWER_Z0": 8.0,
+  "KNOB_Q20_TOWER_BASE_D": 20.0,
+  "KNOB_Q20_TOWER_TOP_D": 10.0,
+  "KNOB_Q20_FLOOR": 4.0,
+  "KNOB_Q20_NUT_POCKET_H": 6.0,
+  "KNOB_Q20_PAUSE_Z": 10.0,
+  "KNOB_Q20_CAPTURE_TAPER_H": 3.0,
+  "KNOB_Q20_TIP_CAVITY_D": 7.2,
+  "KNOB_Q20_TIP_STRAIGHT_Z": 21.8,
+  "KNOB_Q20_TIP_CONE_H": 3.6,
+  "KNOB_Q20_CAP_H": 1.4,
+  "KNOB_Q20_H": 26.8,
+  "ORGANIC": 0,
+  "ORG_VOXEL": 0.6,
+  "ORG_DECIMATE": 300000,
+  "ORG_SEED": 7,
+  "ORG_WARP": 3.0,
+  "ORG_NECK_SX": 0.55,
+  "ORG_HEAD_R": 23.0,
+  "ORG_FIN_CLEAR_R": 24.5,
+  "ORG_WINDOWS": [
+    [
+      -23,
+      20,
+      [
+        7,
+        11
+      ]
+    ],
+    [
+      -25,
+      47,
+      [
+        6,
+        9
+      ]
+    ],
+    [
+      -21,
+      72,
+      [
+        7.5,
+        10
+      ]
+    ],
+    [
+      24,
+      18,
+      [
+        6,
+        9
+      ]
+    ],
+    [
+      22,
+      44,
+      [
+        7.5,
+        11
+      ]
+    ],
+    [
+      25,
+      71,
+      [
+        6,
+        9
+      ]
+    ]
+  ],
+  "TOPO_AMP": 0.45,
+  "TOPO_PITCH": 2.0,
+  "tilts": [
+    30,
+    42,
+    54,
+    66,
+    78,
+    90,
+    102,
+    114,
+    126
+  ],
+  "bolt_lengths_mm": [
+    31.75,
+    38.1
+  ],
+  "nut_h": 5.5,
+  "STYLE": "tactical",
+  "T_BASE_W": 100.0,
+  "T_BASE_Y0": -58.0,
+  "T_BASE_Y1": 66.0,
+  "T_BASE_C": 16.0,
+  "T_BASE_H": 18.0,
+  "T_BASE_PROF": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      10,
+      0
+    ],
+    [
+      14,
+      4
+    ],
+    [
+      14.8,
+      4.8
+    ],
+    [
+      15.3,
+      4.3
+    ],
+    [
+      16.5,
+      4.3
+    ],
+    [
+      18,
+      5.8
+    ]
+  ],
+  "T_GRIP_Z": [
+    3.0,
+    8.5
+  ],
+  "T_GRIP_D": 1.8,
+  "T_GRIP_PITCH": 2.0,
+  "T_GRIP_SIDE_L": 70.0,
+  "T_GRIP_SIDE_DY": -6.0,
+  "T_GRIP_FRONT_L": 48.0,
+  "T_FEET": [
+    36.0,
+    -44.0,
+    52.0
+  ],
+  "T_FOOT_D": 11.0,
+  "T_FOOT_H": 1.2,
+  "T_BASE_STUD": [
+    34.0,
+    -42.0,
+    50.0
+  ],
+  "T_INLAY_H": 0.4,
+  "T_INLAY_W": 1.1,
+  "T_INLAY_MARGIN": 1.6,
+  "T_TOPO_SEED": 11,
+  "T_TOPO_SPACING": 4.6,
+  "T_RELIEF_W": 0.9,
+  "T_RELIEF_H": 0.6,
+  "T_RELIEF_MARGIN": 2.4,
+  "T_ARM_T": 16.0,
+  "T_HEAD_R": 23.5,
+  "T_ARM_PTS": [
+    [
+      26,
+      18
+    ],
+    [
+      58,
+      18
+    ],
+    [
+      16,
+      112
+    ],
+    [
+      10,
+      80
+    ]
+  ],
+  "T_ARM_FILLET": 4.0,
+  "T_ARM_CHAMF": 1.5,
+  "T_ARM_WEB": 6.5,
+  "T_WIN_R": 1.5,
+  "T_ARM_STRUTS": [
+    48.0
+  ],
+  "T_ARM_STRUT_W": 6.0,
+  "T_TENON_D": 10.0,
+  "T_TENON_IN": 2.0,
+  "T_TENON_END": 1.5,
+  "T_TENON_CLR": 0.15,
+  "T_SKIN": 0.2,
+  "T_NUT_Y": [
+    34.0,
+    50.0
+  ],
+  "T_NUT_ZOFF": 4.15,
+  "T_NUT_AF": 8.7,
+  "T_NUT_CLR": 0.3,
+  "T_NUT_SLOT_H": 3.6,
+  "T_SCREW_CLR": 4.5,
+  "T_SCREW_CB_D": 10.0,
+  "T_SCREW_CB_H": 3.2,
+  "T_CW": 42.3,
+  "T_RAIL_C": 3.0,
+  "T_TOP_C": 12.0,
+  "T_BOT_C": 5.0,
+  "T_CHAMF": 1.5,
+  "T_RIM_W": 7.0,
+  "T_RIM_T": 2.5,
+  "T_RIM_BEVEL": 2.0,
+  "T_HUB_CHAMF": 1.2,
+  "T_TIP_M": 4.0,
+  "T_FIN_CLEAR_R": 25.4,
+  "T_WIN_X": 26.5,
+  "T_WIN_W": 14.0,
+  "T_WIN_H": 17.0,
+  "T_WIN_SLOPE": 1.0,
+  "T_WIN_Z": [
+    16.0,
+    42.0,
+    68.0
+  ],
+  "T_WIN_BEVEL": 1.2,
+  "T_PAD_W": 9.0,
+  "T_PAD_Z": [
+    8.0,
+    62.0
+  ],
+  "T_PAD_DEPTH": 1.4,
+  "T_PAD_PROUD": 0.8,
+  "T_PAD_CLR": 0.15,
+  "T_PAD_BEVEL": 0.6,
+  "T_PAD_RIB_PITCH": 1.6,
+  "T_PAD_RIB_W": 0.6,
+  "T_PAD_RIB_D": 0.4,
+  "T_CSTUD_Z": [
+    10.0,
+    16.0
+  ],
+  "T_STUD_HEAD_D": 6.0,
+  "T_STUD_HEAD_H": 1.8,
+  "T_STUD_PIN_D": 3.0,
+  "T_STUD_PIN_L": 4.5,
+  "T_STUD_SOCKET": 2.5,
+  "T_STUD_SOCKET_H": 1.0,
+  "T_STUD_HOLE_D": 3.2,
+  "T_STUD_HOLE_DEPTH": 5.0,
+  "T_KNOB_D": 30.0,
+  "T_KNOB_H": 27.4,
+  "T_KNOB_C0": 1.0,
+  "T_KNOB_C1": 1.6,
+  "T_KNURL_N": 40,
+  "T_KNURL_D": 0.6,
+  "T_KNOB_RING_R": 12.0,
+  "T_ENGRAVE": 0.4,
+  "phone_mass_g": 230.0,
+  "pla_g_cm3": 1.24,
+  "T_HUB_STEP": 2.0,
+  "T_FACE_INLAY_H": 0.4,
+  "T_DECK_BORDER": [
+    1.2,
+    1.2
+  ],
+  "T_ROOT_FRAME": [
+    1.4,
+    1.2
+  ],
+  "T_INDEX_W": 1.9,
+  "T_LABEL_SIZE": 3.2,
+  "T_LABELS": 5,
+  "T_STRIPE": [
+    1.1,
+    1.2
+  ],
+  "T_DIAL": [
+    18.6,
+    0.8,
+    21.4,
+    22.2
+  ],
+  "M_SF_OFF": 0.8,
+  "M_WALL": 3.5,
+  "M_RAIL_H": 70.0,
+  "M_RAIL_DROP": 8.0,
+  "M_DT_MOUTH": 16.0,
+  "M_DT_DEPTH": 3.5,
+  "M_DT_ANG": 30.0,
+  "M_DT_CLR": 0.05,
+  "M_TAB_L": 22.0,
+  "M_SLOT_SKIN": 2.2,
+  "M_KEEL_T": 3.8,
+  "M_KEEL_SIDE": 4.0,
+  "M_PAD_Z": [
+    8.0,
+    62.0
+  ],
+  "M_COUPON_CLR": [
+    0.0,
+    0.05,
+    0.1,
+    0.15
+  ],
+  "M_COUPON_TAB_L": 12.0,
+  "M_SPK_H": 5.0,
+  "M_FRONT_C": 2.5,
+  "T_FIN_CLEAR_X": 1.5,
+  "M_HOOK": 1,
+  "M_HOOK_CLR": 0.4,
+  "M_HOOK_T": 3.5,
+  "M_HOOK_FT": 3.0,
+  "M_HOOK_GAP": 0.3,
+  "M_HOOK_EAR": 3.0,
+  "M_FRONT_T0": 13.75,
+  "M_FRONT_K": 1.4,
+  "PHONES": {
+    "_doc": "Per-phone shoe overrides: set PHONE=<key> for the build; it writes output/m_shoe_<key>.stl. Base PH_* values are phone a. PH_COG of b is an estimate (length not measured). t_* entries are the corners of the customizer ranges, built to check them.",
+    "b": {
+      "PH_W": 84.75,
+      "PH_T": 13.75,
+      "PH_LIP": 5.0,
+      "PH_COG": 90.0,
+      "PH_BUTTONS_FROM": 90.0
+    },
+    "t_small_thin": {
+      "PH_W": 55.0,
+      "PH_T": 7.0,
+      "PH_LIP": 2.0,
+      "PH_R": 3.0
+    },
+    "t_small_thick": {
+      "PH_W": 55.0,
+      "PH_T": 17.5,
+      "PH_LIP": 3.0,
+      "PH_R": 6.0
+    },
+    "t_big_thin": {
+      "PH_W": 100.0,
+      "PH_T": 7.0,
+      "PH_LIP": 3.0,
+      "PH_R": 3.0
+    },
+    "t_big_thick": {
+      "PH_W": 100.0,
+      "PH_T": 17.5,
+      "PH_LIP": 8.0,
+      "PH_R": 8.0
+    },
+    "t_low_rails": {
+      "M_RAIL_H": 30.0
+    },
+    "t_high_rails": {
+      "M_RAIL_H": 90.0
+    },
+    "ipad_mini": {
+      "PH_W": 195.4,
+      "PH_T": 6.5,
+      "PH_LIP": 5.0,
+      "PH_R": 1.5,
+      "PH_COG": 67.4,
+      "PH_BUTTONS_FROM": 40.0,
+      "M_RAIL_H": 30,
+      "M_HOOK": 0,
+      "phone_mass_g": 300
+    }
+  }
+}
