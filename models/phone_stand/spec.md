@@ -112,7 +112,13 @@ Sharing (MakerWorld): the shoe is the only per-phone part, so it is published as
 for MakerWorld's Parametric Model Maker (single file, no local includes, no roof()):
 `makerworld.py` writes makerworld/phone_shoe_maker.scad from stand.scad + tactical.scad (only
 the items the shoe and pads use) and checks it renders the same shoe as output/m_shoe.stl.
-Plates: mw_plate_1 = shoe, mw_plate_2 = 2 grip pads (pads follow rail height and phone thickness).
+Plates: mw_plate_1 = shoe, mw_plate_2 = 2 grip pads (pads follow rail height and phone thickness),
+mw_plate_3 = fit test (2026-12-26): the shoe cut flat at FLOOR_T + PH_LIP + 6 (floor, lips, rail
+stubs, lower dovetail tab), so a user tries phone, lips and dovetail on the spine before the whole
+shoe. makerworld.py checks it equals output/m_shoe.stl cut at that height (0.000 mm3). Default
+84.6 x 21.2 x 16.4, ~13 g (the 6 mm floor is most of it); range corners 6.6 g (55 x 7, lip 2)
+to 19.8 g (100 x 17.5, lip 8), all watertight, one body, no OpenSCAD warnings. Its check renders a
+copy of the file calling plate 3, not `use <>`: a used file's $fn does not reach its modules.
 Customizer ranges = the t_* phones in params PHONES, each built and passing every check:
 width 55-100, thickness 7-17.5, lip 2-8, rails 30-90, phone clearance 0.3-1.0, dovetail 0-0.2.
 Thick phones: the shoe's front-bottom bevel grows above 13.75 mm (M_FRONT_T0, M_FRONT_K) so the
