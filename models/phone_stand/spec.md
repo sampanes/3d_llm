@@ -133,3 +133,8 @@ The universal parts (base, arm, knob, spine, discs, studs) go up as ordinary pri
 | shoe, phone b + 2 x disc (brown) | printed 2026-12-20 (no hook); discs in use |
 | shoe, phone b with top hooks (brown) | printing 2026-12-23, job phone_m_shoe_b2 (1h08, 25.2 g) |
 | pads | use the 2 printed with the arm (same part as `m_pad`) |
+| shoe, iPad mini 6 landscape (brown) | printed 2026-12-23, job phone_m_shoe_ipad_mini (38 min, 19.3 g; rails 30, no hooks) |
+
+Knob print orientation (2026-12-25): mark DOWN on the bed (t_knob_flip), black mark in the first
+2 layers; the nut goes in at the pause before the layer with top Z 23.6 (pocket roof at 23.4,
+about 87% through). Same part, only turned over.

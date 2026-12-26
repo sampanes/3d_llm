@@ -296,7 +296,10 @@ module t_cradle_w() difference() {
     t_fin_clear();
 }
 
-// ---------------- knob (print frame: hub face on the bed) ----------------
+// ---------------- knob (model frame: hub face at z 0, mark on the far end) ----------------
+// It prints turned over (t_knob_flip): the mark on the bed reads best, and the nut goes in at a
+// pause near the end (the pocket's flat roof then bridges over the nut).
+module t_knob_flip() translate([0, 0, T_KNOB_H]) rotate([180, 0, 0]) children();
 function t_kr(a, z, R, n, d, p) = let(u = n * a / 360 + z / p, v = n * a / 360 - z / p,
     fu = abs(u - round(u)), fv = abs(v - round(v))) R - d + d * min(1, 2.4 * min(fu, fv));
 module t_knurl(R, h, n, d) {
@@ -354,7 +357,7 @@ module t_knob_mark2d() {
     difference() { circle(r = T_KNOB_RING_R + 0.35, $fn = 96); circle(r = T_KNOB_RING_R - 0.35, $fn = 96); }
     t_logo2d();
 }
-// black fill of the mark, flush with the end face (last layers of the knob print)
+// black fill of the mark, flush with the end face (first layers of the turned-over knob print)
 module t_knob_inlay() translate([0, 0, T_KNOB_H - T_ENGRAVE]) linear_extrude(T_ENGRAVE) t_knob_mark2d();
 module t_knob_inlay_asm() translate([HUB_X1, AY, AZ]) rotate([0, 90, 0]) t_knob_inlay();
 module t_knob_asm() translate([HUB_X1, AY, AZ]) rotate([0, 90, 0]) t_knob();
@@ -587,7 +590,7 @@ module t_part_by_name(p) {
     else if (p == "t_arm_w") t_arm_w();
     else if (p == "t_arm_inlay_w") t_arm_inlay_w();
     else if (p == "t_arm_inlay") t_arm_lay() t_arm_inlay_w();
-    else if (p == "t_knob_inlay") t_knob_inlay();
+    else if (p == "t_knob_inlay") t_knob_flip() t_knob_inlay();
     else if (p == "t_knob_inlay_asm") t_knob_inlay_asm();
     else if (p == "t_cradle_w") t_cradle_w();
     else if (p == "t_knob_asm") t_knob_asm();
@@ -598,7 +601,7 @@ module t_part_by_name(p) {
     else if (p == "t_base_inlay") t_base_flip() t_inlay_w();
     else if (p == "t_arm") t_arm_lay() t_arm_w();
     else if (p == "t_cradle") t_cradle_w();
-    else if (p == "t_knob") t_knob();
+    else if (p == "t_knob") t_knob_flip() t_knob();
     else if (p == "t_stud") t_stud();
     else if (p == "t_pad") t_pad();
 }
