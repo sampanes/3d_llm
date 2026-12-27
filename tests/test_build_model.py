@@ -247,5 +247,48 @@ class BuildModelTests(unittest.TestCase):
             self.assertEqual(report["status"], "failed")
 
 
+    ISLANDS = (
+        "from pathlib import Path\n"
+        "import trimesh\n"
+        "out = Path(__file__).resolve().parent / 'output'\n"
+        "out.mkdir(exist_ok=True)\n"
+        "a = trimesh.creation.box(extents=(2, 2, 2))\n"
+        "b = a.copy(); b.apply_translation((5, 0, 0))\n"
+        "trimesh.util.concatenate((a, b)).export(out / 'inlay.stl')\n"
+    )
+
+    def test_multi_body_part_fails_unless_listed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.complete_folder(root, self.ISLANDS)
+            result = self.runner.invoke(cli, [str(root), "--skip-preview"])
+            self.assertNotEqual(result.exit_code, 0, result.output)
+            self.assertIn("2 disconnected components", result.output)
+
+    def test_listed_multi_body_part_passes_and_records_reason(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.complete_folder(root, self.ISLANDS)
+            (root / "params.json").write_text(
+                json.dumps({"multi_body": {"inlay": "two separate islands"}}),
+                encoding="utf-8",
+            )
+            result = self.runner.invoke(cli, [str(root), "--skip-preview"])
+            self.assertEqual(result.exit_code, 0, result.output)
+            report = json.loads((root / "output" / "report.json").read_text(encoding="utf-8"))
+            self.assertTrue(report["passed"])
+            self.assertEqual(report["stls"][0]["multi_body"], "two separate islands")
+
+    def test_multi_body_needs_a_reason_per_part(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.complete_folder(root, "# Invalid params prevent execution.\n")
+            for bad in (["inlay"], {"inlay": ""}, {"inlay": True}):
+                (root / "params.json").write_text(json.dumps({"multi_body": bad}), encoding="utf-8")
+                result = self.runner.invoke(cli, [str(root), "--skip-preview"])
+                self.assertNotEqual(result.exit_code, 0)
+                self.assertIn("multi_body must map", result.output)
+
+
 if __name__ == "__main__":
     unittest.main()

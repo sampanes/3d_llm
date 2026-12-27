@@ -46,6 +46,37 @@ class ValidateStlTests(unittest.TestCase):
                 any("disconnected components" in error for error in report.errors)
             )
 
+    def test_disconnected_bodies_pass_when_allowed(self):
+        import trimesh
+
+        with tempfile.TemporaryDirectory() as d:
+            stl = Path(d) / "islands.stl"
+            left = trimesh.creation.box(extents=(2.0, 2.0, 2.0))
+            right = left.copy()
+            right.apply_translation((5.0, 0.0, 0.0))
+            trimesh.util.concatenate((left, right)).export(str(stl))
+
+            report = validate_stl(stl, allow_multi_body=True)
+
+            self.assertEqual(report.component_count, 2)
+            self.assertTrue(report.passed, report.errors)
+
+    def test_allowed_multi_body_still_needs_every_body_closed(self):
+        import trimesh
+
+        with tempfile.TemporaryDirectory() as d:
+            stl = Path(d) / "islands_open.stl"
+            left = trimesh.creation.box(extents=(2.0, 2.0, 2.0))
+            right = left.copy()
+            right.apply_translation((5.0, 0.0, 0.0))
+            right.update_faces(list(range(len(right.faces) - 2)))
+            trimesh.util.concatenate((left, right)).export(str(stl))
+
+            report = validate_stl(stl, allow_multi_body=True)
+
+            self.assertFalse(report.is_watertight)
+            self.assertFalse(report.passed)
+
     def test_point_contact_does_not_merge_two_printable_solids(self):
         import trimesh
 

@@ -88,6 +88,10 @@ mount onto it with `edit_stl boolean`.
              a table of hard dimensions with tolerances, look references,
              print notes. If the user gave images, list them here.
 2. PARAMS    Put every number you might tune into params.json.
+             Every STL must be one connected body. A part that is several
+             pieces on purpose (inlay islands, a strip of coupon tabs) goes in
+             "multi_body": {"<stl stem>": "<why>"}; each body must still be
+             watertight.
 3. GENERATE  Write model.py (start from models/_template/). Read params.json,
              build the shape, enforce hard dims via envelope/primitives,
              self-check dims before export, write STL to output/.

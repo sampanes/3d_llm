@@ -1,4 +1,10 @@
 {
+  "multi_body": {
+    "t_base_inlay": "separate gold topo islands",
+    "t_arm_inlay": "separate gold pinstripes and dial marks",
+    "t_knob_inlay": "separate black mark pieces",
+    "m_coupon_tabs": "four loose dovetail test tabs"
+  },
   "_note": "UPPERCASE keys are written to output/params.scad for stand.scad. World: X right, Y back (phone faces -Y), Z up, tilt axis along X at (JX, AY, AZ).",
   "PH_W": 76.4,
   "PH_T": 13.1,

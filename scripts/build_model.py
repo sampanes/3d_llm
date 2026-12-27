@@ -14,6 +14,9 @@ This runner executes ``model.py``, then validates every STL it produced
 in this invocation, renders preview contact sheets, and (when present) sweeps
 ``assembly.py`` through its full cycle, writing ``output/report.json``.
 Pre-existing STL files that were not refreshed are ignored.
+Every STL must be one connected body, except those named in params.json
+``multi_body``: a map from STL stem to the reason it is several pieces, e.g.
+``{"deck_inlay": "separate gold islands"}``.
 Exit code is non-zero if generation, static validation, or assembly validation fails.
 
 Usage:
@@ -54,8 +57,8 @@ def _record_failure(report_path: Path, report: dict, message: str) -> None:
     _write_report(report_path, report)
 
 
-def _load_params_contract(path: Path) -> tuple[dict, bool]:
-    """Read params.json and return it plus the explicit moving-assembly flag."""
+def _load_params_contract(path: Path) -> tuple[dict, bool, dict[str, str]]:
+    """Read params.json; return it, the moving-assembly flag and the multi-body map."""
 
     try:
         params = json.loads(path.read_text(encoding="utf-8"))
@@ -66,7 +69,16 @@ def _load_params_contract(path: Path) -> tuple[dict, bool]:
     moving = params.get("moving_assembly", False)
     if not isinstance(moving, bool):
         raise ValueError("params.json moving_assembly must be true or false")
-    return params, moving
+    multi_body = params.get("multi_body", {})
+    if not isinstance(multi_body, dict) or not all(
+        isinstance(k, str) and isinstance(v, str) and v.strip()
+        for k, v in multi_body.items()
+    ):
+        raise ValueError(
+            "params.json multi_body must map STL stems to a reason, "
+            'e.g. {"deck_inlay": "separate gold islands"}'
+        )
+    return params, moving, multi_body
 
 
 @click.command("build-model")
@@ -120,7 +132,7 @@ def cli(model_dir: str, skip_preview: bool, skip_validation: bool, timeout: int)
         )
 
     try:
-        _, moving_assembly = _load_params_contract(model_dir_p / "params.json")
+        _, moving_assembly, multi_body = _load_params_contract(model_dir_p / "params.json")
     except ValueError as exc:
         _record_failure(report_path, report, str(exc))
         raise click.ClickException(str(exc)) from exc
@@ -170,14 +182,19 @@ def cli(model_dir: str, skip_preview: bool, skip_validation: bool, timeout: int)
 
     report["stale_stls_ignored"] = [path.name for path in stale_stls]
     all_pass = True
+    unknown = sorted(set(multi_body) - {path.stem for path in all_stls})
+    if unknown:
+        click.echo(f"  [!] params.json multi_body names no STL: {', '.join(unknown)}")
 
     for stl in stls:
         entry: dict = {"file": stl.name}
         if not skip_validation:
             from scripts.validate_stl import validate_stl
 
-            v = validate_stl(stl)
+            v = validate_stl(stl, allow_multi_body=stl.stem in multi_body)
             entry["validation"] = v.summary_dict()
+            if stl.stem in multi_body:
+                entry["multi_body"] = multi_body[stl.stem]
             status = "PASS" if v.passed else "FAIL"
             if not v.passed:
                 all_pass = False
@@ -185,8 +202,13 @@ def cli(model_dir: str, skip_preview: bool, skip_validation: bool, timeout: int)
             click.echo(
                 f"  {stl.name}: {status}  "
                 f"({size[0]:.1f} x {size[1]:.1f} x {size[2]:.1f} mm, "
-                f"{v.triangle_count:,} tris, watertight={v.is_watertight})"
+                f"{v.triangle_count:,} tris, watertight={v.is_watertight}"
+                + (f", {v.component_count} bodies" if v.component_count != 1 else "")
+                + ")"
             )
+            if not v.passed:
+                for error in v.errors:
+                    click.echo(f"    - {error}")
         if not skip_preview:
             from scripts.mesh_preview import render_preview
 

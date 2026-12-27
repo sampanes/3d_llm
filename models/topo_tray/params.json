@@ -1,5 +1,9 @@
 {
   "moving_assembly": false,
+  "multi_body": {
+    "insert_A_brown": "separate brown contour lines",
+    "insert_B_brown": "separate brown contour lines"
+  },
   "tray_x_mm": 304.8,
   "tray_y_mm": 203.2,
   "corner_r_mm": 20.0,

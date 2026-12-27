@@ -165,6 +165,7 @@ def validate_stl(
     stl_path: str | Path,
     fix: bool = False,
     output_path: Optional[str | Path] = None,
+    allow_multi_body: bool = False,
 ) -> ValidationReport:
     """Validate an STL file and optionally repair it.
 
@@ -177,6 +178,10 @@ def validate_stl(
     output_path : str | Path | None
         Where to save the repaired mesh.  Defaults to
         ``<original_stem>_fixed.stl`` in the same directory.
+    allow_multi_body : bool
+        Accept more than one connected body (inlays, coupon strips: parts
+        that are several separate islands on purpose). Every body must still
+        be watertight with a valid volume.
 
     Returns
     -------
@@ -240,7 +245,10 @@ def validate_stl(
     _add_quality_findings(report, mesh)
 
     # --- Overall verdict ---------------------------------------------------
-    if report.component_count != 1:
+    bodies_ok = report.component_count == 1 or (
+        allow_multi_body and report.component_count > 1
+    )
+    if not bodies_ok:
         report.errors.append(
             "Mesh has "
             f"{report.component_count} disconnected components; expected exactly 1"
@@ -249,7 +257,7 @@ def validate_stl(
     report.passed = (
         report.is_watertight
         and report.is_volume
-        and report.component_count == 1
+        and bodies_ok
         and report.triangle_count >= 4
         and report.surface_area > 0
         and len(report.errors) == 0
