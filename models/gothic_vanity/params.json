@@ -6,7 +6,6 @@
   "small_opening_d_mm": 10.0,
   "opening_comp_mm": 0.2,
   "receptacle_depth_mm": 50.0,
-  "small_pitch_mm": 17.0,
   "brush_lift_mm": 0.0,
   "rear_row_rise_mm": 18.0,
   "slot_clear_mm": 20.0,
@@ -20,7 +19,6 @@
   "post_radius_mm": 8.0,
   "joint_clear_mm": 0.10,
   "peg_clear_mm": 0.05,
-  "rim_clear_mm": 0.05,
   "oval_rim_clear_mm": 0.10,
   "tongue_mm": 3.7,
   "relief_wall_mm": 1.4,
@@ -29,7 +27,16 @@
   "trim_proud_mm": 1.4,
   "relief_step_mm": 0.2,
   "seed": 1,
+  "blocks": {"front": "three", "rear": "four"},
+  "layouts": {
+    "three": [[-17.7, -0.7, 10, 10], [-0.7, -0.7, 10, 10], [16.3, -0.7, 10, 10]],
+    "four": [[-26.2, -0.7, 10, 10], [-9.2, -0.7, 10, 10], [7.8, -0.7, 10, 10], [24.8, -0.7, 10, 10]],
+    "eight": [[-17.25, -5.75, 10, 10], [-2.75, -5.75, 10, 10], [11.75, -5.75, 10, 10], [26.25, -5.75, 10, 10],
+              [-24.5, 5.75, 10, 10], [-10.0, 5.75, 10, 10], [4.5, 5.75, 10, 10], [19.0, 5.75, 10, 10]]
+  },
   "multi_body": {
+    "block_front_pink": "one rim per hole, printed straight onto the block",
+    "block_rear_pink": "one rim per hole, printed straight onto the block",
     "front_pink": "relief sprigs printed straight onto the black panel",
     "back_pink": "relief sprigs printed straight onto the black panel",
     "wall2_pink": "relief sprigs printed straight onto the black panel",

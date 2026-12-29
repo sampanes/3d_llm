@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 import panels as pn             # noqa: E402
 import trim as tr               # noqa: E402
+import blocks as bl             # noqa: E402
 from panels import GEM, GEM_Z, G, P  # noqa: E402
 from scripts import ornament as o, trace_relief as trace  # noqa: E402
 from scripts.relief_mesh import field_solid, from_mesh, relief_solid, solid, to_tri  # noqa: E402
@@ -28,10 +29,9 @@ OUT = HERE / "output"
 ASM = OUT / "asm"
 PRT = OUT / "print"
 COPIES = {"trim_front_pink": ("trim_frame_x3_pink", 3), "trim_wall2_pink": ("", 0), "trim_wall3_pink": ("", 0),
-          "rim_small_1_pink": ("rim_small_x7_pink", 7), "rim_oval_1_pink": ("rim_oval_x2_pink", 2), "rim_oval_2_pink": ("", 0),
+          "rim_oval_1_pink": ("rim_oval_x2_pink", 2), "rim_oval_2_pink": ("", 0),
           "finial_front_left_pink": ("finial_front_x2_pink", 2), "finial_front_right_pink": ("", 0),
-          "finial_rear_left_pink": ("finial_rear_x2_pink", 2), "finial_rear_right_pink": ("", 0),
-          **{f"rim_small_{i}_pink": ("", 0) for i in range(2, 8)}}
+          "finial_rear_left_pink": ("finial_rear_x2_pink", 2), "finial_rear_right_pink": ("", 0)}
 M = m3.Manifold
 T, C = G.T, P["joint_clear_mm"]
 OC = P["opening_comp_mm"]
@@ -206,8 +206,21 @@ SMALL_R = P["small_opening_d_mm"] / 2 + OC / 2
 
 
 def small_holes():
-    front = [(a + b) / 2 for a, b in zip(G.HOLE_X, G.HOLE_X[1:])]
-    return ([(x, G.Y_REAR_ROW, G.Z_HIGH) for x in G.HOLE_X] + [(x, G.Y_FRONT_ROW, G.Z_LOW) for x in front])
+    """(x, y, top, width, depth) of every hole in the two installed blocks, rear one first."""
+    return [(bl.CX + x, bl.CY[s] + y, bl.TOP[s], w, d) for s in ("rear", "front") for x, y, w, d in P["layouts"][P["blocks"][s]]]
+
+
+def stack(items):
+    """[(polygon, first layer, last layer)] -> solid; whole-number heights first, see slabs()."""
+    return union([extrude(q, b - a, a) for q, a, b in items if b > a]).scale((1, 1, bl.LAYER))
+
+
+def build_blocks():
+    for step, layout in P["blocks"].items():
+        holes = P["layouts"][layout]
+        f = np.array([[1, 0, 0, bl.CX], [0, 1, 0, bl.CY[step]], [0, 0, 1, bl.TOP[step] - bl.N * bl.LAYER]], float)
+        put(f"block_{step}_black", "black", stack(bl.black(holes)), f)
+        put(f"block_{step}_pink", "pink", stack(bl.pink(holes)), f)
 
 
 def cups():
@@ -268,9 +281,8 @@ def build_core():
         cut.append(extrude(ell(CUP["x"], y, CUP["a"], CUP["b"]), dep + 5, z - dep))
         g = CUP["sleeve"] + P["oval_rim_clear_mm"]
         cut.append(extrude(ell(CUP["x"], y, CUP["a"] + g, CUP["b"] + g), 10, z - CUP["sink"] - 0.2))
-    for x, y, z in small_holes():
-        cut.append(M.cylinder(dep + 5, SMALL_R).translate((x, y, z - dep)))
-        cut.append(M.cylinder(10, SMALL_R + 1.2 + P["rim_clear_mm"]).translate((x, y, z - 4.2)))
+    for step in ("front", "rear"):
+        cut.append(stack(bl.pocket(step)).translate((bl.CX, bl.CY[step], bl.TOP[step] - bl.N * bl.LAYER)))
     core = core - union(cut)
     core = max(core.decompose(), key=lambda c: c.volume())
     parts["core_black"] = dict(col="black", asm=core, pr=core)
@@ -303,14 +315,6 @@ def tie_up(rel, step=0.2, w=1.2):
 
 
 def build_rims():
-    prof = [(SMALL_R, -4.0), (SMALL_R + 1.2, -4.0), (SMALL_R + 1.2, 0.0), (7.3, 0.0), (7.6, 0.5), (7.45, 1.1),
-            (6.9, 1.7), (6.2, 2.0), (SMALL_R + 0.45, 2.0), (SMALL_R, 1.55)]
-    rim = M.revolve(m3.CrossSection([np.array(prof)]), 96)
-    # twelve scallops round the edge, like a turned rosette
-    rim = rim - union([M.cylinder(3, 0.75, 1.0, 24).translate((8.05 * math.cos(t), 8.05 * math.sin(t), -0.2))
-                       for t in np.linspace(0, 2 * math.pi, 16, endpoint=False)])
-    for i, (x, y, z) in enumerate(small_holes()):
-        parts[f"rim_small_{i + 1}_pink"] = dict(col="pink", asm=rim.translate((x, y, z)), pr=rim.rotate((180, 0, 0)))
     a, b = CUP["a"], CUP["b"]
     base = ell(0, 0, a, b)
     hole = extrude(base, 30, -20)
@@ -453,9 +457,12 @@ def check():
     for i, (y, z) in enumerate(cups()):
         g = extrude(ell(CUP["x"], y, a, b), d + 40, z + 2 - d + 0.02)
         row(f"oval {i + 1}: {2 * a:g} x {2 * b:g} gauge, {d:g} deep", hit(g), hit(g) < 0.02)
-    for i, (x, y, z) in enumerate(small_holes()):
-        g = M.cylinder(d + 40, P["small_opening_d_mm"] / 2).translate((x, y, z + 2 - d + 0.02))
-        row(f"round {i + 1}: {P['small_opening_d_mm']:g} mm gauge, {d:g} deep", hit(g), hit(g) < 0.02)
+    for name, holes in P["layouts"].items():
+        bad = bl.problems(holes)
+        row(f"layout {name}: {len(holes)} holes", "; ".join(bad) or "fits either step", not bad)
+    for i, (x, y, z, w, h) in enumerate(small_holes()):
+        g = extrude(ell(x, y, w / 2, h / 2), d + 40, z + 2 - d + 0.02)
+        row(f"hole {i + 1}: {w:g} x {h:g} gauge, {d:g} deep", hit(g), hit(g) < 0.02)
     s = P["slot_clear_mm"]
     for i, y0 in enumerate((G.FRONT_IN, G.W2_BACK, G.W3_BACK)):
         g = cube(-150, y0 + 0.05, G.FT + 0.02, 150, y0 + 0.05 + s, G.FT + 200)
@@ -471,7 +478,7 @@ def main():
     ASM.mkdir(parents=True, exist_ok=True)
     for f in list(OUT.glob("*.stl")) + list(ASM.glob("*.ply")):
         f.unlink()
-    for fn in (build_panels, build_core, build_rims, build_posts):
+    for fn in (build_panels, build_core, build_blocks, build_rims, build_posts):
         fn()
         print("built", fn.__name__, flush=True)
     vol = {}
@@ -486,8 +493,12 @@ def main():
         vol[p["col"]] = vol.get(p["col"], 0) + p["asm"].volume() / 1000
     # one-swap panels: black and pink fused, change filament at z = panel thickness
     PRT.mkdir(exist_ok=True)
-    for k in [k[:-6] for k in parts if k.endswith("_black") and f"{k[:-6]}_pink" in parts]:
+    for f in PRT.glob("*.stl"):
+        f.unlink()
+    for k in [k[:-6] for k in parts if k.endswith("_black") and f"{k[:-6]}_pink" in parts and not k.startswith("block")]:
         to_tri(solid(parts[f"{k}_black"]["pr"] + parts[f"{k}_pink"]["pr"])).export(PRT / f"{k}.stl")
+    for name, holes in P["layouts"].items():               # every layout, also the ones not installed
+        to_tri(solid(stack(bl.black(holes) + bl.pink(holes)))).export(PRT / f"block_{name}.stl")
     print("solid volume cm3:", {k: round(v, 1) for k, v in vol.items()}, "parts:", len(parts))
     if not check():
         print("[X] dimension check failed")

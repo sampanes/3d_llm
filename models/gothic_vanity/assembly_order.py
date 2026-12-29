@@ -32,9 +32,10 @@ STEPS = [   # name, path of offsets from far away to home
     ("trim_front", [(0, 0, 60), (0, 0, 0)]), ("trim_back", [(0, 0, 20), (0, 0, 0)]),
     ("trim_side_left", [(0, -16, 12), (0, 0, 0)]), ("trim_side_right", [(0, -16, 12), (0, 0, 0)]),
     *[(f"post_{a}_{b}", [(0, 0, None), (0, 0, 0)]) for a in ("front", "rear") for b in ("left", "right")],
-    *[(f"rim_oval_{i}", [(0, 0, 30), (0, 0, 0)]) for i in (1, 2)], *[(f"rim_small_{i}", [(0, 0, 20), (0, 0, 0)]) for i in range(1, 8)],
+    *[(f"rim_oval_{i}", [(0, 0, 30), (0, 0, 0)]) for i in (1, 2)],
     *[(f"finial_{a}_{b}", [(0, 0, 20), (0, 0, 0)]) for a in ("front", "rear") for b in ("left", "right")],
     ("stone", [(0, -10, 0), (0, 0, 0)]),
+    ("block_front", [(0, 0, 70), (0, 0, 0)]), ("block_rear", [(0, 0, 70), (0, 0, 0)]),       # last: they swap with everything in place
 ]
 
 

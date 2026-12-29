@@ -9,7 +9,7 @@ local only (`refs/` is gitignored).
 |---|---|---|
 | Footprint | about 120 wide, up to 155 deep | 119.7 x 154.7, 128.4 tall |
 | Large openings | 2 ovals 25 x 20 (long side left-right), front to back | gauge passes, 50 deep |
-| Small openings | 7 round, 10 dia, 4 rear + 3 front staggered | gauge passes, 50 deep, 17 pitch |
+| Small openings | 7 round, 10 dia, 4 rear + 3 front staggered | gauge passes, 50 deep, 17 pitch; in two drop-in blocks |
 | Rear row above front row | 15-20 | 18 (`rear_row_rise_mm`) |
 | Brush floors above palette floor | 0 | 0 (`brush_lift_mm`) |
 | Palette slots | 3, front to back, 20 clear | 20 slab, 300 wide, passes each slot |
@@ -31,7 +31,7 @@ flat panel printed face up: black to z = 3.0, ONE swap, pink above. Joints are h
    so the table pushes the joint together and the posts lock all four panels.
 5. Pink edge trims: a U frame slides down over each palette wall and clicks near its feet; strips go on the side
    sweeps and the back gable (dab of glue, nothing holds them otherwise).
-6. Rims drop in, finials go on the 3.8 mm pegs, stone goes in its pocket.
+6. The two brush blocks drop in from the top, last, and lift out any time. Oval rims drop in, finials go on the 3.8 mm pegs, stone goes in its pocket.
 A dab of glue in the post grooves, arcade pockets, stone and finials. Clearances per side, from the
 brown test print (2026-12-28):
 
@@ -40,12 +40,24 @@ brown test print (2026-12-28):
 | Dovetail hook | very snug / snug / loose | 0.15 |
 | Panel tongue in groove | snug / loose / - | 0.10 (real joints are longer than the coupon) |
 | Peg in finial (0.05 / 0.13 / 0.25) | snug / loose / loose | 0.05 |
-| Small rim in socket | fits, drops out upside down / loose / loose | 0.05 + dab of glue |
+| Small rim in socket | fits, drops out upside down / loose / loose | gone: rims are printed onto the blocks |
 | Oval rim in socket | not tested | 0.10, meant to lift out |
 
 Nothing was too tight, so a future coupon should add a 0.00 step.
 
 `assembly_order.py` slides every part along that path and fails on any overlap.
+
+## Drop-in brush blocks (`blocks.py`)
+
+Each black step is an open box; a block with the holes in it drops in and its lid covers the seam. New set of
+brushes = one new block, not a new body. All blocks share one outside, so any layout fits either step.
+
+- Layouts are lists in `params.json`: `"layouts": {"name": [[x, y, width, depth], ...]}`, mm from the middle of the
+  block, +y = back. `"blocks"` says which one sits in front and rear. Holes may be round or oval.
+- Usable area about 65 x 24, minus a corner at the back right (rear post). `model.py` refuses holes closer than
+  1.0 to each other or to the outside; rims get narrower by themselves when holes are close.
+- Every layout is written to `output/print/block_<name>.stl`. Print upright, black, `--change 49.4:TRAY` for the rims.
+- Play: 0.2 round the plug, 0.15 round the lid. NOT yet confirmed by a print.
 
 ## Edge trim (`trim.py`)
 
@@ -72,11 +84,12 @@ about 32 leans into a palette there unless it clears the palette's top.
 
 | Plate | Files | Time | Black g | Pink g |
 |---|---|---|---|---|
-| core | core_black (10 % infill) | 2h36 | 118 | |
+| core | core_black (10 % infill) | 2h18 | 105 | |
+| blocks | print/block_three, block_four (10 % infill); swap at 49.4 | 1h20 | 48 | 2 |
 | posts | post_* (20 % infill) | 1h18 | 27 | |
 | panels A | print/side_left, side_right, arcade_high; swap at 3.2 | 1h25 | 26 | 8 |
 | panels B | print/back, front, wall2, wall3, arcade_low; swap at 3.2 | 2h10 | 57 | 10 |
-| pink bits | 7 small rims, 2 oval rims, 4 finials, stone, 6 trims (times and grams from before the trims) | 0h38 | | 11 |
+| pink bits | 2 oval rims, 4 finials, stone, 6 trims (not re-sliced yet) | | | |
 
 "Swap at 3.2" = the layer whose TOP is 3.2 is the first pink one (print-lan `--change 3.2:TRAY`).
 Rims print upside down; `tie_up()` adds stalks so no tip of the lace starts in mid-air.
@@ -110,5 +123,4 @@ Rims print upside down; `tie_up()` adds stalks so no tip of the lace starts in m
   heights and places, all 50 deep; rear row at the designed 17 mm pitch, front row at 14 to compare. Plus a handle
   gauge 8-12 and the joints at 0.05 / 0.15 / 0.30 per side (peg 0.05 / 0.13 / 0.25), marked 1 / 2 / 3 dots. Results: table under Construction.
 - `gothic_test_rose` (black, pink from the layer topping 1.4): the rose of the side panel on a 1.2 base.
-- 17 mm pitch was chosen only to fill the 120 width. If tight wins: 5 + 4 holes in the same width (rims slimmer),
-  or about 111 wide with 7 (front, back, walls and art resized). Decide after the test print.
+- Outcome: 17 mm pitch stays for the standard blocks; other spacings are just other layouts.

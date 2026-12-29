@@ -51,10 +51,6 @@ class G:
     BLOCK_X0, BLOCK_X1 = -17.5, SIDE_IN - 0.3
 
 
-
-G.HOLE_X = [G.BLOCK_X1 - 8.6 - P["small_pitch_mm"] * k for k in range(3, -1, -1)]
-
-
 def skirt(half, vis, z_end, z_arch, z_mid, tip=0.0):
     """Lower edge of an apron: knees at the posts, cusped arch, drop in the middle."""
     c = [(-vis, z_end)]
@@ -395,4 +391,4 @@ if __name__ == "__main__":
         Image.fromarray(o.shade(rel, ol, (b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2), clip)).save(out / f"{name}.png")
     v = valance()
     Image.fromarray(o.shade(v, box(-25, -18, 25, 2), (-25, -18, 25, 2), None)).save(out / "valance.png")
-    print({k: round(getattr(G, k), 2) for k in ("XC", "YC", "FRONT_IN", "BLOCK_Y", "STEP_Y", "REAR_Y", "ROW", "Z_LOW", "Z_HIGH", "SIDE_TOP")}, G.HOLE_X)
+    print({k: round(getattr(G, k), 2) for k in ("XC", "YC", "FRONT_IN", "BLOCK_Y", "STEP_Y", "REAR_Y", "ROW", "Z_LOW", "Z_HIGH", "SIDE_TOP")})

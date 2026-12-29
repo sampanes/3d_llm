@@ -31,8 +31,8 @@ CLEAR = (0.05, 0.15, 0.30)                  # per side; results in spec.md
 def places():
     """(x, y, half axis a, b, floor height) of every brush, from the real model."""
     small = m.small_holes()
-    rear = [(x, y, SMALL_R, SMALL_R, RISE) for x, y, z in small if z == G.Z_HIGH]
-    front = [(x, y) for x, y, z in small if z == G.Z_LOW]
+    rear = [(x, y, SMALL_R, SMALL_R, RISE) for x, y, z, *_ in small if z == G.Z_HIGH]
+    front = [(x, y) for x, y, z, *_ in small if z == G.Z_LOW]
     mid = sum(x for x, _ in front) / len(front)
     front = [(mid + (k - 1) * FRONT_PITCH, front[0][1], SMALL_R, SMALL_R, LIFT) for k in range(3)]
     (yf, _), (yr, _) = m.cups()
@@ -91,6 +91,17 @@ def handle_gauge():
     return bar - union(cuts)
 
 
+def rim_ring():
+    """The loose rim of the first test (the rims are printed onto the drop-in blocks now)."""
+    prof = [(SMALL_R, -4.0), (SMALL_R + 1.2, -4.0), (SMALL_R + 1.2, 0.0), (7.3, 0.0), (7.6, 0.5), (7.45, 1.1),
+            (6.9, 1.7), (6.2, 2.0), (SMALL_R + 0.45, 2.0), (SMALL_R, 1.55)]
+    rim = M.revolve(m3.CrossSection([np.array(prof)]), 96)
+    # twelve scallops round the edge, like a turned rosette
+    rim = rim - union([M.cylinder(3, 0.75, 1.0, 24).translate((8.05 * math.cos(t), 8.05 * math.sin(t), -0.2))
+                       for t in np.linspace(0, 2 * math.pi, 16, endpoint=False)])
+    return rim.rotate((180, 0, 0))
+
+
 def joints():
     parts = {}
     # post groove (upright, floor at the bottom) + rim socket + finial peg socket, each x3
@@ -123,12 +134,11 @@ def joints():
         cut += [(low + cube(-half, 8.6, -0.6, half, 20, w + 0.013)).translate((wide * (k + 0.5), 0, 0)), dots(k + 1, wide * (k + 0.5), 5, G.T)]
     parts["panel_hooks"] = pan - union(cut)
     parts["panel_tongue"] = cube(0, 0, 0, 16, 26, G.T)
-    parts["rim"] = m.parts["rim_small_1_pink"]["pr"]
+    parts["rim"] = rim_ring()
     return parts
 
 
 def main():
-    m.build_rims()
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.stl"):
         old.unlink()
