@@ -73,6 +73,7 @@ add-ons are worth anything, is in `docs/resources.md` under "Neural 3D Generatio
 | Precise mechanical part needing fillets/chamfers/STEP export | **CadQuery** (`templates/cadquery/`) | Real B-rep kernel, exact dims, `.fillet()` |
 | Coral, antlers, bones, plants, blobby/grown/melted anything | **SDF toolkit** (`scripts/sdf_kit.py` + `scripts/organic.py`) | Smooth blending, noise, branching — impossible in CSG |
 | Voronoi lattice / open-cell shells (vases, lamps, "skeleton" surfaces) | **SDF toolkit**: `og.voronoi_lattice` (worked example: `models/voronoi_funnel/`) | Round struts along Voronoi cell edges on any revolved surface |
+| Carved ornament on flat panels (scrollwork, tracery, roses), or relief traced from a picture | **Relief kit** (`scripts/ornament.py`, `scripts/trace_relief.py`, `scripts/relief_mesh.py`) | One colour swap per panel, print-safe line widths; worked example: `models/gothic_vanity/` |
 | "Edit this STL" (scale, hollow, cut, repair, merge) | **`scripts/edit_stl.py`** | Works on any mesh, no source needed |
 | A recognizable character or animal (Hello Kitty, a lion), anything that must look like a reference | **SDF kit with smooth blends** for simple ones, else **image-to-3D** (Hunyuan3D-2, TRELLIS.2), then repair/scale here. See "Characters and animals" above | Parametric code can't do likeness |
 
@@ -172,6 +173,38 @@ sk.save_stl(m, "blob.stl")         # survives STL round-trip, guaranteed
 
 Full cookbook with recipes: `docs/organic_modeling.md`.
 Worked exact-dimensions example: `models/organ_coral/`.
+
+---
+
+## Relief kit in 60 seconds (carved panels)
+
+Three small scripts, each does one job and hands plain arrays to the next:
+
+| Script | In -> out |
+|---|---|
+| `scripts/ornament.py` | drawn motifs -> `Relief`; `.field(bounds, step, clip)` -> `u, v, D, H` |
+| `scripts/trace_relief.py` | gray height-map picture(s) -> `D, H, cover` on your `u, v` grid |
+| `scripts/relief_mesh.py` | `u, v, D, H` -> watertight Manifold (`field_solid`, `relief_solid`); also `solid` (STL-safe) and `to_tri` |
+
+`D` = signed distance inside the outline, `H` = height, both mm, indexed `[iu, iv]`.
+
+```python
+from shapely.geometry import box
+from scripts import ornament as o
+from scripts.relief_mesh import relief_solid, solid, to_tri
+
+art = o.rose((0, 0), 16).extend(o.leaf((9, 0), 0, 9, 4)).extend(o.scroll((-9, 0), 180, 3))
+clip = box(-20, -12, 20, 12)                       # nothing is carved outside this
+m = relief_solid(art, clip, (-21, -13, 21, 13))    # base at z = 0
+to_tri(solid(m)).export("relief.stl")
+```
+
+- Motifs: `rose fleur acanthus leaf frond scroll branch arch foil bead ring_ellipse`; paths: `spline bezier coil`;
+  layout: `Relief.placed / sym / mirrored`; look at it without meshing: `o.shade(...)`.
+- Drawn art reads as shapes pasted together on large panels. For those, trace a height map: black panel, white =
+  high, gray surround (`models/gothic_vanity/templates.py` writes blanks at the right scale).
+- A traced picture is stretched to the panel's bounding box: a taller panel makes taller art.
+- One colour swap: panel top on a layer line, relief above it, print the pair fused.
 
 ---
 

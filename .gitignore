@@ -26,6 +26,9 @@ gcode_examples/
 # Model build outputs (regenerable from model.py + params.json)
 models/*/output/
 
+# Reference pictures (concepts, photos): local only. Add one with `git add -f` after checking it is OK to publish
+models/*/refs/
+
 # Bundled tools (portable OpenSCAD is large; re-download via setup)
 tools/openscad/
 tools/downloads/
