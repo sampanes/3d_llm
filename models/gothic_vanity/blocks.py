@@ -4,6 +4,7 @@ Every block has the same outside, so any layout fits either step.  Layouts live 
 ("layouts": name -> [x, y, width, depth] per hole, mm from the middle of the block; +y = back).
 Pure 2D: functions return [(polygon, first layer, last layer)] stacks, LAYER high each.
 Printed upright: black, then ONE swap to pink for the rims."""
+import shapely
 from shapely.affinity import scale as sscale
 from shapely.geometry import Point, box
 from shapely.ops import unary_union
@@ -20,7 +21,34 @@ TOP = {"front": G.Z_LOW, "rear": G.Z_HIGH}
 POST = (G.XC - CX, G.YC - CY["rear"], 9.3)       # corner notch that clears the rear post and its finial
 N = round((P["receptacle_depth_mm"] - 2.0 + BASE) / LAYER)      # layers of black; the rims add 2 mm
 RIM_N, RIM = 10, [2.2, 2.35, 2.5, 2.5, 2.45, 2.4, 2.25, 2.05, 1.8, 1.3]     # flare of the rim per layer
+ARC = (-28.97, 28.93)                             # width of that nose
 WALL = 1.0                                       # least plastic round a hole
+
+
+REACH = G.T + 0.15                               # the lid runs this far over the arcade in front of it and holds it down
+
+
+def reach(k, grow=0.0):
+    """How far layer k reaches over the arcade: flush at the lid, 45 degrees back underneath."""
+    return REACH - LAYER * max(0, N - round(LID / LAYER) - 1 - k) + grow
+
+
+def over(k, grow=0.0):
+    """Layer k of the nose, or None below it."""
+    r = reach(k)
+    return box(ARC[0] - grow, -HY - r - grow, ARC[1] + grow, 0) if r > 0.05 - LIP else None
+
+
+def nosed(a, b, grow=0.0):
+    """Split layers a..b into runs with the same nose: [(nose or None, from, to)]."""
+    first = next((k for k in range(a, b) if over(k) is not None), b)
+    flat = N - round(LID / LAYER) - 1
+    cuts = sorted({a, b} | set(range(first, min(b, flat + 1))) | ({first} if a <= first <= b else set()))
+    return [(over(c, grow), c, d) for c, d in zip(cuts, cuts[1:])]
+
+
+def _snap(q):
+    return shapely.set_precision(q, 0.001).simplify(0.002)
 
 
 def lid(inset=0.0):
@@ -62,7 +90,9 @@ def _outside():
 def black(holes):
     cut, floor = unary_union([hole(h) for h in holes]), round(BASE / LAYER)
     out = [(lid(LIP), 0, floor)]
-    return out + [(lid(i).difference(cut), max(a, floor), b) for i, a, b in _outside()]
+    for i, a, b in _outside():
+        out += [(_snap(lid(i).union(n) if n else lid(i)).difference(cut), c, d) for n, c, d in nosed(max(a, floor), b)]
+    return out
 
 
 def pink(holes):
@@ -82,5 +112,6 @@ def pocket(step):
             s = s.union(box(HX - 3, -HY - 0.15, HX + 2, HY - 7 if step == "rear" else HY + 0.15).difference(Point(POST[:2]).buffer(POST[2] - 0.15, 48)))
             if step == "rear":
                 s = s.union(Point(POST[:2]).buffer(POST[2], 48).difference(box(-99, HY + 0.15, 99, 99)))
-        out.append((s, max(0, a - 1) if a else 0, b if b < N else N + 60))
+        for n, c, d in nosed(max(0, a - 1) if a else 0, b, 0.15):
+            out.append((s.union(n) if n else s, c, d if d < N else N + 60))
     return out

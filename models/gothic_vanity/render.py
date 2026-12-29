@@ -25,8 +25,8 @@ def mat(name, col, rough, **kw):
 
 MATS = {"brown": mat("brown", (0.16, 0.075, 0.032), 0.45), "handle": mat("handle", (0.75, 0.62, 0.5), 0.4), "black": mat("black", (0.012, 0.012, 0.014), 0.42), "pink": mat("pink", (0.86, 0.004, 0.17), 0.33),
         "stone": mat("stone", (0.9, 0.01, 0.22), 0.08, **{"Coat Weight": 1.0})}
-OFF = {"block": (0, 0, 75), "trim_front": (0, -70, 45), "trim_back": (0, 70, 35), "trim_side_left": (-80, -25, 30), "trim_side_right": (80, -25, 30), "trim_wall": (0, 0, 120),
-       "front": (0, -70, 0), "back": (0, 70, 0), "side_left": (-80, 0, 0), "side_right": (80, 0, 0), "wall2": (0, 0, 75), "wall3": (0, 0, 75),
+OFF = {"block": (0, 0, 75), "trim_front": (0, -70, 45), "trim_back": (0, 70, 35), "trim_side_left": (-80, -25, 30), "trim_side_right": (80, -25, 30), 
+       "front": (0, -70, 20), "back": (0, 70, 20), "side_left": (-80, 0, 20), "side_right": (80, 0, 20), "wall2": (150, 0, 0), "trim_wall2": (150, 0, 45), "candle": (0, 0, 0),
        "arcade_low": (0, -10, 115), "arcade_high": (0, -10, 95), "rim": (0, 0, 60), "stone": (0, -110, 0)}
 for f in sorted(ASM.glob("*.ply")):
     col, name = f.stem.split("__")
@@ -38,9 +38,8 @@ for f in sorted(ASM.glob("*.ply")):
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(32))
     if view == "explode":
         d = next((v for k, v in OFF.items() if name.startswith(k)), (0, 0, 0))
-        if name.startswith(("post", "finial")):
-            sx, sy = (-1 if "left" in name else 1), (-1 if "front" in name else 1)
-            d = (sx * 75, sy * 70, -45 if name.startswith("post") else 0)
+        if name.startswith(("candle", "finial")):
+            d = (0, 0, 60)
         ob.location = Vector(d)
 bpy.ops.mesh.primitive_plane_add(size=6000, location=(0, 0, -46 if view == "explode" else 0))
 bpy.context.object.data.materials.append(mat("table", (0.55, 0.42, 0.44), 0.35))

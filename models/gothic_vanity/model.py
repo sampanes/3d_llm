@@ -1,8 +1,8 @@
 """Gothic vanity: brush + palette organizer, built like furniture.
 
 Every ornamented face is a flat panel printed face up (black, then ONE swap to pink at 3 mm).
-Panels hook on the floor, tongues sit in grooved corner posts that push up from below and carry
-the weight.  Writes print-oriented STLs to output/ and assembled PLYs to output/asm/.
+The body is one piece with its four corner posts.  Panels slide down into the posts' grooves and over
+dovetail rails; toppers and candlesticks twist on over nubs on the panels and lock them.  No glue, no loose fits.  Writes print-oriented STLs to output/ and assembled PLYs to output/asm/.
 """
 import json
 import math
@@ -28,10 +28,10 @@ from scripts.relief_mesh import field_solid, from_mesh, relief_solid, solid, to_
 OUT = HERE / "output"
 ASM = OUT / "asm"
 PRT = OUT / "print"
-COPIES = {"trim_front_pink": ("trim_frame_x3_pink", 3), "trim_wall2_pink": ("", 0), "trim_wall3_pink": ("", 0),
+COPIES = {"trim_front_pink": ("trim_frame_x2_pink", 2), "trim_wall2_pink": ("", 0),
           "rim_oval_1_pink": ("rim_oval_x2_pink", 2), "rim_oval_2_pink": ("", 0),
-          "finial_front_left_pink": ("finial_front_x2_pink", 2), "finial_front_right_pink": ("", 0),
-          "finial_rear_left_pink": ("finial_rear_x2_pink", 2), "finial_rear_right_pink": ("", 0)}
+          "finial_rear_left_pink": ("finial_rear_x2_pink", 2), "finial_rear_right_pink": ("", 0),
+          "candle_left_black": ("candle_x2_black", 2), "candle_right_black": ("", 0), "candle_left_pink": ("candle_x2_pink", 2), "candle_right_pink": ("", 0)}
 M = m3.Manifold
 T, C = G.T, P["joint_clear_mm"]
 OC = P["opening_comp_mm"]
@@ -101,26 +101,110 @@ def put(name, col, man, frame):
 
 
 # ------------------------------------------------------------------ joints
-SIDE_TABS = [(-46.0, 12.0), (-14.0, 12.0), (30.0, 12.0)]     # (y centre, neck width)
-END_TABS = [-26.0, 26.0]
-TAB = 1.8
+SIDE_TABS = [-40.0, -8.0, 28.0]                      # y of the dovetail rails on the sides of the body
+END_TABS = [-26.0, 26.0]                             # x of those on its front and back
+NECK, TAB = 8.0, 1.8
+RAIL = (18.0, G.FT - 0.5)
 
 
 def dovetail(neck, grow, depth):
     return Polygon([(-neck / 2 - grow, 0), (neck / 2 + grow, 0), (neck / 2 + grow + depth * 0.7, depth), (-neck / 2 - grow - depth * 0.7, depth)])
 
 
-def side_pocket(yc, neck, mirror):
-    """Hook pocket in the back of a side panel: undercut at the floor, plain window above it."""
-    zc = 0.12
-    w = TAB + 0.2
-    h = neck / 2 + 0.15                                  # one straight-sided section, started 0.5 behind the face
+def rail():
+    """Vertical dovetail rail, u across, +y out of the body; tapered at the bottom so it prints without support."""
+    z0, z1 = RAIL
+    pts = [(sx * (NECK / 2 + 0.7 * y), y, z) for sx in (-1, 1) for y in (-0.5, TAB) for z in (z0 + (TAB if y > 0 else -0.3), z1)]
+    return M.hull_points(np.array(pts, np.float32))
+
+
+def rail_slot(u):
+    """Slot for a rail in the back of a panel, open at the panel's lower edge: the panel slides down over it."""
+    w, h = TAB + 0.213, NECK / 2 + 0.12          # off the layer grid: coplanar faces leave slivers
     prof = Polygon([(-h + 0.35, -0.5), (h - 0.35, -0.5), (h + 0.7 * w, w), (-h - 0.7 * w, w)])
-    low = extrude(prof, 6.0 + 2 * zc)                    # along +z -> v; the (u, w, z) -> (u, v, w) swap mirrors
-    low = low.transform(np.array([[1, 0, 0, 0], [0, 0, 1, G.FB - zc], [0, 1, 0, 0]], float))
-    half = h + 0.7 * w + 0.2
-    win = cube(-half, G.FT - 0.4, -0.6, half, G.FT + 6.7, w + 0.013)
-    return (low + win).translate((-yc if mirror else yc, 0, 0))
+    s = extrude(prof, RAIL[1] + 0.15 + 5).transform(np.array([[1, 0, 0, u], [0, 0, 1, -5.0], [0, 1, 0, 0]], float))
+    return s
+
+
+FOOT_X = (-P["wall_width_mm"] / 2, G.SIDE_IN - 0.3)     # the foot of the palette wall runs to the right side panel, which shuts it in
+FLARE, FOOT_Z = 2.0, G.FT - P["wall_groove_mm"] - 0.8
+
+
+def foot_top(w):
+    """Upper edge of the foot at height w over the bed: the neck up to the panel's face, then a 45 degree flare."""
+    return G.FT - 0.1 if w < T else FOOT_Z + 2.8 - (w - T)
+
+
+def with_foot(flat):
+    """Layers of the palette wall plus its foot, all below the floor; it slides sideways into a dovetail channel."""
+    layers, out = dict((k, q) for q, k in flat), []
+    for k in range(round((T + FLARE) / tr.LAYER)):
+        f = box(FOOT_X[0], FOOT_Z, FOOT_X[1], foot_top((k + 0.5) * tr.LAYER))
+        out.append((tr._clean(layers[k].union(f)) if k in layers else f, k))
+    return out
+
+
+def foot_channel(c=0.12):
+    """The room for the foot, in the panel's frame, open to the right."""
+    x0, x1 = FOOT_X[0] - 0.2, FOOT_X[1] + 5
+    prof = Polygon([(FOOT_Z - c, -c), (G.FT + 1, -c), (G.FT + 1, T + c), (foot_top(T) + 1.4 * c, T + c), (foot_top(T + FLARE) + 1.4 * c, T + FLARE + c), (FOOT_Z - c, T + FLARE + c)])
+    return extrude(prof, x1 - x0).transform(np.array([[0, 0, 1, x0], [1, 0, 0, 0], [0, 1, 0, 0]], float))
+
+
+BEVEL = 1.4
+
+
+def bevelled(outline, grow=0.0, up=0.0):
+    """Arcade panel in its print frame: side edges flare to the back (dovetail, slides down into the body), top edge
+    slopes back under the nose of the brush block's lid.  grow/up: the space it takes in the body."""
+    x0, z0, x1, z1 = outline.bounds
+    out, n = [], round((T + (0.0 if not grow else 0.2)) / tr.LAYER)
+    for k in range(n):
+        w = (k + 0.5) * tr.LAYER
+        e = BEVEL * min(1.0, max(0.0, (2.4 - w) / BEVEL)) + grow
+        top = z1 - 1.8 - max(0.0, T - w) if not up else z1 + up
+        out.append((box(x0 - e, z0 - (0 if not grow else 0.0), x1 + e, top), k))
+    return slabs(out)
+
+
+# twist lock: a stud with two lugs on a post, the matching hole in the cap; angles in the assembled position
+STUD = dict(neck=2.6, lug=3.9, lift=2.6, top=6.0, half=30.3, at=45.0)
+
+
+def sector(r0, r1, a0, a1):
+    a = np.radians(np.linspace(a0, a1, max(3, int(abs(a1 - a0) / 3))))
+    return Polygon(np.vstack([np.column_stack([r1 * np.cos(a), r1 * np.sin(a)]), np.column_stack([r0 * np.cos(a), r0 * np.sin(a)])[::-1]]))
+
+
+def ring_solid(pts, n=96):
+    """Body of revolution from (r, z) pairs."""
+    return M.revolve(m3.CrossSection([np.array(pts, float)], m3.FillRule.NonZero), n)
+
+
+def stud():
+    s = STUD
+    rise = s["lug"] - s["neck"]
+    core = ring_solid([(0, -0.5), (s["neck"], -0.5), (s["neck"], s["top"] - 0.4), (s["neck"] - 0.4, s["top"]), (0, s["top"])])
+    lug = ring_solid([(0, s["lift"] - 0.1), (s["neck"] - 0.1, s["lift"] - 0.1), (s["lug"], s["lift"] + rise), (s["lug"], s["top"] - 0.55), (s["lug"] - 0.5, s["top"] - 0.05), (0, s["top"] - 0.05)])
+    keep = union([extrude(sector(0, 9, s["at"] + d - s["half"], s["at"] + d + s["half"]), 20, -2) for d in (0, 180)])
+    return core + (lug ^ keep)
+
+
+def stud_hole(nub_depth=pn.NUB + 0.15):
+    """What a cap loses: way in for the lugs a quarter turn before home, room to turn, a stop, a click, a ring for the nubs."""
+    s, c = STUD, 0.15
+    rise, r = s["lug"] - s["neck"], s["lug"] + c
+    bore = ring_solid([(0, -1), (s["neck"] + c, -1), (s["neck"] + c, s["top"] - 1), (0, s["top"] - 1)])
+    way = union([extrude(sector(0, 4.2, s["at"] + 90 + d - s["half"] - 4, s["at"] + 90 + d + s["half"] + 4), s["top"] + 0.7, -1) for d in (0, 180)])
+    way = way ^ M.cylinder(30, r - 0.03, -1, 96).translate((0, 0, -5))
+    low = s["lift"] - 0.08
+    room = ring_solid([(0, low), (s["neck"] + 0.05, low), (r, low + r - s["neck"] - 0.05), (r, s["top"] + c), (0, s["top"] + c + r)])
+    stop = union([extrude(sector(s["neck"] + c, 9, s["at"] + d - s["half"] - 17, s["at"] + d - s["half"] - 4), 20, -2) for d in (0, 180)])
+    click = union([M.cylinder(12, 0.6, -1, 24).translate(((s["lug"] + 0.42) * math.cos(math.radians(q)), (s["lug"] + 0.42) * math.sin(math.radians(q)), 0))
+                   for q in (s["at"] + s["half"] + 9, s["at"] + s["half"] + 189)])
+    room = room - stop - click
+    nubs = extrude(Point(0, 0).buffer(7.5, 48).difference(Point(0, 0).buffer(4.15, 48)), nub_depth + 1, -1)
+    return bore + way + room + nubs
 
 
 # ------------------------------------------------------------------ flat panels
@@ -158,6 +242,10 @@ def trim_shapes(key):
     """Slabs of a trim: (as it sits on the panel, as printed: crush ribs on the tabs of the strips)."""
     body, window, keys = pn.trimmed(key)
     s = tr.trim_slabs(body, window, T, P["trim_proud_mm"], keys, pn.leg_zone() if keys else pn.Polygon(), C)
+    nubs, limit = pn.strip_ends(key)
+    if nubs:                                             # nubs under the toppers; inside the posts' grooves the strip is as thin as the panel
+        ext = pn.box(-G.HX if key == "back" else -99, 0, G.HX if key == "back" else G.HY, 199)
+        s = [(tr._clean((q.union(nubs)).intersection(ext) if k < round(T / tr.LAYER) else q.intersection(limit)), k) for q, k in s]
     tabs = pn.trim_tabs(key)
     return tr.with_tabs(s, body, tabs, 0.0), tr.with_tabs(s, body, tabs)
 
@@ -169,12 +257,19 @@ def make_panel(name, design, frame, pockets=(), mirror=False):
     edge = pn.trimmed(key)
     if edge:
         tabs = pn.trim_tabs(key)
-        black = flip(slabs(tr.with_sockets(tr.panel_slabs(outline.simplify(0.01), *edge[:2], T, edge[2], pn.leg_zone() if edge[2] else pn.Polygon(), C), tabs, P["trim_tab_clear_mm"])))
+        flat = tr.with_sockets(tr.panel_slabs(outline.simplify(0.01), *edge[:2], T, edge[2], pn.leg_zone() if edge[2] else pn.Polygon(), C), tabs, P["trim_tab_clear_mm"])
+        nubs = pn.strip_ends(key)[0]
+        if nubs:                                             # there the nubs belong to the pink strip
+            top = nubs.buffer(1).intersection(pn.box(-99, G.SIDE_TOP - 0.3, 99, 199))
+            flat = [(tr._clean(q.difference(top)), k) for q, k in flat]
+        black = flip(slabs(with_foot(flat) if key == "wall" else flat))
         fitted, printed = trim_shapes(key)
         put(f"trim_{name}_pink", "pink", flip(slabs(fitted)), frame)
         parts[f"trim_{name}_pink"]["pr"] = flip(slabs(printed))
     else:
         black = extrude(outline.simplify(0.01), T)
+    if key.startswith("arcade"):
+        black = bevelled(outline)
     for q in pockets:
         black = black - q
     pink = flip(CARVED[key].translate((0, 0, T)))
@@ -188,25 +283,22 @@ def build_panels():
             CARVED[key] = from_mesh(v, f)
 
     def end_pockets():
-        return [cube(u - 7.2, G.FB - 0.12, -1, u + 7.2, G.FT + 0.15, TAB + 0.2) for u in END_TABS]
-    stone = extrude(ell(0, GEM_Z, GEM[0], GEM[1]), 5, T - 1.2)
-    make_panel("front", pn.front(), FRAMES["front"](G.FRONT_IN), end_pockets() + [stone])
+        return [rail_slot(u) for u in END_TABS]
+    make_panel("front", pn.front(), FRAMES["front"](G.FRONT_IN), end_pockets())
     make_panel("back", pn.back(), FRAMES["back"](G.BACK_IN), end_pockets())
     make_panel("wall2", pn.wall(0), FRAMES["front"](G.W2_BACK))
-    make_panel("wall3", pn.wall(1), FRAMES["front"](G.W3_BACK))
-    make_panel("side_right", pn.side(), FRAMES["right"](G.SIDE_IN), [side_pocket(y, n, False) for y, n in SIDE_TABS])
-    make_panel("side_left", pn.side(), FRAMES["left"](G.SIDE_IN), [side_pocket(y, n, True) for y, n in SIDE_TABS], True)
+    make_panel("side_right", pn.side(), FRAMES["right"](G.SIDE_IN), [rail_slot(y) for y in SIDE_TABS])
+    make_panel("side_left", pn.side(), FRAMES["left"](G.SIDE_IN), [rail_slot(-y) for y in SIDE_TABS], True)
     make_panel("arcade_low", pn.fascia(True), FRAMES["front"](G.BLOCK_Y + T))
     make_panel("arcade_high", pn.fascia(False), FRAMES["front"](G.STEP_Y + T))
-    # stone: cut facets by hulling staggered rings
+    # the stone on the front: cut facets, printed with the pink so that nothing can fall out
     n = 14
     a, b = GEM[0] - 0.12, GEM[1] - 0.12
-    ring = lambda s, z, off: [(a * s * math.cos(2 * math.pi * (k + off) / n), b * s * math.sin(2 * math.pi * (k + off) / n), z) for k in range(n)]
-    pts = ring(1, 0, 0) + ring(1, 1.7, 0) + ring(0.80, 3.5, 0.5) + ring(0.50, 4.7, 0)
-    gem = M.hull_points(np.array(pts, np.float32))
-    f = FRAMES["front"](G.FRONT_IN)
-    f = f @ np.vstack([np.array([[1, 0, 0, 0], [0, 1, 0, GEM_Z], [0, 0, 1, T - 1.2]]), [0, 0, 0, 1]])
-    put("stone", "stone", gem, f)
+    ring = lambda s, z, off: [(a * s * math.cos(2 * math.pi * (k + off) / n), b * s * math.sin(2 * math.pi * (k + off) / n) + GEM_Z, T + z) for k in range(n)]
+    gem = M.hull_points(np.array(ring(1, 0, 0) + ring(1, 0.8, 0) + ring(0.80, 2.4, 0.5) + ring(0.50, 3.4, 0), np.float32))
+    p = parts["front_pink"]
+    p["pr"] = p["pr"] + gem
+    p["asm"] = p["asm"] + gem.transform(FRAMES["front"](G.FRONT_IN))
 
 
 # ------------------------------------------------------------------ brush block + floor
@@ -259,38 +351,33 @@ def build_core():
                            box(CUP["x"] - 12, G.Y_REAR_ROW, G.BLOCK_X0 + 5, G.REAR_Y), e[1]]))
     fx = G.SIDE_IN - 0.15
     floor = box(-fx, G.FRONT_IN + 0.15, fx, G.REAR_Y + 0.15)
-    core = union([extrude(floor, 6.0, G.FB), rounded_prism(low, G.FT - 1, G.Z_LOW), rounded_prism(hi, G.FT - 1, G.Z_HIGH)])
+    core = union([extrude(floor, G.FT), rounded_prism(low, G.FT - 1, G.Z_LOW), rounded_prism(hi, G.FT - 1, G.Z_HIGH)])
     # moulded foot under the two cups
     foot = unary_union(e)
     core = core + union([extrude(foot.buffer(2.0 * (1 - math.sin(math.pi / 2 * k / 8))).intersection(floor.buffer(-0.2)), 0.3 * (k + 1), G.FT - 0.05)
                          for k in range(8)])
-    # hooks and tabs
-    add = []
-    for sx in (-1, 1):
-        for yc, nk in SIDE_TABS:
-            d = extrude(dovetail(nk, 0, TAB), 6.0, G.FB)            # u across, depth along +y
-            ang = -90 if sx > 0 else 90
-            add.append(d.rotate((0, 0, ang)).translate((sx * fx, yc, 0)))
-            add.append(cube(min(sx * fx, sx * (fx - 1)), yc - nk / 2, G.FB, max(sx * fx, sx * (fx - 1)), yc + nk / 2, G.FT))
-    for u in END_TABS:
-        add.append(cube(u - 7, G.FRONT_IN - TAB, G.FB, u + 7, G.FRONT_IN + 1, G.FT))
-        add.append(cube(u - 7, G.BACK_IN - 1, G.FB, u + 7, G.BACK_IN + TAB, G.FT))
-    core = core + union(add)
+    # dovetail rails for the panels, corner posts
+    add = [rail().rotate((0, 0, -90 if sx > 0 else 90)).translate((sx * fx, y, 0)) for sx in (-1, 1) for y in SIDE_TABS]
+    add += [rail().rotate((0, 0, 180)).translate((u, G.FRONT_IN + 0.15, 0)) for u in END_TABS]
+    add += [rail().translate((u, G.REAR_Y + 0.15, 0)) for u in END_TABS]
+    cut = [extrude(Point(sx * G.XC, -G.YC).buffer(8.6, 48), 200, pn.FRONT_CUT - 0.05) for sx in (-1, 1)]
+    core = core + union(add) - union(cut)
     cut = []
     for sx in (-1, 1):
         for sy in (-1, 1):
-            cut.append(extrude(Point(sx * G.XC, sy * G.YC).buffer(8.75, 48), 200, G.FB - 1))
-    for yb in (G.W2_BACK, G.W3_BACK):
-        w = P["wall_width_mm"] / 2 + 0.2
-        cut.append(cube(-w, yb - T - 0.1, G.FT - P["wall_groove_mm"], w, yb + 0.1, G.FT + 1))
-    a0, a1 = pn.FASCIA_X
-    cut.append(cube(a0 - C, G.BLOCK_Y - 5, G.FT, a1 + C, G.BLOCK_Y + T + 0.08, G.Z_LOW + 5))
-    cut.append(cube(a0 - C, G.STEP_Y - 1.5, G.Z_LOW, a1 + C, G.STEP_Y + T + 0.08, G.Z_HIGH + 5))
+            solid_post, grooves = post(sx, sy)
+            core = core + solid_post
+            cut.append(grooves)
+    cut.append(foot_channel().transform(FRAMES["front"](G.W2_BACK)))
+    for low, y in ((True, G.BLOCK_Y), (False, G.STEP_Y)):
+        cut.append(bevelled(pn.fascia(low)[0], 0.22, 20.0 if not low else 4.0).transform(FRAMES["front"](y + T + 0.08)))
     dep = P["receptacle_depth_mm"] - 2.0
     for y, z in cups():
         cut.append(extrude(ell(CUP["x"], y, CUP["a"], CUP["b"]), dep + 5, z - dep))
         g = CUP["sleeve"] + P["oval_rim_clear_mm"]
         cut.append(extrude(ell(CUP["x"], y, CUP["a"] + g, CUP["b"] + g), 10, z - CUP["sink"] - 0.2))
+        for s in (-1, 1):                                   # the rim's spring clips and the notch they click into
+            cut.append(clip(s, 0.12).translate((CUP["x"], y, z)))
     for step in ("front", "rear"):
         cut.append(stack(bl.pocket(step)).translate((bl.CX, bl.CY[step], bl.TOP[step] - bl.N * bl.LAYER)))
     core = core - union(cut)
@@ -299,6 +386,21 @@ def build_core():
 
 
 # ------------------------------------------------------------------ rims
+CLIP = 10.5                     # length of the spring clips under an oval rim
+
+
+def clip(s, grow=0.0):
+    """Spring clip at one end of the oval rim (s = -1/1): the sleeve runs on down there and carries a 0.5 mm bead."""
+    a, b, t, g = CUP["a"], CUP["b"], CUP["sleeve"], grow
+    zone = lambda h: box(min(s * 5, s * 40), -h - 2 * g, max(s * 5, s * 40), h + 2 * g)
+    inner = -0.5 if g else 0.02
+    ring = lambda off, h=3.4: ell(0, 0, a + off, b + off).difference(ell(0, 0, a + inner, b + inner)).intersection(zone(h))
+    out = [extrude(ring(t + g, 3.5), CLIP + 2 * g + (0.1 if not g else 1), -CLIP - 2 * g)]
+    for k in range(10):
+        out.append(extrude(ring(t + g + 0.5 * (1 - abs(k - 4.5) / 5)), 0.2 + (0.12 if g else 0), -CLIP + 0.3 + 0.2 * k - g / 2))
+    return union(out)
+
+
 def tie_up(rel, step=0.2, w=1.2):
     """The rims print upside down: give every tip that would start in mid-air a stalk to the material above."""
     for _ in range(12):
@@ -353,7 +455,7 @@ def build_rims():
         q, h, r, ov = val.items[it]
         val.items[it] = (q, h + 0.7, r, ov)
     val = relief_solid(val, box(-16, -30, 16, 0.45), (-17.4, -18, 17.4, 1.6), P["relief_step_mm"], wrap)
-    cup = body + val
+    cup = body + val + clip(-1) + clip(1)
     cup = max(cup.decompose(), key=lambda c: c.volume())
     for i, (y, z) in enumerate(cups()):
         parts[f"rim_oval_{i + 1}_pink"] = dict(col="pink", asm=cup.translate((CUP["x"], y, z)), pr=cup.rotate((180, 0, 0)))
@@ -367,63 +469,65 @@ def smooth_profile(pts):
 
 
 FRONT_POST_TOP = 66.0
-PEG = 1.9
 DZ = G.SIDE_TOP - 101.0          # the rear posts grow with the brush rows (drawn for a side top at 101)
 
 
-def build_posts():
-    foot = [(0, 6.0), (0.8, 6.7), (2.4, 6.7), (3.4, 5.7), (4.6, 5.1), (7.0, 5.1), (10.5, 6.1), (16, 7.8), (20.5, 8.35), (24.5, 8.2), (26.6, 7.5), (28, 8.35), (29.2, 8.35), (30, 7.9)]
-    rear = smooth_profile(foot + [(31, 7.6), (33, 7.4), (62, 7.3), (63.2, 8.2), (64.8, 8.2), (66, 7.3), (90 + DZ, 7.3), (93 + DZ, 7.5), (96 + DZ, 8.35), (98.5 + DZ, 8.35), (99.5 + DZ, 7.8),
-                                 (100.4 + DZ, 8.2), (101.4 + DZ, 8.2)])
-    fr_low = smooth_profile(foot)
-    fr_up = smooth_profile([(29, 4.35), (31.2, 4.35), (32.4, 4.0), (34, 3.85), (57, 3.8), (60, 3.95), (62.5, 4.35), (64.2, 4.35), (65, 4.0), (66, 4.3)])
-    reed = lambda th, z: -0.85 * (1 - np.abs(np.cos(6 * th))) * np.clip((z - 8) / 4, 0, 1) * np.clip((26 - z) / 2.5, 0, 1)
-    flute = lambda th, amt: amt * (np.abs(np.cos(4 * th)) - 0.62)
+FOOT = [(0, 6.0), (0.8, 6.7), (2.4, 6.7), (3.4, 5.7), (4.6, 5.1), (7.0, 5.1), (10.5, 6.1), (16, 7.8), (20.5, 8.35), (24.5, 8.2), (26.6, 7.6), (28, 8.35), (29.2, 8.35), (30, 7.9)]
+POST_TOP = G.SIDE_TOP + 0.4
+
+
+def reed(th, z):
+    return -0.85 * (1 - np.abs(np.cos(6 * th))) * np.clip((z - 8) / 4, 0, 1) * np.clip((20 - z) / 2.5, 0, 1)
+
+
+def flute(th, amt):
+    return amt * (np.abs(np.cos(4 * th)) - 0.62)
+
+
+def post(sx, sy):
+    """(corner post with its stud, grooves for the two panels): part of the body.  The front ones end under the floor's
+    level, there a candlestick twists on; the rear ones run up to the toppers."""
+    lean = lambda z: 1.55 * (1 - np.clip(z / 15, 0, 1)) ** 2 * (1 + 1.2 * np.clip(z / 15, 0, 1))
+    top = POST_TOP if sy > 0 else pn.FRONT_CUT
+    prof = smooth_profile(FOOT + [(31, 7.6), (33, 7.4), (62, 7.3), (63.2, 8.2), (64.8, 8.2), (66, 7.3), (90 + DZ, 7.3), (93 + DZ, 7.5), (96 + DZ, 8.35), (98.5 + DZ, 8.35),
+                                  (99.5 + DZ, 7.8), (100.4 + DZ, 8.2), (101.4 + DZ, 8.2)])
+
+    def rad(th, z):
+        k = np.clip((z - 31) / 3, 0, 1) * np.clip((94 + DZ - z) / 3, 0, 1) * np.clip(abs(z - 64) / 2 - 0.8, 0, 1)
+        return np.minimum(prof(z) + flute(th, 1.1) * k + reed(th, z), 8.35)
+    s = loft(np.unique(np.concatenate([[0.0], np.arange(0.17, top - 0.05, 0.4), [top]])), rad, lambda z: (sx * lean(z), sy * lean(z)))
+    r_in, g0 = G.R - G.TONGUE - 0.25, 10.5 - 0.13                          # groove bottom, from the centre; closed at the foot
+    gx, gy = sorted((sx * (1.0 - C), sx * (4.0 + C))), (1.0 - C, 4.0 + C)  # side panel; front/back panel
+    yy, xx = sorted((-sy * r_in, -sy * 14)), sorted((-sx * r_in, -sx * 14))
+    cuts = cube(gx[0], yy[0], g0, gx[1], yy[1], top + 40) + cube(xx[0], gy[0], g0, xx[1], gy[1], top + 40)
+    at = (sx * G.XC, sy * G.YC, 0)
+    return (s + stud().translate((0, 0, top))).translate(at), cuts.translate(at)
+
+
+def build_caps():
+    """Rear toppers, and the front candlesticks (black, pink tip after one swap): all twist on and lock the panels."""
+    z0 = pn.FRONT_CUT
+    base = smooth_profile([(z - z0, r) for z, r in [(z0, 8.3)] + FOOT[-5:]])
+    up = smooth_profile([(29, 4.35), (31.2, 4.35), (32.4, 4.0), (34, 3.85), (57, 3.8), (60, 3.95), (62.5, 4.35), (64.2, 4.35), (65, 4.0), (66, 4.3)])
+
+    def rad2(th, z):
+        k = np.clip((z - 33) / 2, 0, 1) * np.clip((60 - z) / 2, 0, 1)
+        return np.minimum(up(z) + flute(th, 0.8) * k, 4.35)
+    low = loft(np.linspace(0, 8.0, 41), lambda th, z: np.minimum(base(z) + 0 * th, 8.35))
+    stick = low + loft(np.arange(29, 66.01, 0.4), rad2, lambda z: (0, -1.0)).translate((0, 0, -z0))
+    stick = stick - stud_hole()
+    tip = finial(4.8, 23.0, False).translate((0, -1.0, FRONT_POST_TOP - z0))
+    cap = finial(8.3, 27.0)
     for sx in (-1, 1):
-        for sy in (-1, 1):
-            nm = ("front" if sy < 0 else "rear") + ("_left" if sx < 0 else "_right")
-            lean = lambda z: 1.55 * (1 - np.clip(z / 15, 0, 1)) ** 2 * (1 + 1.2 * np.clip(z / 15, 0, 1))
-            cen = lambda z: (sx * lean(z), sy * lean(z))
-            if sy > 0:
-                zs = np.unique(np.concatenate([np.arange(0, 101.4 + DZ, 0.4), [101.4 + DZ]]))
-
-                def rad(th, z):
-                    k = np.clip((z - 31) / 3, 0, 1) * np.clip((94 + DZ - z) / 3, 0, 1) * np.clip(abs(z - 64) / 2 - 0.8, 0, 1)
-                    return np.minimum(rear(z) + flute(th, 1.1) * k + reed(th, z), 8.35)
-                post = loft(zs, rad, cen)
-                top = 101.4 + DZ
-            else:
-                post = loft(np.arange(0, 30.01, 0.4), lambda th, z: fr_low(z) + reed(th, z), cen)
-                zs = np.arange(29, 66.01, 0.4)
-
-                def rad2(th, z):
-                    k = np.clip((z - 33) / 2, 0, 1) * np.clip((60 - z) / 2, 0, 1)
-                    return np.minimum(fr_up(z) + flute(th, 0.8) * k, 4.35)
-                post = post + loft(zs, rad2, lambda z: (0, -1.0))
-                top = float(zs[-1])
-            # grooves, open at the top, closed at the tongue foot
-            g0, g1 = 10.5 - 0.13, 140.0        # off the 0.4 loft grid: coplanar rings leak
-            gx = sorted((sx * (1.0 - C), sx * (4.0 + C)))         # side panel
-            r_in = G.R - G.TONGUE - 0.25                          # groove bottom, from the centre
-            yy = sorted((-sy * r_in, -sy * 14))
-            zcap = g1 if sy > 0 else 30.5
-            post = post - cube(gx[0], yy[0], g0, gx[1], yy[1], zcap)
-            # front/back panel lies between offsets 1..4 towards the back in both cases
-            gy = (1.0 - C, 4.0 + C)
-            xx = sorted((-sx * r_in, -sx * 14))
-            post = post - cube(xx[0], gy[0], g0, xx[1], gy[1], zcap)
-            oy = -1.0 if sy < 0 else 0.0
-            peg = M.cylinder(6.0, PEG, PEG - 0.15, 48).translate((0, oy, top - 0.5))
-            post = post + peg
-            post = max(post.decompose(), key=lambda c: c.volume())
-            parts[f"post_{nm}_black"] = dict(col="black", asm=post.translate((sx * G.XC, sy * G.YC, 0)), pr=post)
-            fin = finial(8.3, 27.0) if sy > 0 else finial(4.8, 23.0)
-            parts[f"finial_{nm}_pink"] = dict(col="pink", asm=fin.translate((sx * G.XC, sy * G.YC + oy, top)), pr=fin)
+        nm, at = "left" if sx < 0 else "right", (sx * G.XC, -G.YC, z0)
+        parts[f"candle_{nm}_black"] = dict(col="black", asm=stick.translate(at), pr=stick)
+        parts[f"candle_{nm}_pink"] = dict(col="pink", asm=tip.translate(at), pr=tip)
+        parts[f"finial_rear_{nm}_pink"] = dict(col="pink", asm=cap.translate((sx * G.XC, G.YC, POST_TOP)), pr=cap)
 
 
-def finial(rb, h):
+def finial(rb, h, hole=True):
     """Eight-sided spire: moulded collar, bud, neck, crocket ring, spike."""
-    r = smooth_profile([(0, rb * 0.93), (0.05 * h, rb), (0.10 * h, rb * 0.97), (0.17 * h, rb * 0.60), (0.22 * h, rb * 0.56),
+    r = smooth_profile([(0, rb), (0.05 * h, rb), (0.10 * h, rb * 0.97), (0.17 * h, rb * 0.84), (0.22 * h, rb * 0.78),
                         (0.34 * h, rb * 0.90), (0.40 * h, rb * 0.93), (0.52 * h, rb * 0.62), (0.57 * h, rb * 0.42), (0.60 * h, rb * 0.42),
                         (0.655 * h, rb * 0.60), (0.69 * h, rb * 0.58), (0.75 * h, rb * 0.34), (0.90 * h, rb * 0.16), (h, 0.5)])
 
@@ -433,7 +537,7 @@ def finial(rb, h):
         k = np.clip((z / h - 0.12) / 0.05, 0, 1)
         return rr * (1 - k + k * octo)
     s = loft(np.linspace(0, h, 110), rad, n=96)
-    return s - M.cylinder(5.9, PEG + P["peg_clear_mm"], PEG, 48).translate((0, 0, -0.1))
+    return s - stud_hole() if hole else s
 
 
 # ------------------------------------------------------------------ checks
@@ -474,7 +578,7 @@ def check():
         g = extrude(ell(x, y, w / 2, h / 2), d + 40, z + 2 - d + 0.02)
         row(f"hole {i + 1}: {w:g} x {h:g} gauge, {d:g} deep", hit(g), hit(g) < 0.02)
     s = P["slot_clear_mm"]
-    for i, y0 in enumerate((G.FRONT_IN, G.W2_BACK, G.W3_BACK)):
+    for i, y0 in enumerate((G.FRONT_IN, G.W2_BACK)):
         g = cube(-150, y0 + 0.05, G.FT + 0.02, 150, y0 + 0.05 + s, G.FT + 200)
         row(f"slot {i + 1}: {s:g} mm slab, 300 wide, open top and both ends", hit(g), hit(g) < 0.02)
     row("wall height / width", [G.WALL_TOP - G.FT, P["wall_width_mm"]], G.WALL_TOP - G.FT == P["wall_height_mm"])
@@ -488,7 +592,7 @@ def main():
     ASM.mkdir(parents=True, exist_ok=True)
     for f in list(OUT.glob("*.stl")) + list(ASM.glob("*.ply")):
         f.unlink()
-    for fn in (build_panels, build_core, build_blocks, build_rims, build_posts):
+    for fn in (build_panels, build_core, build_blocks, build_rims, build_caps):
         fn()
         print("built", fn.__name__, flush=True)
     vol = {}

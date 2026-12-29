@@ -32,10 +32,9 @@ class G:
     BACK_IN = YC + 1.0                                  # inner face of the back panel (y)
     PITCH = P["slot_clear_mm"] + P["slot_comp_mm"]
     RW = P["relief_wall_mm"]
-    # slot 1 | wall 2 | slot 2 | wall 3 | slot 3 | block; relief is proud towards the front
+    # slot 1 | wall 2 | slot 2 | block; relief is proud towards the front
     W2_BACK = FRONT_IN + PITCH + RW + T
-    W3_BACK = W2_BACK + PITCH + RW + T
-    BLOCK_Y = W3_BACK + PITCH + RW                      # black front face of the brush block
+    BLOCK_Y = W2_BACK + PITCH + RW                      # black front face of the brush block
     REAR_Y = BACK_IN - 0.3
     ROW = (REAR_Y - BLOCK_Y) / 2                        # depth of one brush row
     STEP_Y = BLOCK_Y + ROW
@@ -50,6 +49,20 @@ class G:
     VIS_Y = YC - R
     HX, HY = VIS_X + TONGUE, VIS_Y + TONGUE             # panel half widths with tongues
     BLOCK_X0, BLOCK_X1 = -17.5, SIDE_IN - 0.3
+
+
+FRONT_CUT, NUB = 22.0, 1.6     # the front posts stop here, a candlestick twists on top; nubs stand this proud of a post
+
+
+def corner(outline, half, centre, z, sides, notch):
+    """Upper end of the tongues: cut off at post height z (`notch`), with a nub that a twist-on cap covers."""
+    for s in sides:
+        far, near = s * (half + 1), s * (centre - 8.5)
+        if notch:
+            outline = outline.difference(box(min(far, near), z, max(far, near), G.FT + (0.01 if centre - 8.5 < 44.1 else 1)))
+        a, b = centre - 6.2, half
+        outline = outline.union(Polygon([(s * a, z - 1), (s * b, z - 1), (s * b, z + NUB - 0.5), (s * (b - 0.5), z + NUB), (s * (a + 0.5), z + NUB), (s * a, z + NUB - 0.5)]))
+    return outline.buffer(0)
 
 
 def skirt(half, vis, z_end, z_arch, z_mid, tip=0.0):
@@ -68,10 +81,10 @@ def front():
     ww = P["wall_width_mm"] / 2
     low = skirt(G.HX, G.VIS_X, 10.0, 16.5, 11.5, 3.5)
     outline = Polygon(np.vstack([low, [(G.HX, G.FT), (-G.HX, G.FT)]])).buffer(0)
-    wall = Polygon([(-ww, G.FT - 1), (ww, G.FT - 1), (ww, G.WALL_TOP), (-ww, G.WALL_TOP)])
+    wall = Polygon([(-ww, G.FT), (ww, G.FT), (ww, G.WALL_TOP), (-ww, G.WALL_TOP)])
     wall = wall.intersection(box(-ww, G.FT - 1, ww, G.WALL_TOP - 6)).union(
         box(-ww, G.WALL_TOP - 20, ww, G.WALL_TOP).buffer(-6).buffer(6, 24))
-    outline = outline.union(wall)
+    outline = corner(outline, G.HX, G.XC, FRONT_CUT, (-1, 1), True).union(wall)
     R = Relief()
     z0 = G.FT
     # rail bead + wall border
@@ -179,6 +192,7 @@ def side():
     prof = side_top()
     low = skirt(G.HY, G.VIS_Y, 10.0, 17.0, 11.5, 1.5)
     outline = Polygon(np.vstack([low, [(G.HY, G.SIDE_TOP)], prof, [(-G.HY, G.FT)]])).buffer(0)
+    outline = corner(corner(outline, G.HY, G.YC, FRONT_CUT, (-1,), True), G.HY, G.YC, G.SIDE_TOP + 0.4, (1,), False)
     vis = box(-G.VIS_Y + 0.5, 0, G.VIS_Y - 0.5, 200)
     R = Relief()
     # moulding that follows the sweep, runs down the nose and on along the rail
@@ -233,12 +247,14 @@ def side():
 
 
 # ------------------------------------------------------------------ back panel: a cathedral front
-def back():
+def back(nubs=True):
     low = skirt(G.HX, G.VIS_X, 10.0, 16.5, 12.0, 1.0)
     zt = G.SIDE_TOP
     gable = o.bezier((G.HX, zt), (G.HX - 14, zt), (14, zt), (0, zt + 9), 40)
     left = gable[::-1].copy(); left[:, 0] *= -1
     outline = Polygon(np.vstack([low, gable, left[1:]])).buffer(0)
+    if nubs:
+        outline = corner(outline, G.HX, G.XC, zt + 0.4, (-1, 1), False)
     vis = box(-G.VIS_X + 0.5, 0, G.VIS_X - 0.5, 200)
     R = Relief()
     big = Polygon(np.vstack([[(G.HX + 30, 0), (G.HX + 30, zt)], gable, left[1:], [(-G.HX - 30, zt), (-G.HX - 30, 0)]])).buffer(0)
@@ -342,10 +358,10 @@ def trimmed(key):
         return body, box(-99, G.FT, 99, 199), [((s * ww, v), (-s, 0)) for s in (-1, 1)]
     if key == "side":                               # strip down the sweep, from the rear post to the rail
         body = Polygon(np.vstack([[(-200, -200), (200, -200), (200, G.SIDE_TOP)], side_top(), [(-200, G.FT)]])).buffer(0)
-        return body, box(-99, G.FT + 0.8, G.VIS_Y - 0.5, 199), []
+        return body, box(-99, G.FT + 0.8, G.HY + 1, 199), []
     if key == "back":                               # strip over the gable, between the rear posts
-        body = back()[0].union(box(-80, 0, 80, G.SIDE_TOP))
-        return body, box(-G.VIS_X + 0.5, 80, G.VIS_X - 0.5, 199), []
+        body = back(False)[0].union(box(-80, 0, 80, G.SIDE_TOP))
+        return body, box(-G.HX - 1, 80, G.HX + 1, 199), []
     return None
 
 
@@ -353,6 +369,23 @@ def leg_zone():
     """Where a U frame has no ridge: its legs slide past here and swing backwards.  The ridge stays on the top bar."""
     x = P["wall_width_mm"] / 2 - 3.2
     return unary_union([box(-99, -99, -x, 199), box(x, -99, 99, 199)])
+
+
+def strip_ends(key):
+    """(nubs, limit) of a trim strip whose ends run into the rear posts: the pink nubs the toppers cover, and where the
+    strip may stand proud of the panel."""
+    if key == "back":
+        ends = [(s, G.XC, G.HX) for s in (-1, 1)]
+        limit = box(-G.VIS_X + 0.5, 0, G.VIS_X - 0.5, 199)
+    elif key == "side":
+        ends, limit = [(1, G.YC, G.HY)], box(-99, 0, G.VIS_Y - 0.5, 199)
+    else:
+        return None, None
+    z, nub = G.SIDE_TOP, []
+    for s, centre, half in ends:
+        a, b, t = centre - 6.2, half, z + 0.4 + NUB
+        nub.append(Polygon([(s * a, z - 1), (s * b, z - 1), (s * b, t - 0.5), (s * (b - 0.5), t), (s * (a + 0.5), t), (s * a, t - 0.5)]))
+    return unary_union(nub), limit
 
 
 def edge_point(body, p, d):
@@ -363,10 +396,8 @@ def edge_point(body, p, d):
 
 def trim_tabs(key):
     """[(edge point, push direction)] of the push-in tabs that hold a trim strip; the U frames have none."""
-    if key == "back":
-        d, inside = (0.0, -1.0), [(-25, 90), (25, 90)]
-    elif key == "side":
-        d, inside = (0.8, -0.6), [(13, 48), (47, 90)]
+    if key == "side":
+        d, inside = (0.8, -0.6), [(G.VIS_Y - 48.0, 48)]
     else:
         return []
     body = trimmed(key)[0]
@@ -410,7 +441,7 @@ if __name__ == "__main__":
     from PIL import Image
     out = HERE / "output" / "art"
     out.mkdir(parents=True, exist_ok=True)
-    for name, (ol, rel, clip) in {"front": front(), "wall2": wall(0), "wall3": wall(1), "side": side(),
+    for name, (ol, rel, clip) in {"front": front(), "wall2": wall(0), "side": side(),
                                   "back": back(), "fascia_low": fascia(True), "fascia_high": fascia(False)}.items():
         b = ol.bounds
         Image.fromarray(o.shade(rel, ol, (b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2), clip)).save(out / f"{name}.png")
