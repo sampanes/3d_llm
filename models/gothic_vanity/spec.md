@@ -73,7 +73,7 @@ flat, back down, no supports. The outer size and the slots do not change.
   ridge once on: about 1 to 2 N per leg by beam formula. Spread the feet to put one on.
 - Side and back strips had no hold at all: now two push-in tabs each (4 x 3.5 x 1.6, crush ribs 0.15 proud,
   `trim_tab_clear_mm`) in sockets open at the panel's back. All tabs of a strip point along its push direction.
-- Glue is not wanted. Test plate = `coupons.py` click_*: frames toed in 1.5 and 3.0, back strip, sockets +0 and +0.10.
+- Glue is not wanted, and no set of test prints: the tightest version is the design (toe-in 3.0, socket clearance 0).
 
 ## Brush height
 
@@ -90,13 +90,13 @@ about 32 leans into a palette there unless it clears the palette's top.
 
 | Plate | Files | Time | Black g | Pink g |
 |---|---|---|---|---|
-| core | core_black (10 % infill) | 2h18 | 105 | |
+| pink | trim_frame_x3 (x3), trim_side_left / _right, trim_back, 2 oval rims, 4 finials, stone | 0h44 | | 15 |
+| panels | plates/panels.stl from `plates.py` (all but wall 2, already printed); swap at 3.2 | 3h04 | 73 | 16 |
+| black | core_black + the 4 posts (15 % infill) | 3h36 | 140 | |
 | blocks | print/block_three, block_four (10 % infill); swap at 49.4 | 1h20 | 48 | 2 |
-| posts | post_* (20 % infill) | 1h18 | 27 | |
-| panels A | print/side_left, side_right, arcade_high; swap at 3.2 | 1h25 | 26 | 8 |
-| panels B | print/back, front, wall2, wall3, arcade_low; swap at 3.2 | 2h10 | 57 | 10 |
-| pink bits | 2 oval rims, 4 finials, stone, 6 trims (not re-sliced yet) | | | |
 
+Few, full plates on purpose: every start of the printer costs attention. Do not let the slicer arrange the panels
+(it hung one over the front edge); `plates.py` places them.
 "Swap at 3.2" = the layer whose TOP is 3.2 is the first pink one (print-lan `--change 3.2:TRAY`).
 Rims print upside down; `tie_up()` adds stalks so no tip of the lace starts in mid-air.
 
