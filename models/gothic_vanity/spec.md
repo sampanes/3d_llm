@@ -1,0 +1,88 @@
+# Gothic vanity: makeup brush + palette organizer
+
+Black Gothic Revival "furniture" with hot pink carved ornament. The look references are
+local only (`refs/` is gitignored).
+
+## Dimensions
+
+| What | Target | Built |
+|---|---|---|
+| Footprint | about 120 wide, up to 155 deep | 119.7 x 154.7, 128.4 tall |
+| Large openings | 2 ovals 25 x 20 (long side left-right), front to back | gauge passes, 50 deep |
+| Small openings | 7 round, 10 dia, 4 rear + 3 front staggered | gauge passes, 50 deep, 17 pitch |
+| Rear row above front row | 15-20 | 18 (`rear_row_rise_mm`) |
+| Brush floors above palette floor | 0 | 0 (`brush_lift_mm`) |
+| Palette slots | 3, front to back, 20 clear | 20 slab, 300 wide, passes each slot |
+| Retaining walls | 40 high | 40 high, 88 wide (written spec said 40 wide, the picture shows wide ones) |
+
+Slots are measured from the crest of the relief, not from the panel. Openings are 0.2 oversize for
+FDM shrink (`opening_comp_mm`). Slots are open at both ends: side rails stop at floor level and the
+front pillars stand in front of slot 1, so a palette may stick out left and right.
+
+## Construction (why it is panels)
+
+Pink relief on upright walls would need a swap on nearly every layer. Here every ornamented face is a
+flat panel printed face up: black to z = 3.0, ONE swap, pink above. Joints are hidden:
+
+1. Arcades drop into the pockets of the brush block, walls 2 and 3 into the 4 mm floor grooves.
+2. Side panels hook on the dovetail tabs of the floor: hold 6 mm low, press in, slide up.
+3. Front and back panels press on to their floor tabs.
+4. Posts push up from below over the panel tongues (grooves open at the top, closed at the bottom),
+   so the table pushes the joint together and the posts lock all four panels.
+5. Rims drop in, finials go on the 3.8 mm pegs, stone goes in its pocket.
+A dab of glue in the post grooves, arcade pockets, stone and finials. Clearance 0.15 per side:
+NOT yet confirmed by a print.
+
+`assembly_order.py` slides every part along that path and fails on any overlap.
+
+## Brush height
+
+Front brushes stand level with the palettes, so a palette hides every front brush shorter than itself; the rear
+row gets `rear_row_rise_mm` more. Front brush centres are about 16 behind the last slot, so a head wider than
+about 32 leans into a palette there unless it clears the palette's top.
+
+- `brush_lift_mm` (tested 0-20) raises both rows; `rear_row_rise_mm` (tested 15-30) sets the step between them.
+  Block, posts, side and back panels and the test rack follow. Lift 15 + rise 23 = 148.4 tall, all checks pass.
+- The traced side and back art stretches with the panel (about 22 % taller at 15 + 23): look at a render.
+- To feel it first: palette on the table 16 in front of the rack's front hole centres, spacers under the rack.
+
+## Printing (0.4 nozzle, 0.20 layers, no supports)
+
+| Plate | Files | Time | Black g | Pink g |
+|---|---|---|---|---|
+| core | core_black (10 % infill) | 2h36 | 118 | |
+| posts | post_* (20 % infill) | 1h18 | 27 | |
+| panels A | print/side_left, side_right, arcade_high; swap at 3.2 | 1h25 | 26 | 8 |
+| panels B | print/back, front, wall2, wall3, arcade_low; swap at 3.2 | 2h10 | 57 | 10 |
+| pink bits | 7 small rims, 2 oval rims, 4 finials, stone | 0h38 | | 11 |
+
+"Swap at 3.2" = the layer whose TOP is 3.2 is the first pink one (print-lan `--change 3.2:TRAY`).
+Rims print upside down; `tie_up()` adds stalks so no tip of the lace starts in mid-air.
+
+## Files
+
+- `params.json` sizes, `panels.py` outlines + art layout, `model.py` build + gauges, `templates.py` blanks to draw art on
+- Shared relief kit in `scripts/`: `ornament.py` (draw), `trace_relief.py` (picture -> relief), `relief_mesh.py` (mesh)
+- `render.py` Blender views, `output/print/` fused one-swap panels, `output/*_black|_pink.stl` separate bodies
+- The scrollwork is drawn for these panel sizes: after changing wall width or footprint, look at
+  `python panels.py` (writes output/art/) again.
+- Relief islands are listed in params.json.
+
+## Decisions (2026-12-28)
+
+- Walls stay 88 wide; palettes lift out from the top.
+- Pink = standard hot pink PLA. Stone = translucent purple if available, else hot pink.
+- Panel art is now TRACED from generated gray height maps in `art/` (`scripts/trace_relief.py`, layout in `panels.artwork()`):
+  side = rose sheet; front = calm sheet + palmette of the full sheet over the stone; back = calm crest and base +
+  tall acanthus of the full sheet; inner walls = calm arches. Edge trim and stone frame are drawn, not traced.
+  Pink cover: front 31 %, side 53 %, back 30 %, walls 35 %. The arcades and rim lace are still drawn.
+- Pictures are only 5-8 px/mm (cut from combined sheets); one full-size picture per panel would sharpen the veins.
+
+## Test prints (`coupons.py`, output/coupons/)
+
+- `gothic_test` (brown, 46 g, 1h48): a USABLE rack of thin tubes and webs holding 2 big + 7 small brushes at the real
+  heights and places, all 50 deep; rear row at the designed 17 mm pitch, front row at 14 to compare. Plus a handle
+  gauge 8-12 and the joints at 0.05 / 0.15 / 0.30 per side (peg 0.05 / 0.13 / 0.25), marked 1 / 2 / 3 dots, 2 = as designed.
+- `gothic_test_rose` (black, pink from the layer topping 1.4): the rose of the side panel on a 1.2 base.
+- 17 mm pitch was chosen only to fill the 120 width. If tight wins: 5 + 4 holes in the same width (rims slimmer),
+  or about 111 wide with 7 (front, back, walls and art resized). Decide after the test print.
