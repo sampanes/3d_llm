@@ -73,8 +73,10 @@ flat, back down, no supports. The outer size and the slots do not change.
   ridge once on: about 1 to 2 N per leg by beam formula. Spread the feet to put one on.
 - Side and back strips had no hold at all: now two push-in tabs each (4 x 3.5 x 1.6, crush ribs 0.15 proud,
   `trim_tab_clear_mm`) in sockets open at the panel's back. All tabs of a strip point along its push direction.
-- Print 2 (toe-in 3.0): too tight, user eases the 3 printed frames with a heat gun. Now 1.5 (untested). The printed strips keep
-  their tabs; the sockets in the panels got 0.10 play, so the ribs bite 0.05 per side instead of 0.15 (untested). No glue.
+- Print 2 (toe-in 3.0): too much. Squeezing the legs also turns the corners, so the top bar bows up and out. The 3
+  printed frames are kept, eased with a heat gun. Setting now 1.5 (untested). Strips and sockets unchanged. No glue.
+- Wish for a next version: a DEEPER lock (ridge / bumps) instead of toe-in. Not now: the printed frames have to fit
+  the front and the second wall, so `DEPTH` and `BITE` stay.
 
 ## Brush height
 
