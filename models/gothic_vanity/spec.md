@@ -73,7 +73,8 @@ flat, back down, no supports. The outer size and the slots do not change.
   ridge once on: about 1 to 2 N per leg by beam formula. Spread the feet to put one on.
 - Side and back strips had no hold at all: now two push-in tabs each (4 x 3.5 x 1.6, crush ribs 0.15 proud,
   `trim_tab_clear_mm`) in sockets open at the panel's back. All tabs of a strip point along its push direction.
-- Glue is not wanted, and no set of test prints: the tightest version is the design (toe-in 3.0, socket clearance 0).
+- Print 2 (toe-in 3.0): too tight, user eases the 3 printed frames with a heat gun. Now 1.5 (untested). The printed strips keep
+  their tabs; the sockets in the panels got 0.10 play, so the ribs bite 0.05 per side instead of 0.15 (untested). No glue.
 
 ## Brush height
 
