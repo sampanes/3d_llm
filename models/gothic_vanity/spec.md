@@ -29,7 +29,9 @@ flat panel printed face up: black to z = 3.0, ONE swap, pink above. Joints are h
 3. Front and back panels press on to their floor tabs.
 4. Posts push up from below over the panel tongues (grooves open at the top, closed at the bottom),
    so the table pushes the joint together and the posts lock all four panels.
-5. Rims drop in, finials go on the 3.8 mm pegs, stone goes in its pocket.
+5. Pink edge trims: a U frame slides down over each palette wall and clicks near its feet; strips go on the side
+   sweeps and the back gable (dab of glue, nothing holds them otherwise).
+6. Rims drop in, finials go on the 3.8 mm pegs, stone goes in its pocket.
 A dab of glue in the post grooves, arcade pockets, stone and finials. Clearances per side, from the
 brown test print (2026-12-28):
 
@@ -44,6 +46,16 @@ brown test print (2026-12-28):
 Nothing was too tight, so a future coupon should add a 0.00 step.
 
 `assembly_order.py` slides every part along that path and fails on any overlap.
+
+## Edge trim (`trim.py`)
+
+A border printed on the panel leaves its edge half black, half pink. So the edge is a separate pink part, seen as
+pink from the front, the top and the back. The panel's edge is a V ridge, the trim has the V groove; both print
+flat, back down, no supports. The outer size and the slots do not change.
+
+- `trim_frame_x3` (front, wall 2, wall 3), `trim_side_left / _right`, `trim_back`; all in the pink plate.
+- The rail beside the floor and the apron keep a printed border in line with the trim: the hook tabs need that edge.
+- Click: two bumps, 0.3 bite. NOT yet confirmed by a print; test = wall 2 + one frame, both are real parts.
 
 ## Brush height
 
@@ -64,7 +76,7 @@ about 32 leans into a palette there unless it clears the palette's top.
 | posts | post_* (20 % infill) | 1h18 | 27 | |
 | panels A | print/side_left, side_right, arcade_high; swap at 3.2 | 1h25 | 26 | 8 |
 | panels B | print/back, front, wall2, wall3, arcade_low; swap at 3.2 | 2h10 | 57 | 10 |
-| pink bits | 7 small rims, 2 oval rims, 4 finials, stone | 0h38 | | 11 |
+| pink bits | 7 small rims, 2 oval rims, 4 finials, stone, 6 trims (times and grams from before the trims) | 0h38 | | 11 |
 
 "Swap at 3.2" = the layer whose TOP is 3.2 is the first pink one (print-lan `--change 3.2:TRAY`).
 Rims print upside down; `tie_up()` adds stalks so no tip of the lace starts in mid-air.
@@ -84,8 +96,8 @@ Rims print upside down; `tie_up()` adds stalks so no tip of the lace starts in m
 - Pink = standard hot pink PLA. Stone = translucent purple if available, else hot pink.
 - Panel art is now TRACED from generated gray height maps in `art/` (`scripts/trace_relief.py`, layout in `panels.artwork()`):
   side = rose sheet; front = calm sheet + palmette of the full sheet over the stone; back = calm crest and base +
-  tall acanthus of the full sheet; inner walls = calm arches. Edge trim and stone frame are drawn, not traced.
-  Pink cover: front 31 %, side 53 %, back 30 %, walls 35 %. The arcades and rim lace are still drawn.
+  tall acanthus of the full sheet; inner walls = calm arches. The stone frame is drawn, not traced.
+  The arcades and rim lace are still drawn.
 - Pictures are only 5-8 px/mm (cut from combined sheets); one full-size picture per panel would sharpen the veins.
 
 - Heights stay as they are (`brush_lift_mm` 0, rise 18): the tallest palette tried did not clash.

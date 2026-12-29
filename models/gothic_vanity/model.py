@@ -19,6 +19,7 @@ from shapely.ops import unary_union
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 import panels as pn             # noqa: E402
+import trim as tr               # noqa: E402
 from panels import GEM, GEM_Z, G, P  # noqa: E402
 from scripts import ornament as o, trace_relief as trace  # noqa: E402
 from scripts.relief_mesh import field_solid, from_mesh, relief_solid, solid, to_tri  # noqa: E402
@@ -26,7 +27,8 @@ from scripts.relief_mesh import field_solid, from_mesh, relief_solid, solid, to_
 OUT = HERE / "output"
 ASM = OUT / "asm"
 PRT = OUT / "print"
-COPIES = {"rim_small_1_pink": ("rim_small_x7_pink", 7), "rim_oval_1_pink": ("rim_oval_x2_pink", 2), "rim_oval_2_pink": ("", 0),
+COPIES = {"trim_front_pink": ("trim_frame_x3_pink", 3), "trim_wall2_pink": ("", 0), "trim_wall3_pink": ("", 0),
+          "rim_small_1_pink": ("rim_small_x7_pink", 7), "rim_oval_1_pink": ("rim_oval_x2_pink", 2), "rim_oval_2_pink": ("", 0),
           "finial_front_left_pink": ("finial_front_x2_pink", 2), "finial_front_right_pink": ("", 0),
           "finial_rear_left_pink": ("finial_rear_x2_pink", 2), "finial_rear_right_pink": ("", 0),
           **{f"rim_small_{i}_pink": ("", 0) for i in range(2, 8)}}
@@ -147,16 +149,25 @@ def carve(key):
 CARVED = {}
 
 
+def slabs(items):
+    """Stack of print layers.  Built at whole-number heights: k * 0.2 rounds and would leave hairline gaps."""
+    return union([extrude(q, 1, k) for q, k in items if not q.is_empty]).scale((1, 1, tr.LAYER))
+
+
 def make_panel(name, design, frame, pockets=(), mirror=False):
     outline, rel, clip = design
-    if mirror:
-        outline = sscale(outline, -1, 1, origin=(0, 0))
-    black = extrude(outline.simplify(0.01), T)
+    key = "side" if name.startswith("side") else "wall" if name.startswith("wall") else name
+    flip = (lambda m: m.mirror((1, 0, 0))) if mirror else (lambda m: m)
+    edge = pn.trimmed(key)
+    if edge:
+        black = flip(slabs(tr.panel_slabs(outline.simplify(0.01), *edge[:2], T, edge[2], C)))
+        frame_part = flip(slabs(tr.trim_slabs(*edge[:2], T, P["trim_proud_mm"], edge[2], C)))
+        put(f"trim_{name}_pink", "pink", frame_part, frame)
+    else:
+        black = extrude(outline.simplify(0.01), T)
     for q in pockets:
         black = black - q
-    pink = CARVED["side" if name.startswith("side") else "wall" if name.startswith("wall") else name].translate((0, 0, T))
-    if mirror:
-        pink = pink.mirror((1, 0, 0))
+    pink = flip(CARVED[key].translate((0, 0, T)))
     put(f"{name}_black", "black", black, frame)
     put(f"{name}_pink", "pink", pink, frame)
 

@@ -26,6 +26,7 @@
   "relief_wall_mm": 1.4,
   "relief_side_mm": 2.4,
   "relief_front_mm": 2.4,
+  "trim_proud_mm": 1.4,
   "relief_step_mm": 0.2,
   "seed": 1,
   "multi_body": {

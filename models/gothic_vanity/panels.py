@@ -10,7 +10,8 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1]))
+sys.path[:0] = [str(HERE), str(HERE.parents[1])]
+import trim as tr  # noqa: E402
 from scripts import ornament as o  # noqa: E402
 from scripts.ornament import Relief  # noqa: E402
 
@@ -336,33 +337,52 @@ def edge_bead(solid, window, inset=0.8, width=1.5, h=1.5):
     return Relief().add(solid.buffer(-inset).difference(solid.buffer(-inset - width)).intersection(window), h, width * 0.5)
 
 
+def trimmed(key):
+    """(body, window, click bumps) of the edge that gets a separate pink trim; None for the arcades."""
+    if key in ("front", "wall"):                    # U frame, slides down over the wall and clicks near its feet
+        ww, v = P["wall_width_mm"] / 2, G.FT + 5.0
+        body = box(-ww, -40, ww, G.WALL_TOP).buffer(-6).buffer(6, 24)
+        return body, box(-99, G.FT, 99, 199), [(tr.ridge_tip((s * ww, v), (-s, 0)), (-s, 0)) for s in (-1, 1)]
+    if key == "side":                               # strip down the sweep, from the rear post to the rail
+        body = Polygon(np.vstack([[(-200, -200), (200, -200), (200, G.SIDE_TOP)], side_top(), [(-200, G.FT)]])).buffer(0)
+        return body, box(-99, G.FT + 0.8, G.VIS_Y - 0.5, 199), []
+    if key == "back":                               # strip over the gable, between the rear posts
+        body = back()[0].union(box(-80, 0, 80, G.SIDE_TOP))
+        return body, box(-G.VIS_X + 0.5, 80, G.VIS_X - 0.5, 199), []
+    return None
+
+
 def artwork(key):
+    """Traced artwork of a panel, kept clear of its trim but placed as if the whole panel were free."""
+    outline, clip, layers, beads, hmax = _artwork(key)
+    body, window, _ = trimmed(key)
+    free = clip.difference(body.difference(body.buffer(-tr.BAND - 0.2, 24)).intersection(window))
+    return outline, free, [dict(k, bounds=clip.bounds) for k in layers], beads, hmax
+
+
+def _artwork(key):
     """(outline, clip, picture layers, drawn beads, crown height) of one traced panel."""
     a = lambda n, **k: dict(path=ART / f"{n}.png", **k)
     if key == "front":
         outline, _, clip = front()
         ww = P["wall_width_mm"] / 2
-        frame = box(-ww, -40, ww, G.WALL_TOP).buffer(-6).buffer(6, 24)
-        B = edge_bead(frame, box(-99, 13.0, 99, 99))
+        B = edge_bead(box(-ww, -40, ww, 99), box(-99, 13.0, 99, G.FT), 0.1, 2.2, 1.4)      # carries the trim on down the apron
         B.add(STONE.buffer(1.7).difference(STONE), 2.2, 0.85)
         return (outline, clip, [a("front_calm", symmetric="left", scale=0.97, about=(0, 14)),
                                 a("front_full", symmetric="left", cut=CREST, scale=0.88, about=(0, 43.0), shift=(0, -0.5))],
                 B, P["relief_front_mm"])
     if key == "side":
         outline, _, clip = side()
-        prof = side_top()
-        solid = Polygon(np.vstack([[(-200, -200), (200, -200), (200, G.SIDE_TOP)], prof, [(-200, G.FT)]])).buffer(0)
-        return outline, clip, [a("side_calm", scale=0.975, about=(0, 13))], edge_bead(solid, box(-99, 24, 99, 199)), P["relief_side_mm"]
+        solid = trimmed(key)[0]
+        return outline, clip, [a("side_calm", scale=0.975, about=(0, 13))], edge_bead(solid, box(-99, 24, 99, G.FT + 0.8), 0.1, 2.2, 1.4), P["relief_side_mm"]
     if key == "wall":
         outline, _, clip = wall()
         clip = clip.intersection(box(-99, G.FT + 0.7, 99, 999))
-        B = edge_bead(outline.union(box(-44, 0, 44, 40)).intersection(box(-99, G.FT, 99, 999)), box(-99, 0, 99, 999), 0.8, 1.4, 1.4)
-        return outline, clip, [a("wall_calm", symmetric="left", scale=0.955, about=(0, 50))], B, P["relief_wall_mm"]
+        return outline, clip, [a("wall_calm", symmetric="left", scale=0.955, about=(0, 50))], Relief(), P["relief_wall_mm"]
     outline, _, clip = back()
-    solid = outline.union(box(-80, 0, 80, G.SIDE_TOP))
     return (outline, clip, [a("back_calm", symmetric="left", scale=0.96, about=(0, 50)),
                             a("back_full", symmetric="left", cut=PALM, scale=0.84, about=(0, 30), shift=(0, -4.0))],
-            edge_bead(solid, box(-99, 80, 99, 199)), P["relief_side_mm"])
+            Relief(), P["relief_side_mm"])
 
 
 if __name__ == "__main__":

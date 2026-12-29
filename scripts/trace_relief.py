@@ -19,15 +19,16 @@ def surround(a):
     return ndi.binary_dilation(np.isin(lab, edge[edge > 0]), iterations=2)
 
 
-def layer(path, clip, U, V, symmetric=None, cut=None, scale=1.0, about=(0, 0), shift=(0, 0)):
-    """Brightness (0-1) of one picture sampled at panel points; `cut` = polygon in picture pixels, left half."""
+def layer(path, clip, U, V, symmetric=None, cut=None, scale=1.0, about=(0, 0), shift=(0, 0), bounds=None):
+    """Brightness (0-1) of one picture sampled at panel points; `cut` = polygon in picture pixels, left half.
+    The picture is stretched to `bounds` (default: the bounds of `clip`)."""
     a = np.asarray(Image.open(path).convert("L"), float)
     panel = ~surround(a)
     lab, n = ndi.label(panel)
     panel = lab == 1 + np.argmax(ndi.sum(panel, lab, range(1, n + 1)))
     r, c = np.where(panel.any(1))[0], np.where(panel.any(0))[0]
     r0, r1, c0, c1 = r[0], r[-1] + 1, c[0], c[-1] + 1
-    x0, y0, x1, y1 = clip.bounds
+    x0, y0, x1, y1 = bounds or clip.bounds
     sx, sy = (c1 - c0) / (x1 - x0), (r1 - r0) / (y1 - y0)
     a = np.where(panel, a, 0)
     X = (U - shift[0] - about[0]) / scale + about[0]
