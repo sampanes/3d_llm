@@ -335,11 +335,11 @@ def edge_bead(solid, window, inset=0.8, width=1.5, h=1.5):
 
 
 def trimmed(key):
-    """(body, window, click bumps) of the edge that gets a separate pink trim; None for the arcades."""
-    if key in ("front", "wall"):                    # U frame, slides down over the wall and clicks near its feet
-        ww, v = P["wall_width_mm"] / 2, G.FT + 5.0
+    """(body, window, foot keys) of the edge that gets a separate pink trim; None for the arcades."""
+    if key in ("front", "wall"):                    # U frame, slides down over the wall; its feet key into the back
+        ww, v = P["wall_width_mm"] / 2, G.FT + 6.0
         body = box(-ww, -40, ww, G.WALL_TOP).buffer(-6).buffer(6, 24)
-        return body, box(-99, G.FT, 99, 199), [(tr.ridge_tip((s * ww, v), (-s, 0)), (-s, 0)) for s in (-1, 1)]
+        return body, box(-99, G.FT, 99, 199), [((s * ww, v), (-s, 0)) for s in (-1, 1)]
     if key == "side":                               # strip down the sweep, from the rear post to the rail
         body = Polygon(np.vstack([[(-200, -200), (200, -200), (200, G.SIDE_TOP)], side_top(), [(-200, G.FT)]])).buffer(0)
         return body, box(-99, G.FT + 0.8, G.VIS_Y - 0.5, 199), []
@@ -347,6 +347,12 @@ def trimmed(key):
         body = back()[0].union(box(-80, 0, 80, G.SIDE_TOP))
         return body, box(-G.VIS_X + 0.5, 80, G.VIS_X - 0.5, 199), []
     return None
+
+
+def leg_zone():
+    """Where a U frame has no ridge: its legs slide past here and swing backwards.  The ridge stays on the top bar."""
+    x = P["wall_width_mm"] / 2 - 3.2
+    return unary_union([box(-99, -99, -x, 199), box(x, -99, 99, 199)])
 
 
 def edge_point(body, p, d):

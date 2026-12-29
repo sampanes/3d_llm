@@ -5,14 +5,14 @@ is pure 2D: each function returns [(polygon, layer number)], each to be extruded
 `body` = full outer shape (its outer edge stays where it is), `window` = where the edge is trimmed."""
 import math
 
-import numpy as np
 import shapely
-from shapely.geometry import Point, Polygon
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 LAYER = 0.2
 BAND, DEPTH = 2.4, 1.2          # width of the trim seen from the front; depth of the V
-BUMP_R, BITE = 1.2, 0.3         # click bumps: radius, how far they bite into the ridge
+KEY_NECK, KEY_WIDE, KEY_L = 4.0, 6.4, 3.0   # dovetail key on a frame's foot: neck, widest, length past the band
+KEY_H = 6                       # its height in layers from the back face; the pocket is one layer higher
 TAB_W, TAB_L, TAB_H = 4.0, 3.5, 8   # push-in tabs: width, length past the band, height in layers (from the back face)
 RIB_R, RIB = 0.6, 0.15          # crush ribs on the tab's flanks: radius, how far they stand proud
 
@@ -31,25 +31,30 @@ def _clean(q):
     return shapely.set_precision(q, 0.001)
 
 
-def _bump(p, n, grow=0.0):
-    """Disc whose crown stands BITE proud of the ridge tip at p; n = inward unit normal."""
-    k = BITE - BUMP_R
-    return Point(p[0] + n[0] * k, p[1] + n[1] * k).buffer(BUMP_R + grow, 32)
+def key(p, n, grow=0.0):
+    """Dovetail key from outer edge point p along the inward normal n."""
+    e = (-n[1], n[0])
+    at = lambda a, b: (p[0] + n[0] * a + e[0] * b, p[1] + n[1] * a + e[1] * b)
+    a0, a1, w0, w1 = BAND, BAND + KEY_L, KEY_NECK / 2, KEY_WIDE / 2
+    q = Polygon([at(a0 - 1, -w0), at(a0, -w0), at(a1, -w1), at(a1, w1), at(a0, w0), at(a0 - 1, w0)])
+    return q.buffer(grow, join_style="mitre") if grow else q
 
 
-def panel_slabs(outline, body, window, t, bumps=(), clear=0.1):
-    """The panel with its trimmed edge cut back to the ridge, and notches for the bumps."""
+def panel_slabs(outline, body, window, t, keys=(), plain=Polygon(), clear=0.1):
+    """The panel with its trimmed edge cut back to the ridge.  Inside `plain` the edge is flat, so a frame's
+    legs can pass and swing backwards there; the back face has pockets for the keys on its feet."""
     out = []
     for k in range(round(t / LAYER)):
         w = (k + 0.5) * LAYER
-        q = outline.difference(body.difference(_in(body, BAND - _v(w, t))).intersection(window))
-        if bumps and abs(w - t / 2) < 0.55:
-            q = q.difference(unary_union([_bump(p, n, clear) for p, n in bumps]))
+        ridge = body.difference(_in(body, BAND - _v(w, t))).union(body.difference(_in(body, BAND)).intersection(plain))
+        q = outline.difference(ridge.intersection(window))
+        if keys and k <= KEY_H:
+            q = q.difference(unary_union([key(p, n, clear) for p, n in keys]))
         out.append((_clean(q), k))
     return out
 
 
-def trim_slabs(body, window, t, h, bumps=(), clear=0.1, r=0.8, ease=0.4):
+def trim_slabs(body, window, t, h, keys=(), plain=Polygon(), clear=0.1, r=0.8, ease=0.4):
     """The trim: outer edge eased at the back, rounded over at the front, h proud of the panel."""
     out, top = [], t + h
     win = window.buffer(-clear, join_style="mitre")
@@ -57,9 +62,13 @@ def trim_slabs(body, window, t, h, bumps=(), clear=0.1, r=0.8, ease=0.4):
         w = (k + 0.5) * LAYER
         ins = max(0.0, ease - w) if w < t else r - math.sqrt(max(0.0, r * r - max(0.0, w - (top - r)) ** 2))
         groove = _v(t / 2 + max(0.0, abs(w - t / 2) - clear), t) + clear if w < t else ins
-        q = _in(body, ins).difference(_in(body, BAND - groove)).intersection(win)
-        if bumps and abs(w - t / 2) < 0.35:
-            q = q.union(unary_union([_bump(p, n) for p, n in bumps]).intersection(_in(body, 0.6)))
+        q = _in(body, ins).difference(_in(body, BAND - groove))
+        if w < t:
+            leg = _in(body, ins).difference(_in(body, BAND - clear)).intersection(plain)
+            q = q.difference(plain).union(leg)
+        q = q.intersection(win)
+        if keys and k < KEY_H:
+            q = q.union(unary_union([key(p, n) for p, n in keys]))
         out.append((_clean(q), k))
     return out
 
@@ -86,18 +95,3 @@ def with_sockets(slabs, tabs, clear):
     """Panel slabs with the sockets for the tabs: open at the back, one layer of air above the tab."""
     cut = unary_union([tab(p, d, clear) for p, d in tabs]) if tabs else None
     return [(_clean(q.difference(cut)) if tabs and k <= TAB_H else q, k) for q, k in slabs]
-
-
-def toed_in(slabs, toe, y_top, y_tip):
-    """A U frame as printed: legs bent inwards by `toe` at the bumps, following the bending line of a
-    cantilever, so they lie straight and press on the panel once the frame is on."""
-    def move(xy):
-        u = np.clip((y_top - xy[:, 1]) / (y_top - y_tip), 0, None)
-        f = np.where(u < 1, (3 * u ** 2 - u ** 3) / 2, 1.5 * u - 0.5)
-        return np.column_stack([xy[:, 0] - np.sign(xy[:, 0]) * toe * f, xy[:, 1]])
-    return [(_clean(shapely.transform(shapely.segmentize(q, 1.0), move)), k) for q, k in slabs]
-
-
-def ridge_tip(edge_point, n):
-    """Point on the tip of the ridge, from a point on the outer edge."""
-    return edge_point[0] + n[0] * (BAND - DEPTH), edge_point[1] + n[1] * (BAND - DEPTH)

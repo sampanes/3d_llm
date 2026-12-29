@@ -102,21 +102,6 @@ def rim_ring():
     return rim.rotate((180, 0, 0))
 
 
-def click():
-    """All in pink: two real U frames, legs toed in by 1.5 and 3.0 (told apart by the gap between the feet), the real
-    back strip, and the top of the back panel twice, sockets 0 and 0.10 wider than the tabs (1 and 2 holes)."""
-    from shapely.affinity import translate
-    out = {f"click_frame_toe{int(t * 10)}": m.slabs(m.trim_shapes("wall", t)[1]) for t in (1.5, 3.0)}
-    out["click_strip"] = m.slabs(m.trim_shapes("back")[1])
-    outline, (body, window, _) = pn.back()[0].simplify(0.01), pn.trimmed("back")
-    piece = box(-31, 91, 31, 199)
-    for n, c in ((1, 0.0), (2, 0.10)):
-        s = m.tr.with_sockets(m.tr.panel_slabs(outline, body, window, G.T, (), m.C), pn.trim_tabs("back"), c)
-        marks = unary_union([Point(-2.5 + 5 * k if n > 1 else 0, 97).buffer(1) for k in range(n)])
-        out[f"click_top_{n}"] = m.slabs([(m.tr._clean(q.intersection(piece).difference(marks)), k) for q, k in s])
-    return out
-
-
 def joints():
     parts = {}
     # post groove (upright, floor at the bottom) + rim socket + finial peg socket, each x3
@@ -175,7 +160,7 @@ def main():
     print(f"hook in pocket 2: overlap {v:.3f}, pulled off 1 mm: {lift:.2f} (must catch)")
     bad += v > 0.02 or lift < 0.5
     total = 0
-    for k, q in {**items, **{f"j_{k}": v for k, v in J.items()}, **click()}.items():
+    for k, q in {**items, **{f"j_{k}": v for k, v in J.items()}}.items():
         b = q.bounding_box()
         q = solid(q.translate((0, 0, -b[2])) if abs(b[2]) > 1e-6 else q)
         bad += len(q.decompose()) != 1

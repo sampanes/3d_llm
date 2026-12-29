@@ -154,12 +154,10 @@ def slabs(items):
     return union([extrude(q, 1, k) for q, k in items if not q.is_empty]).scale((1, 1, tr.LAYER))
 
 
-def trim_shapes(key, toe=P["trim_toe_in_mm"]):
-    """Slabs of a trim (as it sits on the panel, as printed: legs toed in, crush ribs on the tabs)."""
-    body, window, bumps = pn.trimmed(key)
-    s = tr.trim_slabs(body, window, T, P["trim_proud_mm"], bumps, C)
-    if bumps:
-        return s, tr.toed_in(s, toe, G.WALL_TOP - 6.0, bumps[0][0][1])
+def trim_shapes(key):
+    """Slabs of a trim: (as it sits on the panel, as printed: crush ribs on the tabs of the strips)."""
+    body, window, keys = pn.trimmed(key)
+    s = tr.trim_slabs(body, window, T, P["trim_proud_mm"], keys, pn.leg_zone() if keys else pn.Polygon(), C)
     tabs = pn.trim_tabs(key)
     return tr.with_tabs(s, body, tabs, 0.0), tr.with_tabs(s, body, tabs)
 
@@ -171,7 +169,7 @@ def make_panel(name, design, frame, pockets=(), mirror=False):
     edge = pn.trimmed(key)
     if edge:
         tabs = pn.trim_tabs(key)
-        black = flip(slabs(tr.with_sockets(tr.panel_slabs(outline.simplify(0.01), *edge[:2], T, edge[2], C), tabs, P["trim_tab_clear_mm"])))
+        black = flip(slabs(tr.with_sockets(tr.panel_slabs(outline.simplify(0.01), *edge[:2], T, edge[2], pn.leg_zone() if edge[2] else pn.Polygon(), C), tabs, P["trim_tab_clear_mm"])))
         fitted, printed = trim_shapes(key)
         put(f"trim_{name}_pink", "pink", flip(slabs(fitted)), frame)
         parts[f"trim_{name}_pink"]["pr"] = flip(slabs(printed))
@@ -369,7 +367,8 @@ def smooth_profile(pts):
 
 
 FRONT_POST_TOP = 66.0
-PEG = 1.9
+PEG = 1.9          # printed peg of the joint coupon; the model itself uses steel dowels
+DOWEL_L, DOWEL_IN = P["dowel_length_mm"], 6.0       # length; how far it goes into the topper
 DZ = G.SIDE_TOP - 101.0          # the rear posts grow with the brush rows (drawn for a side top at 101)
 
 
@@ -378,7 +377,7 @@ def build_posts():
     rear = smooth_profile(foot + [(31, 7.6), (33, 7.4), (62, 7.3), (63.2, 8.2), (64.8, 8.2), (66, 7.3), (90 + DZ, 7.3), (93 + DZ, 7.5), (96 + DZ, 8.35), (98.5 + DZ, 8.35), (99.5 + DZ, 7.8),
                                  (100.4 + DZ, 8.2), (101.4 + DZ, 8.2)])
     fr_low = smooth_profile(foot)
-    fr_up = smooth_profile([(29, 4.35), (31.2, 4.35), (32.4, 3.6), (34, 3.3), (57, 3.2), (60, 3.5), (62.5, 4.35), (64.2, 4.35), (65, 4.0), (66, 4.3)])
+    fr_up = smooth_profile([(29, 4.35), (31.2, 4.35), (32.4, 4.0), (34, 3.85), (57, 3.8), (60, 3.95), (62.5, 4.35), (64.2, 4.35), (65, 4.0), (66, 4.3)])
     reed = lambda th, z: -0.85 * (1 - np.abs(np.cos(6 * th))) * np.clip((z - 8) / 4, 0, 1) * np.clip((26 - z) / 2.5, 0, 1)
     flute = lambda th, amt: amt * (np.abs(np.cos(4 * th)) - 0.62)
     for sx in (-1, 1):
@@ -415,8 +414,8 @@ def build_posts():
             xx = sorted((-sx * r_in, -sx * 14))
             post = post - cube(xx[0], gy[0], g0, xx[1], gy[1], zcap)
             oy = -1.0 if sy < 0 else 0.0
-            peg = M.cylinder(6.0, PEG, PEG - 0.15, 48).translate((0, oy, top - 0.5))
-            post = post + peg
+            deep = DOWEL_L - DOWEL_IN + 0.5             # steel dowel: long end in the post, short end in the topper
+            post = post - M.cylinder(deep + 1, P["dowel_hole_post_mm"] / 2, -1, 48).translate((0, oy, top - deep))
             post = max(post.decompose(), key=lambda c: c.volume())
             parts[f"post_{nm}_black"] = dict(col="black", asm=post.translate((sx * G.XC, sy * G.YC, 0)), pr=post)
             fin = finial(8.3, 27.0) if sy > 0 else finial(4.8, 23.0)
@@ -425,7 +424,8 @@ def build_posts():
 
 def finial(rb, h):
     """Eight-sided spire: moulded collar, bud, neck, crocket ring, spike."""
-    r = smooth_profile([(0, rb * 0.93), (0.05 * h, rb), (0.10 * h, rb * 0.97), (0.17 * h, rb * 0.60), (0.22 * h, rb * 0.56),
+    waist = max(rb * 0.56, P["dowel_hole_topper_mm"] / 2 + 1.35)       # stays thick enough round the dowel
+    r = smooth_profile([(0, rb * 0.93), (0.05 * h, rb), (0.10 * h, rb * 0.97), (0.17 * h, max(rb * 0.60, waist)), (0.22 * h, waist),
                         (0.34 * h, rb * 0.90), (0.40 * h, rb * 0.93), (0.52 * h, rb * 0.62), (0.57 * h, rb * 0.42), (0.60 * h, rb * 0.42),
                         (0.655 * h, rb * 0.60), (0.69 * h, rb * 0.58), (0.75 * h, rb * 0.34), (0.90 * h, rb * 0.16), (h, 0.5)])
 
@@ -435,7 +435,7 @@ def finial(rb, h):
         k = np.clip((z / h - 0.12) / 0.05, 0, 1)
         return rr * (1 - k + k * octo)
     s = loft(np.linspace(0, h, 110), rad, n=96)
-    return s - M.cylinder(5.9, PEG + P["peg_clear_mm"], PEG, 48).translate((0, 0, -0.1))
+    return s - M.cylinder(DOWEL_IN + 0.1, P["dowel_hole_topper_mm"] / 2, -1, 48).translate((0, 0, -0.1))
 
 
 # ------------------------------------------------------------------ checks

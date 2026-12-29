@@ -9,6 +9,8 @@ import manifold3d as m3
 import numpy as np
 import trimesh
 
+import panels as pn
+
 ASM = Path(__file__).resolve().parent / "output" / "asm"
 
 
@@ -22,7 +24,22 @@ def load(*names):
     return m3.Manifold.batch_boolean(out, m3.OpType.Add)
 
 
-CLICK = 1.5     # mm3 the trim frames may bite on their way in: two bumps riding over the ridge
+SWING = 1.3     # mm the feet of a U frame are held behind the panel while it slides down (key 1.2 thick)
+FRAMES = {"trim_front": "front", "trim_wall2": "wall2", "trim_wall3": "wall3"}
+
+
+def frame_goes_on(name):
+    """A frame is put on its loose panel: slide down with the legs swung back, then let the feet spring forward.
+    The legs' bending is modelled as a straight shift of the part below the corners.  -> (sliding, home, lift, spread)"""
+    trim, panel = load(name), load(FRAMES[name])
+    cut = pn.G.WALL_TOP - 11.0
+    low, high = trim.trim_by_plane((0, 0, -1), -cut), trim.trim_by_plane((0, 0, 1), cut)
+    slide = max((q.translate((0, y, z)) ^ panel).volume() for z in np.linspace(0, 60, 41) for q, y in ((low, SWING), (high, 0.0)))
+    foot = low.trim_by_plane((1, 0, 0), 0.0)
+    swing = max((low.translate((0, y, 0)) ^ panel).volume() for y in np.linspace(0, SWING, 6))
+    return max(slide, swing), (trim ^ panel).volume(), (trim.translate((0, 0, 0.5)) ^ panel).volume(), (foot.translate((0.5, 0, 0)) ^ panel).volume()
+
+
 STEPS = [   # name, path of offsets from far away to home
     ("arcade_low", [(0, -20, 0), (0, 0, 0)]), ("arcade_high", [(0, -20, 0), (0, 0, 0)]),
     ("wall3", [(0, 0, 60), (0, 0, 0)]), ("wall2", [(0, 0, 60), (0, 0, 0)]),
@@ -52,8 +69,11 @@ def main():
             for t in np.linspace(0, 1, n + 1):
                 worst = max(worst, (built ^ part.translate(tuple(a + t * (b - a)))).volume())
         home = (built ^ part).volume()
-        limit = CLICK if name in ("trim_front", "trim_wall2", "trim_wall3") else 0.05
-        good = worst < limit and home < 0.05
+        good = worst < 0.05 and home < 0.05
+        if name in FRAMES:              # goes on by swinging, see above; here only that it sits free among the rest
+            slide, own, lift, spread = frame_goes_on(name)
+            good = home < 0.05 and slide < 0.05 and own < 0.05 and lift > 0.5 and spread > 0.5
+            print(f"       keyed: slides on {slide:.3f}, home {own:.3f}, lifted 0.5 catches {lift:.2f}, spread 0.5 catches {spread:.2f} mm3")
         print(f"  [{'OK' if good else 'X'}] {name}: worst overlap on the way in {worst:.3f} mm3")
         bad += not good
         built = built + part

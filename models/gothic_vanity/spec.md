@@ -31,7 +31,7 @@ flat panel printed face up: black to z = 3.0, ONE swap, pink above. Joints are h
    so the table pushes the joint together and the posts lock all four panels.
 5. Pink edge trims: a U frame slides down over each palette wall and clicks near its feet; strips go on the side
    sweeps and the back gable (dab of glue, nothing holds them otherwise).
-6. The two brush blocks drop in from the top, last, and lift out any time. Oval rims drop in, finials go on the 3.8 mm pegs, stone goes in its pocket.
+6. The two brush blocks drop in from the top, last, and lift out any time. Oval rims drop in, toppers go on steel dowels, stone goes in its pocket.
 A dab of glue in the post grooves, arcade pockets, stone and finials. Clearances per side, from the
 brown test print (2026-12-28):
 
@@ -69,14 +69,21 @@ flat, back down, no supports. The outer size and the slots do not change.
 - The rail beside the floor and the apron keep a printed border in line with the trim: the hook tabs need that edge.
 - Print 1 (wall 2 + frame, 0.10 play, straight legs): looks good, but the frame SLIDES OFF. The bumps sit at the tips
   of 35 mm legs that just spring open. The wall is kept; only the frame changes.
-- U frames now print with the legs toed in (`trim_toe_in_mm`, cantilever curve), so they lie straight and squeeze the
-  ridge once on: about 1 to 2 N per leg by beam formula. Spread the feet to put one on.
 - Side and back strips had no hold at all: now two push-in tabs each (4 x 3.5 x 1.6, crush ribs 0.15 proud,
   `trim_tab_clear_mm`) in sockets open at the panel's back. All tabs of a strip point along its push direction.
-- Print 2 (toe-in 3.0): too much. Squeezing the legs also turns the corners, so the top bar bows up and out. The 3
-  printed frames are kept, eased with a heat gun. Setting now 1.5 (untested). Strips and sockets unchanged. No glue.
-- Wish for a next version: a DEEPER lock (ridge / bumps) instead of toe-in. Not now: the printed frames have to fit
-  the front and the second wall, so `DEPTH` and `BITE` stay.
+- Print 2 (legs toed in 3.0 to squeeze): bad idea. It also turns the corners, so the top bar bows up and out.
+- Now KEYED, no pressure (NOT yet printed): each foot has a dovetail key (4 to 6.4 wide, 3 long, 1.2 thick) on the
+  back face, the panel has a pocket for it, open at the back. Slide the frame down with the feet held about 1.3 mm
+  behind the panel; at the bottom they spring forward into the pockets. Then it can neither lift nor spread. To take
+  it off, pull the feet back. The V ridge is only on the top bar (`leg_zone()`): on the sides it would block the legs.
+  `assembly_order.py` checks the slide, the swing and both locks.
+- Old frames and the first wall 2 do not fit the new ones.
+
+## Toppers
+
+Steel dowel pins 4 x 25.15 (on hand, 4 needed): 6 mm in the topper (hole 4.15, snug), the rest in the post (hole
+4.3, slides). They also stiffen the slim front posts, whose shaft went from 3.2 to 3.8 radius (1.15 wall round the
+dowel). Not yet printed. The first toppers (hole 3.9 for a printed peg) are replaced.
 
 ## Brush height
 
@@ -93,9 +100,9 @@ about 32 leans into a palette there unless it clears the palette's top.
 
 | Plate | Files | Time | Black g | Pink g |
 |---|---|---|---|---|
-| pink | trim_frame_x3 (x3), trim_side_left / _right, trim_back, 2 oval rims, 4 finials, stone | 0h44 | | 15 |
-| panels | plates/panels.stl from `plates.py` (all but wall 2, already printed); swap at 3.2 | 3h04 | 73 | 16 |
-| black | core_black + the 4 posts (15 % infill) | 3h36 | 140 | |
+| pink | strips, 2 oval rims, stone: PRINTED. Still to print: trim_frame_x3 (x3), 4 finials | 0h29 | | 10 |
+| panels | plates/panels.stl from `plates.py` (all eight); swap at 3.2 | 3h22 | 81 | 17 |
+| black | core_black + the 4 posts (15 % infill) | 3h40 | 141 | |
 | blocks | print/block_three, block_four (10 % infill); swap at 49.4 | 1h20 | 48 | 2 |
 
 Few, full plates on purpose: every start of the printer costs attention. Do not let the slicer arrange the panels
