@@ -24,7 +24,7 @@ UP, DOWN = [(0, 0, 90), (0, 0, 0)], [(0, 0, 45), (0, 0, 0)]
 STEPS = [("arcade_low", UP), ("arcade_high", DOWN), ("wall2", [(130, 0, 0), (0, 0, 0)]), ("trim_wall2", UP),
          ("trim_side_left", None), ("trim_side_right", None), ("trim_back", None), ("trim_front", UP),
          ("side_left", UP), ("side_right", UP), ("front", UP), ("back", UP),
-         ("rim_oval_1", None), ("rim_oval_2", None), ("block_front", UP), ("block_rear", UP)]
+         ("liner_1", UP), ("liner_2", UP), ("rim_oval_1", None), ("rim_oval_2", None), ("block_front", UP), ("block_rear", UP)]
 WITH = {"side_left": ["trim_side_left"], "side_right": ["trim_side_right"], "back": ["trim_back"], "front": ["trim_front"]}   # go in as one
 FREE = {("block_front", "up"): "lifts out on purpose", ("block_rear", "up"): "lifts out on purpose",
         ("rim_oval_1", "up"): "spring clips", ("rim_oval_2", "up"): "spring clips"}

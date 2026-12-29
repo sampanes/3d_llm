@@ -28,7 +28,8 @@ from scripts.relief_mesh import field_solid, from_mesh, relief_solid, solid, to_
 OUT = HERE / "output"
 ASM = OUT / "asm"
 PRT = OUT / "print"
-COPIES = {"trim_front_pink": ("trim_frame_x2_pink", 2), "trim_wall2_pink": ("", 0),
+COPIES = {"liner_1_black": ("liner_x2_black", 2), "liner_2_black": ("", 0),
+          "trim_front_pink": ("trim_frame_x2_pink", 2), "trim_wall2_pink": ("", 0),
           "rim_oval_1_pink": ("rim_oval_x2_pink", 2), "rim_oval_2_pink": ("", 0),
           "finial_rear_left_pink": ("finial_rear_x2_pink", 2), "finial_rear_right_pink": ("", 0),
           "candle_left_black": ("candle_x2_black", 2), "candle_right_black": ("", 0), "candle_left_pink": ("candle_x2_pink", 2), "candle_right_pink": ("", 0)}
@@ -378,12 +379,14 @@ def build_core():
         cut.append(bevelled(pn.fascia(low)[0], 0.22, 20.0 if not low else 4.0).transform(FRAMES["front"](y + T + 0.08)))
     dep = P["receptacle_depth_mm"] - 2.0
     for y, z in cups():
-        cut.append(extrude(ell(CUP["x"], y, CUP["a"], CUP["b"]), dep + 5, z - dep))
-        g = CUP["sleeve"] + P["oval_rim_clear_mm"]
-        cut.append(extrude(ell(CUP["x"], y, CUP["a"] + g, CUP["b"] + g), 10, z - CUP["sink"] - 0.2))
+        g, low = CUP["sleeve"] + P["oval_rim_clear_mm"], z - dep - LINER_FLOOR - 0.05
+        cut.append(extrude(ell(CUP["x"], y, CUP["a"] + g, CUP["b"] + g), dep + 20, low))       # socket for a drop-in tube ...
+        cut.append(extrude(ell(CUP["x"], y, CUP["a"], CUP["b"]), low - G.FB + 2, G.FB - 1))     # ... on a ledge, open to the ground
         for s in (-1, 1):                                   # the rim's spring clips and the notch they click into
             cut.append(clip(s, 0.12).translate((CUP["x"], y, z)))
     for step in ("front", "rear"):
+        low = bl.TOP[step] - bl.N * bl.LAYER                # open below too: a ledge carries the block, a finger pushes it out
+        cut.append(extrude(bl.lid(bl.LIP).buffer(-3.0), low - G.FB + 2, G.FB - 1).translate((bl.CX, bl.CY[step], 0)))
         cut.append(stack(bl.pocket(step)).translate((bl.CX, bl.CY[step], bl.TOP[step] - bl.N * bl.LAYER)))
     core = core - union(cut)
     core = max(core.decompose(), key=lambda c: c.volume())
@@ -392,6 +395,18 @@ def build_core():
 
 # ------------------------------------------------------------------ rims
 CLIP = 10.5                     # length of the spring clips under an oval rim
+
+
+LINER_FLOOR = 1.2
+
+
+def liner(through=False):
+    """Drop-in tube for a big socket, z = 0 at the top of the cup: stands on the ledge, the rim's clips keep it down.
+    Its bore lines up with the rim's.  `through`: no floor, a very tall brush stands on the table."""
+    dep, a, b, t = P["receptacle_depth_mm"] - 2.0, CUP["a"], CUP["b"], CUP["sleeve"]
+    top = -CLIP - 0.3
+    s = extrude(ell(0, 0, a + t, b + t), top + dep + LINER_FLOOR, -dep - LINER_FLOOR)
+    return s - extrude(ell(0, 0, a, b), 99, -dep - (5 if through else 0))
 
 
 def clip(s, grow=0.0):
@@ -463,6 +478,7 @@ def build_rims():
     cup = body + val + clip(-1) + clip(1)
     cup = max(cup.decompose(), key=lambda c: c.volume())
     for i, (y, z) in enumerate(cups()):
+        parts[f"liner_{i + 1}_black"] = dict(col="black", asm=liner().translate((CUP["x"], y, z)), pr=liner())
         parts[f"rim_oval_{i + 1}_pink"] = dict(col="pink", asm=cup.translate((CUP["x"], y, z)), pr=cup.rotate((180, 0, 0)))
 
 
@@ -617,6 +633,7 @@ def main():
         f.unlink()
     for k in [k[:-6] for k in parts if k.endswith("_black") and f"{k[:-6]}_pink" in parts and not k.startswith("block")]:
         to_tri(solid(parts[f"{k}_black"]["pr"] + parts[f"{k}_pink"]["pr"])).export(PRT / f"{k}.stl")
+    to_tri(solid(liner(True).translate((0, 0, P["receptacle_depth_mm"] - 2.0 + LINER_FLOOR)))).export(PRT / "liner_through.stl")
     for name, holes in P["layouts"].items():               # every layout, also the ones not installed
         to_tri(solid(stack(bl.black(holes) + bl.pink(holes)))).export(PRT / f"block_{name}.stl")
     print("solid volume cm3:", {k: round(v, 1) for k, v in vol.items()}, "parts:", len(parts))

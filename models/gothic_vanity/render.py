@@ -27,7 +27,7 @@ MATS = {"brown": mat("brown", (0.16, 0.075, 0.032), 0.45), "handle": mat("handle
         "stone": mat("stone", (0.9, 0.01, 0.22), 0.08, **{"Coat Weight": 1.0})}
 OFF = {"block": (0, 0, 75), "trim_front": (0, -70, 45), "trim_back": (0, 70, 35), "trim_side_left": (-80, -25, 30), "trim_side_right": (80, -25, 30),
        "front": (0, -70, 20), "back": (0, 70, 20), "side_left": (-80, 0, 20), "side_right": (80, 0, 20), "wall2": (150, 0, 0), "trim_wall2": (150, 0, 45), "candle": (0, 0, 0),
-       "arcade_low": (0, -10, 115), "arcade_high": (0, -10, 95), "rim": (0, 0, 60), "stone": (0, -110, 0)}
+       "arcade_low": (0, -10, 115), "arcade_high": (0, -10, 95), "rim": (0, 0, 105), "liner": (0, 0, 62), "stone": (0, -110, 0)}
 for f in sorted(ASM.glob("*.ply")):
     col, name = f.stem.split("__")
     bpy.ops.wm.ply_import(filepath=str(f))
