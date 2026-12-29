@@ -25,6 +25,8 @@
   "relief_side_mm": 2.4,
   "relief_front_mm": 2.4,
   "trim_proud_mm": 1.4,
+  "trim_toe_in_mm": 2.5,
+  "trim_tab_clear_mm": 0.05,
   "relief_step_mm": 0.2,
   "seed": 1,
   "blocks": {"front": "three", "rear": "four"},

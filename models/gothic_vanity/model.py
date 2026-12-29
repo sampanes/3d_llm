@@ -154,15 +154,27 @@ def slabs(items):
     return union([extrude(q, 1, k) for q, k in items if not q.is_empty]).scale((1, 1, tr.LAYER))
 
 
+def trim_shapes(key, toe=P["trim_toe_in_mm"]):
+    """Slabs of a trim (as it sits on the panel, as printed: legs toed in, crush ribs on the tabs)."""
+    body, window, bumps = pn.trimmed(key)
+    s = tr.trim_slabs(body, window, T, P["trim_proud_mm"], bumps, C)
+    if bumps:
+        return s, tr.toed_in(s, toe, G.WALL_TOP - 6.0, bumps[0][0][1])
+    tabs = pn.trim_tabs(key)
+    return tr.with_tabs(s, body, tabs, 0.0), tr.with_tabs(s, body, tabs)
+
+
 def make_panel(name, design, frame, pockets=(), mirror=False):
     outline, rel, clip = design
     key = "side" if name.startswith("side") else "wall" if name.startswith("wall") else name
     flip = (lambda m: m.mirror((1, 0, 0))) if mirror else (lambda m: m)
     edge = pn.trimmed(key)
     if edge:
-        black = flip(slabs(tr.panel_slabs(outline.simplify(0.01), *edge[:2], T, edge[2], C)))
-        frame_part = flip(slabs(tr.trim_slabs(*edge[:2], T, P["trim_proud_mm"], edge[2], C)))
-        put(f"trim_{name}_pink", "pink", frame_part, frame)
+        tabs = pn.trim_tabs(key)
+        black = flip(slabs(tr.with_sockets(tr.panel_slabs(outline.simplify(0.01), *edge[:2], T, edge[2], C), tabs, P["trim_tab_clear_mm"])))
+        fitted, printed = trim_shapes(key)
+        put(f"trim_{name}_pink", "pink", flip(slabs(fitted)), frame)
+        parts[f"trim_{name}_pink"]["pr"] = flip(slabs(printed))
     else:
         black = extrude(outline.simplify(0.01), T)
     for q in pockets:

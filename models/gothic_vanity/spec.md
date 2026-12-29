@@ -67,7 +67,13 @@ flat, back down, no supports. The outer size and the slots do not change.
 
 - `trim_frame_x3` (front, wall 2, wall 3), `trim_side_left / _right`, `trim_back`; all in the pink plate.
 - The rail beside the floor and the apron keep a printed border in line with the trim: the hook tabs need that edge.
-- Click: two bumps, 0.3 bite. NOT yet confirmed by a print; test = wall 2 + one frame, both are real parts.
+- Print 1 (wall 2 + frame, 0.10 play, straight legs): looks good, but the frame SLIDES OFF. The bumps sit at the tips
+  of 35 mm legs that just spring open. The wall is kept; only the frame changes.
+- U frames now print with the legs toed in (`trim_toe_in_mm`, cantilever curve), so they lie straight and squeeze the
+  ridge once on: about 1 to 2 N per leg by beam formula. Spread the feet to put one on.
+- Side and back strips had no hold at all: now two push-in tabs each (4 x 3.5 x 1.6, crush ribs 0.15 proud,
+  `trim_tab_clear_mm`) in sockets open at the panel's back. All tabs of a strip point along its push direction.
+- Glue is not wanted. Test plate = `coupons.py` click_*: frames toed in 1.5 and 3.0, back strip, sockets +0 and +0.10.
 
 ## Brush height
 

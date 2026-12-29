@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import shapely
 from shapely.affinity import scale as sscale
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
@@ -346,6 +347,24 @@ def trimmed(key):
         body = back()[0].union(box(-80, 0, 80, G.SIDE_TOP))
         return body, box(-G.VIS_X + 0.5, 80, G.VIS_X - 0.5, 199), []
     return None
+
+
+def edge_point(body, p, d):
+    """Where the line through p along d enters the body."""
+    hit = body.intersection(LineString([(p[0] - 200 * d[0], p[1] - 200 * d[1]), (p[0] + 5 * d[0], p[1] + 5 * d[1])]))
+    return min(shapely.get_coordinates(hit).tolist(), key=lambda q: q[0] * d[0] + q[1] * d[1])
+
+
+def trim_tabs(key):
+    """[(edge point, push direction)] of the push-in tabs that hold a trim strip; the U frames have none."""
+    if key == "back":
+        d, inside = (0.0, -1.0), [(-25, 90), (25, 90)]
+    elif key == "side":
+        d, inside = (0.8, -0.6), [(13, 48), (47, 90)]
+    else:
+        return []
+    body = trimmed(key)[0]
+    return [(edge_point(body, p, d), d) for p in inside]
 
 
 def artwork(key):
