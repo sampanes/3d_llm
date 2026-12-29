@@ -166,7 +166,7 @@ def bevelled(outline, grow=0.0, up=0.0):
     for k in range(n):
         w = (k + 0.5) * tr.LAYER
         e = BEVEL * min(1.0, max(0.0, (2.4 - w) / BEVEL)) + grow
-        top = z1 - 1.8 - max(0.0, T - w) if not up else z1 + up
+        top = z1 - 2.0 - max(0.0, T - w) if not up else z1 + up
         out.append((box(x0 - e, z0 - (0 if not grow else 0.0), x1 + e, top), k))
     return slabs(out)
 
