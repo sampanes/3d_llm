@@ -25,7 +25,7 @@ WALL, FLOOR = 0.86, 1.0
 LIFT, DEPTH = P["brush_lift_mm"], P["receptacle_depth_mm"]
 RISE = LIFT + P["rear_row_rise_mm"]         # brush floors above the table: front row LIFT, rear row RISE
 FRONT_PITCH = 14.0
-CLEAR = (0.05, 0.15, 0.30)                  # per side: tight, as designed, loose
+CLEAR = (0.05, 0.15, 0.30)                  # per side; results in spec.md
 
 
 def places():

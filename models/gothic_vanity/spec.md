@@ -30,8 +30,18 @@ flat panel printed face up: black to z = 3.0, ONE swap, pink above. Joints are h
 4. Posts push up from below over the panel tongues (grooves open at the top, closed at the bottom),
    so the table pushes the joint together and the posts lock all four panels.
 5. Rims drop in, finials go on the 3.8 mm pegs, stone goes in its pocket.
-A dab of glue in the post grooves, arcade pockets, stone and finials. Clearance 0.15 per side:
-NOT yet confirmed by a print.
+A dab of glue in the post grooves, arcade pockets, stone and finials. Clearances per side, from the
+brown test print (2026-12-28):
+
+| Joint | Tested 0.05 / 0.15 / 0.30 | Used |
+|---|---|---|
+| Dovetail hook | very snug / snug / loose | 0.15 |
+| Panel tongue in groove | snug / loose / - | 0.10 (real joints are longer than the coupon) |
+| Peg in finial (0.05 / 0.13 / 0.25) | snug / loose / loose | 0.05 |
+| Small rim in socket | fits, drops out upside down / loose / loose | 0.05 + dab of glue |
+| Oval rim in socket | not tested | 0.10, meant to lift out |
+
+Nothing was too tight, so a future coupon should add a 0.00 step.
 
 `assembly_order.py` slides every part along that path and fails on any overlap.
 
@@ -78,11 +88,15 @@ Rims print upside down; `tie_up()` adds stalks so no tip of the lace starts in m
   Pink cover: front 31 %, side 53 %, back 30 %, walls 35 %. The arcades and rim lace are still drawn.
 - Pictures are only 5-8 px/mm (cut from combined sheets); one full-size picture per panel would sharpen the veins.
 
+- Heights stay as they are (`brush_lift_mm` 0, rise 18): the tallest palette tried did not clash.
+- Big spots stay generic 25 x 20 ovals. Conical handles lean in them; later option: a drop-in rim with a tapered
+  tube below it, shaped to one brush. The body needs no change for that.
+
 ## Test prints (`coupons.py`, output/coupons/)
 
 - `gothic_test` (brown, 46 g, 1h48): a USABLE rack of thin tubes and webs holding 2 big + 7 small brushes at the real
   heights and places, all 50 deep; rear row at the designed 17 mm pitch, front row at 14 to compare. Plus a handle
-  gauge 8-12 and the joints at 0.05 / 0.15 / 0.30 per side (peg 0.05 / 0.13 / 0.25), marked 1 / 2 / 3 dots, 2 = as designed.
+  gauge 8-12 and the joints at 0.05 / 0.15 / 0.30 per side (peg 0.05 / 0.13 / 0.25), marked 1 / 2 / 3 dots. Results: table under Construction.
 - `gothic_test_rose` (black, pink from the layer topping 1.4): the rose of the side panel on a 1.2 base.
 - 17 mm pitch was chosen only to fill the 120 width. If tight wins: 5 + 4 holes in the same width (rims slimmer),
   or about 111 wide with 7 (front, back, walls and art resized). Decide after the test print.

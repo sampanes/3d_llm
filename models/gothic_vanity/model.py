@@ -255,11 +255,11 @@ def build_core():
     dep = P["receptacle_depth_mm"] - 2.0
     for y, z in cups():
         cut.append(extrude(ell(CUP["x"], y, CUP["a"], CUP["b"]), dep + 5, z - dep))
-        g = CUP["sleeve"] + 0.15
+        g = CUP["sleeve"] + P["oval_rim_clear_mm"]
         cut.append(extrude(ell(CUP["x"], y, CUP["a"] + g, CUP["b"] + g), 10, z - CUP["sink"] - 0.2))
     for x, y, z in small_holes():
         cut.append(M.cylinder(dep + 5, SMALL_R).translate((x, y, z - dep)))
-        cut.append(M.cylinder(10, SMALL_R + 1.2 + 0.15).translate((x, y, z - 4.2)))
+        cut.append(M.cylinder(10, SMALL_R + 1.2 + P["rim_clear_mm"]).translate((x, y, z - 4.2)))
     core = core - union(cut)
     core = max(core.decompose(), key=lambda c: c.volume())
     parts["core_black"] = dict(col="black", asm=core, pr=core)
@@ -408,7 +408,7 @@ def finial(rb, h):
         k = np.clip((z / h - 0.12) / 0.05, 0, 1)
         return rr * (1 - k + k * octo)
     s = loft(np.linspace(0, h, 110), rad, n=96)
-    return s - M.cylinder(5.9, PEG + 0.13, PEG + 0.05, 48).translate((0, 0, -0.1))
+    return s - M.cylinder(5.9, PEG + P["peg_clear_mm"], PEG, 48).translate((0, 0, -0.1))
 
 
 # ------------------------------------------------------------------ checks
