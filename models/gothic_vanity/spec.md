@@ -31,7 +31,7 @@ flat panel printed face up: black to z = 3.0, ONE swap, pink above. Joints are h
    so the table pushes the joint together and the posts lock all four panels.
 5. Pink edge trims: a U frame slides down over each palette wall and clicks near its feet; strips go on the side
    sweeps and the back gable (dab of glue, nothing holds them otherwise).
-6. The two brush blocks drop in from the top, last, and lift out any time. Oval rims drop in, toppers go on steel dowels, stone goes in its pocket.
+6. The two brush blocks drop in from the top, last, and lift out any time. Oval rims drop in, finials go on the 3.8 mm pegs, stone goes in its pocket.
 A dab of glue in the post grooves, arcade pockets, stone and finials. Clearances per side, from the
 brown test print (2026-12-28):
 
@@ -81,9 +81,8 @@ flat, back down, no supports. The outer size and the slots do not change.
 
 ## Toppers
 
-Steel dowel pins 4 x 25.15 (on hand, 4 needed): 6 mm in the topper (hole 4.15, snug), the rest in the post (hole
-4.3, slides). They also stiffen the slim front posts, whose shaft went from 3.2 to 3.8 radius (1.15 wall round the
-dowel). Not yet printed. The first toppers (hole 3.9 for a printed peg) are replaced.
+On printed 3.8 mm pegs, 5.5 tall (hole 3.9, snug), so the whole thing is PLA only: no hardware to buy. The slim front
+shafts are 3.8 radius (were 3.2) because rings get hung there.
 
 ## Brush height
 
@@ -100,7 +99,7 @@ about 32 leans into a palette there unless it clears the palette's top.
 
 | Plate | Files | Time | Black g | Pink g |
 |---|---|---|---|---|
-| pink | strips, 2 oval rims, stone: PRINTED. Still to print: trim_frame_x3 (x3), 4 finials | 0h29 | | 10 |
+| pink | strips, 2 oval rims, 4 finials, stone: PRINTED. Still to print: trim_frame_x3 (x3) | 0h29 | | 10 |
 | panels | plates/panels.stl from `plates.py` (all eight); swap at 3.2 | 3h22 | 81 | 17 |
 | black | core_black + the 4 posts (15 % infill) | 3h40 | 141 | |
 | blocks | print/block_three, block_four (10 % infill); swap at 49.4 | 1h20 | 48 | 2 |

@@ -367,8 +367,7 @@ def smooth_profile(pts):
 
 
 FRONT_POST_TOP = 66.0
-PEG = 1.9          # printed peg of the joint coupon; the model itself uses steel dowels
-DOWEL_L, DOWEL_IN = P["dowel_length_mm"], 6.0       # length; how far it goes into the topper
+PEG = 1.9
 DZ = G.SIDE_TOP - 101.0          # the rear posts grow with the brush rows (drawn for a side top at 101)
 
 
@@ -414,8 +413,8 @@ def build_posts():
             xx = sorted((-sx * r_in, -sx * 14))
             post = post - cube(xx[0], gy[0], g0, xx[1], gy[1], zcap)
             oy = -1.0 if sy < 0 else 0.0
-            deep = DOWEL_L - DOWEL_IN + 0.5             # steel dowel: long end in the post, short end in the topper
-            post = post - M.cylinder(deep + 1, P["dowel_hole_post_mm"] / 2, -1, 48).translate((0, oy, top - deep))
+            peg = M.cylinder(6.0, PEG, PEG - 0.15, 48).translate((0, oy, top - 0.5))
+            post = post + peg
             post = max(post.decompose(), key=lambda c: c.volume())
             parts[f"post_{nm}_black"] = dict(col="black", asm=post.translate((sx * G.XC, sy * G.YC, 0)), pr=post)
             fin = finial(8.3, 27.0) if sy > 0 else finial(4.8, 23.0)
@@ -424,8 +423,7 @@ def build_posts():
 
 def finial(rb, h):
     """Eight-sided spire: moulded collar, bud, neck, crocket ring, spike."""
-    waist = max(rb * 0.56, P["dowel_hole_topper_mm"] / 2 + 1.35)       # stays thick enough round the dowel
-    r = smooth_profile([(0, rb * 0.93), (0.05 * h, rb), (0.10 * h, rb * 0.97), (0.17 * h, max(rb * 0.60, waist)), (0.22 * h, waist),
+    r = smooth_profile([(0, rb * 0.93), (0.05 * h, rb), (0.10 * h, rb * 0.97), (0.17 * h, rb * 0.60), (0.22 * h, rb * 0.56),
                         (0.34 * h, rb * 0.90), (0.40 * h, rb * 0.93), (0.52 * h, rb * 0.62), (0.57 * h, rb * 0.42), (0.60 * h, rb * 0.42),
                         (0.655 * h, rb * 0.60), (0.69 * h, rb * 0.58), (0.75 * h, rb * 0.34), (0.90 * h, rb * 0.16), (h, 0.5)])
 
@@ -435,7 +433,7 @@ def finial(rb, h):
         k = np.clip((z / h - 0.12) / 0.05, 0, 1)
         return rr * (1 - k + k * octo)
     s = loft(np.linspace(0, h, 110), rad, n=96)
-    return s - M.cylinder(DOWEL_IN + 0.1, P["dowel_hole_topper_mm"] / 2, -1, 48).translate((0, 0, -0.1))
+    return s - M.cylinder(5.9, PEG + P["peg_clear_mm"], PEG, 48).translate((0, 0, -0.1))
 
 
 # ------------------------------------------------------------------ checks
