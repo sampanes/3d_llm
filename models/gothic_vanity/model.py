@@ -104,7 +104,8 @@ def put(name, col, man, frame):
 SIDE_TABS = [-40.0, -8.0, 28.0]                      # y of the dovetail rails on the sides of the body
 END_TABS = [-26.0, 26.0]                             # x of those on its front and back
 NECK, TAB = 8.0, 1.8
-RAIL = (18.0, G.FT - 0.5)
+RAIL = (G.FB + 0.3, G.FT - 2.5)                      # leaves 2.3 of panel above the slot
+LEAD = 1.5                                           # the rail's top narrows over this height and steers the panel in
 
 
 def dovetail(neck, grow, depth):
@@ -115,7 +116,9 @@ def rail():
     """Vertical dovetail rail, u across, +y out of the body; tapered at the bottom so it prints without support."""
     z0, z1 = RAIL
     pts = [(sx * (NECK / 2 + 0.7 * y), y, z) for sx in (-1, 1) for y in (-0.5, TAB) for z in (z0 + (TAB if y > 0 else -0.3), z1)]
-    return M.hull_points(np.array(pts, np.float32))
+    top = [(x * (0.8 if y > 0 else 1), y * (0.45 if y > 0 else 1), z) for x, y, z in pts if z == z1]
+    pts = [(x, y, z if z != z1 else z1 - LEAD) for x, y, z in pts]
+    return M.hull_points(np.array(pts + top, np.float32))
 
 
 def rail_slot(u):
@@ -351,7 +354,9 @@ def build_core():
                            box(CUP["x"] - 12, G.Y_REAR_ROW, G.BLOCK_X0 + 5, G.REAR_Y), e[1]]))
     fx = G.SIDE_IN - 0.15
     floor = box(-fx, G.FRONT_IN + 0.15, fx, G.REAR_Y + 0.15)
-    core = union([extrude(floor, G.FT), rounded_prism(low, G.FT - 1, G.Z_LOW), rounded_prism(hi, G.FT - 1, G.Z_HIGH)])
+    # 45 degree brackets tie the feet to the raised floor
+    knees = union([M.cylinder(G.FB - 7 + 0.5, 7.0, G.FB - 7 + 7.5, 96).translate((sx * G.XC, sy * G.YC, 7.0)) for sx in (-1, 1) for sy in (-1, 1)])
+    core = union([extrude(floor, G.FT - G.FB, G.FB), knees ^ extrude(floor, G.FT), rounded_prism(low, G.FT - 1, G.Z_LOW), rounded_prism(hi, G.FT - 1, G.Z_HIGH)])
     # moulded foot under the two cups
     foot = unary_union(e)
     core = core + union([extrude(foot.buffer(2.0 * (1 - math.sin(math.pi / 2 * k / 8))).intersection(floor.buffer(-0.2)), 0.3 * (k + 1), G.FT - 0.05)
@@ -500,6 +505,7 @@ def post(sx, sy):
     gx, gy = sorted((sx * (1.0 - C), sx * (4.0 + C))), (1.0 - C, 4.0 + C)  # side panel; front/back panel
     yy, xx = sorted((-sy * r_in, -sy * 14)), sorted((-sx * r_in, -sx * 14))
     cuts = cube(gx[0], yy[0], g0, gx[1], yy[1], top + 40) + cube(xx[0], gy[0], g0, xx[1], gy[1], top + 40)
+    cuts = cuts + cube(gx[0] - 0.4, yy[0], top - 0.8, gx[1] + 0.4, yy[1], top + 1) + cube(xx[0], gy[0] - 0.4, top - 0.8, xx[1], gy[1] + 0.4, top + 1)   # lead-in
     at = (sx * G.XC, sy * G.YC, 0)
     return (s + stud().translate((0, 0, top))).translate(at), cuts.translate(at)
 
