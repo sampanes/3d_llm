@@ -45,3 +45,6 @@ desktop.ini
 # IDE / editor
 .vscode/
 .idea/
+
+# Colour renders for a listing: regenerate with render_colors.py
+models/gothic_vanity/makerworld/colors/

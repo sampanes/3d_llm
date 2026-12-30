@@ -86,6 +86,7 @@ Rims print upside down; `tie_up()` adds stalks so no tip of the lace starts in m
 
 - `params.json` sizes, `panels.py` outlines + art layout, `model.py` build + gauges, `templates.py` blanks to draw art on
 - Shared relief kit in `scripts/`: `ornament.py` (draw), `trace_relief.py` (picture -> relief), `relief_mesh.py` (mesh)
+- `render_colors.py` colour ideas from four sides, `color_sheets.py` overviews: pictures in `makerworld/colors/` (local, not in git)
 - `render.py` Blender views, `output/print/` fused one-swap panels, `output/*_black|_pink.stl` separate bodies
 - The scrollwork is drawn for these panel sizes: after changing wall width or footprint, look at
   `python panels.py` (writes output/art/) again.
