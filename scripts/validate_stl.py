@@ -72,13 +72,29 @@ def _update_geometry_metrics(report: "ValidationReport", mesh) -> None:
         logger.debug("Could not compute edge count: %s", exc)
 
 
+def _open_edge_places(mesh, most: int = 5) -> str:
+    """Where the holes are: edges that do not belong to exactly two faces, grouped into connected places."""
+
+    import trimesh
+
+    edges, count = np.unique(mesh.edges_sorted, axis=0, return_counts=True)
+    bad = edges[count != 2]
+    if not len(bad):
+        return ""
+    groups = trimesh.graph.connected_components(bad, nodes=np.unique(bad))
+    groups = sorted(groups, key=len, reverse=True)
+    spots = ["({:.1f}, {:.1f}, {:.1f})".format(*mesh.vertices[g].mean(axis=0)) for g in groups[:most]]
+    more = f" and {len(groups) - most} more" if len(groups) > most else ""
+    return f": {len(bad)} bad edges, around x, y, z = {', '.join(spots)}{more}"
+
+
 def _add_quality_findings(report: "ValidationReport", mesh) -> None:
     """Populate warnings/errors for the final mesh state."""
 
     if not report.is_volume:
         report.warnings.append("Mesh is not a valid volume - volume may be inaccurate")
     if not report.is_watertight:
-        report.warnings.append("Mesh is not watertight (has holes/gaps)")
+        report.warnings.append(f"Mesh is not watertight (has holes/gaps){_open_edge_places(mesh)}")
     if report.triangle_count < 4:
         report.warnings.append(f"Very low triangle count ({report.triangle_count})")
     if report.surface_area <= 0:

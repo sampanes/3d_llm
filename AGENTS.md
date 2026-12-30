@@ -122,6 +122,7 @@ your preview renders against the refs side by side.
 | `.venv\Scripts\python -m scripts.build_model models\<name>` | Run a model folder end-to-end: generate → validate → preview → report |
 | `.venv\Scripts\python -m scripts.mesh_preview FILE.stl` | 4-view contact-sheet PNG of any mesh (`--views iso,front,right,top,back,left,bottom`, `--separate`) |
 | `.venv\Scripts\python -m scripts.validate_stl FILE.stl` | Watertight/volume/bbox report (`--json`) |
+| `from scripts.hold_check import held` | Multi-part models: is every part held in all six directions, or does it fall out? |
 | `.venv\Scripts\python -m scripts.edit_stl info FILE.stl` | Dimensions, volume, watertightness |
 | `.venv\Scripts\python -m scripts.edit_stl scale FILE --to-z 120` | Scale uniformly to exact size (`--factor`, `--to-x/y/z`, `--stretch`) |
 | `.venv\Scripts\python -m scripts.edit_stl repair FILE` | Fix winding/holes; voxel-remesh fallback (`--force-remesh`) |

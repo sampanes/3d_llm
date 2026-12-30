@@ -11,13 +11,13 @@ import manifold3d as m3
 import numpy as np
 import trimesh
 
-import panels as pn
+import panels as pn  # also puts the repo root on the path
+from scripts.hold_check import held
 
 G = pn.G
 ASM = Path(__file__).resolve().parent / "output" / "asm"
 SWING = 1.3     # mm the feet of a U frame are held behind the panel while it slides down
 FRAMES = {"trim_front": "front", "trim_wall2": "wall2"}
-DIRS = {"left": (-1, 0, 0), "right": (1, 0, 0), "front": (0, -1, 0), "back": (0, 1, 0), "up": (0, 0, 1), "down": (0, 0, -1)}
 CAPS = {f"candle_{s}": (x * G.XC, -G.YC) for s, x in (("left", -1), ("right", 1))}
 CAPS.update({f"finial_rear_{s}": (x * G.XC, G.YC) for s, x in (("left", -1), ("right", 1))})
 UP, DOWN = [(0, 0, 90), (0, 0, 0)], [(0, 0, 45), (0, 0, 0)]
@@ -28,7 +28,6 @@ STEPS = [("arcade_low", UP), ("arcade_high", DOWN), ("wall2", [(130, 0, 0), (0, 
 WITH = {"side_left": ["trim_side_left"], "side_right": ["trim_side_right"], "back": ["trim_back"], "front": ["trim_front"]}   # go in as one
 FREE = {("block_front", "up"): "lifts out on purpose", ("block_rear", "up"): "lifts out on purpose",
         ("rim_oval_1", "up"): "spring clips", ("rim_oval_2", "up"): "spring clips"}
-PLAY = 1.0
 
 
 def load(name):
@@ -83,18 +82,9 @@ def main():
         report(drop < 0.05 and turn < 2.0 and past > 0.5, f"{name}: drops on {drop:.3f}, click while turning {turn:.2f}, stop after a quarter turn {past:.2f} mm3")
         built = built + P[name]
     print("stays together:")
-    for n in names[1:]:
-        rest = [(k, P[k]) for k in names if k != n]
-        loose = []
-        for d, v in DIRS.items():
-            moved = P[n].translate(tuple(PLAY * q for q in v))
-            if d == "down" and n != "core" and moved.bounding_box()[2] < 0:
-                continue
-            if not any((moved ^ o).volume() > 0.3 for _, o in rest):
-                loose.append(d)
-        wrong = [d for d in loose if (n, d) not in FREE]
-        note = "; ".join(f"{d}: {FREE[n, d]}" for d in loose if (n, d) in FREE)
-        report(not wrong, f"{n}: " + (f"FREE to move {', '.join(wrong)}" if wrong else "held all round") + (f" ({note})" if note else ""))
+    for r in held(P, fixed=["core"], allowed=FREE):
+        bad += not r.ok
+        print(f"  {r}")
     print("ASSEMBLY OK" if not bad else f"{bad} problems")
     sys.exit(bool(bad))
 

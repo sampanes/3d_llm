@@ -489,7 +489,7 @@ def smooth_profile(pts):
     return PchipInterpolator(z, r)
 
 
-FRONT_POST_TOP = 66.0
+FRONT_POST_TOP = 71.2          # black part of a candlestick is 49.2 long: same colour change as the brush blocks, one plate
 DZ = G.SIDE_TOP - 101.0          # the rear posts grow with the brush rows (drawn for a side top at 101)
 
 
@@ -528,17 +528,17 @@ def post(sx, sy):
 
 def build_caps():
     """Rear toppers, and the front candlesticks (black, pink tip after one swap): all twist on and lock the panels."""
-    z0 = pn.FRONT_CUT
+    z0, t = pn.FRONT_CUT, FRONT_POST_TOP
     base = smooth_profile([(z - z0, r) for z, r in [(z0, 8.3)] + FOOT[-5:]])
-    up = smooth_profile([(29, 4.35), (31.2, 4.35), (32.4, 4.0), (34, 3.85), (57, 3.8), (60, 3.95), (62.5, 4.35), (64.2, 4.35), (65, 4.0), (66, 4.3)])
+    up = smooth_profile([(29, 4.35), (31.2, 4.35), (32.4, 4.0), (34, 3.85), (t - 9, 3.8), (t - 6, 3.95), (t - 3.5, 4.35), (t - 1.8, 4.35), (t - 1, 4.0), (t, 4.3)])
 
     def rad2(th, z):
-        k = np.clip((z - 33) / 2, 0, 1) * np.clip((60 - z) / 2, 0, 1)
+        k = np.clip((z - 33) / 2, 0, 1) * np.clip((t - 6 - z) / 2, 0, 1)
         return np.minimum(up(z) + flute(th, 0.8) * k, 4.35)
     low = loft(np.linspace(0, 8.0, 41), lambda th, z: np.minimum(base(z) + 0 * th, 8.35))
-    stick = low + loft(np.arange(29, 66.01, 0.4), rad2, lambda z: (0, -1.0)).translate((0, 0, -z0))
+    stick = low + loft(np.linspace(29, t, 107), rad2, lambda z: (0, -1.0)).translate((0, 0, -z0))
     stick = stick - stud_hole()
-    tip = finial(4.8, 23.0, False).translate((0, -1.0, FRONT_POST_TOP - z0))
+    tip = finial(4.8, 17.8, False).translate((0, -1.0, t - z0))      # total height stays 67
     cap = finial(8.3, 27.0)
     for sx in (-1, 1):
         nm, at = "left" if sx < 0 else "right", (sx * G.XC, -G.YC, z0)

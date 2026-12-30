@@ -1,4 +1,4 @@
-"""One STL with all eight panels that share the black -> pink swap, laid out for a 256 mm bed.
+"""One STL with all seven panels that share the black -> pink swap, laid out for a 256 mm bed.
 
 The slicer's own arranging hung a panel over the front edge and the priming line, so the places are fixed here and
 checked (slice with print-lan `--as-placed`): spacing, bed edge, priming line (front, and a little up the right side), cutter corner (front left 18 x 28)."""
@@ -10,6 +10,7 @@ from shapely.affinity import translate
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
+PANELS = ["arcade_low", "arcade_high", "wall2", "front", "back", "side_left", "side_right"]
 PRINT = Path(__file__).resolve().parent / "output" / "print"
 BED, GAP, SPACE = 256.0, 2.5, 2.3
 # the P1S nozzle offset is 0 x 2: the priming line at G-code y 1 to 11 lies at y 3 to 13 on the bed
@@ -37,7 +38,7 @@ def tuck(piece, host, area):
 
 
 def main():
-    mesh = {p.stem: trimesh.load(p) for p in PRINT.glob("*.stl") if not p.stem.startswith("block")}
+    mesh = {n: trimesh.load(PRINT / f"{n}.stl") for n in PANELS}
     for m in mesh.values():
         m.apply_translation(-m.bounds[0])
     shape = {n: outline(m) for n, m in mesh.items()}
@@ -58,7 +59,7 @@ def main():
             below = here if below is None else unary_union([below, here])
             y = here.bounds[1]
     stack([("arcade_low", 6, False), ("side_left", 0, False), ("side_right", 0, False)], 0.0)
-    stack([("wall3", 0, True), ("wall2", 0, True), ("front", 0, False), ("back", 0, False)], mesh["side_left"].extents[0] + GAP)
+    stack([("wall2", 0, True), ("front", 0, False), ("back", 0, False)], mesh["side_left"].extents[0] + GAP)
     host = unary_union([translate(shape[n], *place[n]) for n in place])
     place["arcade_high"] = tuck(shape["arcade_high"], host, translate(shape["side_left"], *place["side_left"]).bounds)
     size = np.max([np.array(place[n]) + mesh[n].extents[:2] for n in mesh], axis=0)
@@ -68,7 +69,7 @@ def main():
     near = min((put[a].distance(put[b]), a, b) for i, a in enumerate(names) for b in names[i + 1:])
     clash = [n for n in names if put[n].intersects(KEEP_OUT)]
     print(f"plate {size[0]:.1f} x {size[1]:.1f}, {len(put)} panels, margins {shift.round(1)}, closest {near[0]:.1f} ({near[1]}, {near[2]})")
-    if len(put) != 8 or near[0] < SPACE or min(BED - shift - size) < 1.2 or clash:
+    if near[0] < SPACE or min(BED - shift - size) < 1.2 or clash:
         raise SystemExit(f"[X] bad layout {clash}")
     for n, m in mesh.items():
         m.apply_translation([*(np.array(place[n]) + shift), 0])

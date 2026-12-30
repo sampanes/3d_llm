@@ -3,49 +3,47 @@
 Black Gothic Revival "furniture" with hot pink carved ornament. The look references are
 local only (`refs/` is gitignored).
 
+This is version 2. Version 1 (three palette slots, 155 deep, loose posts) was printed and dropped: too deep, and
+the joints relied on friction, so it came apart in the hands. Lesson: check that every part is HELD, not only that it
+goes in (`assembly_order.py`, `scripts/hold_check.py`).
+
 ## Dimensions
 
-| What | Target | Built |
+| What | Built |
+|---|---|
+| Footprint | 119.7 x 130.1, 128.4 tall |
+| Large openings | 2 ovals 25 x 20 (long side left-right), front to back, 50 deep |
+| Small openings | 7 round, 10 dia, 4 rear + 3 front staggered, 50 deep, 17 pitch; in two drop-in blocks |
+| Rear row above front row | 18 (`rear_row_rise_mm`) |
+| Palette slots | 2, front to back, 20 clear, open at both ends |
+| Retaining walls | 40 high, 85.6 wide |
+| Body off the table | 18, on four feet |
+
+Slots are measured from the crest of the relief, not from the panel. Openings are 0.2 oversize for FDM shrink.
+
+## Construction: no glue, no hardware, PLA only
+
+Pink relief on upright walls would need a swap on nearly every layer. So every ornamented face is a flat panel printed
+face up: black to z = 3.0, ONE swap, pink above. The body is one piece with its four posts.
+
+| Part | Goes in | Held by |
 |---|---|---|
-| Footprint | about 120 wide, up to 155 deep | 119.7 x 154.7, 128.4 tall |
-| Large openings | 2 ovals 25 x 20 (long side left-right), front to back | gauge passes, 50 deep |
-| Small openings | 7 round, 10 dia, 4 rear + 3 front staggered | gauge passes, 50 deep, 17 pitch; in two drop-in blocks |
-| Rear row above front row | 15-20 | 18 (`rear_row_rise_mm`) |
-| Brush floors above palette floor | 0 | 0 (`brush_lift_mm`) |
-| Palette slots | 3, front to back, 20 clear | 20 slab, 300 wide, passes each slot |
-| Retaining walls | 40 high | 40 high, 88 wide (written spec said 40 wide, the picture shows wide ones) |
+| Arcade panels | slide straight down in front of the brush steps | dovetail side edges; nose of the brush block above |
+| Palette wall (`wall2`) | slides in sideways, foot in a dovetail channel in the floor | the side panels |
+| Pink U frame of a wall | slides down, feet held 1.3 behind the panel, then spring forward | dovetail keys in the panel's back |
+| Side, front, back panels | slide straight down over dovetail rails and into the grooves of the posts | caps on the posts |
+| Pink strips (sides, back) | laid on their panel, go in with it | groove of the post, end nubs under the rear toppers, low tab |
+| Rear toppers, candlesticks | drop on, a quarter turn, click | twist lock; their underside covers the panels' nubs |
+| Big-hole tubes | drop in, stand on a ledge | the pink rim above |
+| Pink oval rims | press in, two spring clips click (0.5 bead) | pull hard to take out |
+| Brush blocks | drop in last | lift out on purpose |
 
-Slots are measured from the crest of the relief, not from the panel. Openings are 0.2 oversize for
-FDM shrink (`opening_comp_mm`). Slots are open at both ends: side rails stop at floor level and the
-front pillars stand in front of slot 1, so a palette may stick out left and right.
+Order: arcades, wall 2 + frame, side panels, front, back, caps, tubes, rims, blocks. `assembly_order.py` slides every part along its path and fails
+on any overlap, then pushes every part 1 mm in six directions. The slots of the rails run out through the lower edge of the
+panels; that is on purpose. The sockets are open to the ground: `print/liner_through.stl` is a tube without a floor for a very tall brush.
 
-## Construction (why it is panels)
-
-Pink relief on upright walls would need a swap on nearly every layer. Here every ornamented face is a
-flat panel printed face up: black to z = 3.0, ONE swap, pink above. Joints are hidden:
-
-1. Arcades drop into the pockets of the brush block, walls 2 and 3 into the 4 mm floor grooves.
-2. Side panels hook on the dovetail tabs of the floor: hold 6 mm low, press in, slide up.
-3. Front and back panels press on to their floor tabs.
-4. Posts push up from below over the panel tongues (grooves open at the top, closed at the bottom),
-   so the table pushes the joint together and the posts lock all four panels.
-5. Pink edge trims: a U frame slides down over each palette wall and clicks near its feet; strips go on the side
-   sweeps and the back gable (dab of glue, nothing holds them otherwise).
-6. The two brush blocks drop in from the top, last, and lift out any time. Oval rims drop in, finials go on the 3.8 mm pegs, stone goes in its pocket.
-A dab of glue in the post grooves, arcade pockets, stone and finials. Clearances per side, from the
-brown test print (2026-12-28):
-
-| Joint | Tested 0.05 / 0.15 / 0.30 | Used |
-|---|---|---|
-| Dovetail hook | very snug / snug / loose | 0.15 |
-| Panel tongue in groove | snug / loose / - | 0.10 (real joints are longer than the coupon) |
-| Peg in finial (0.05 / 0.13 / 0.25) | snug / loose / loose | 0.05 |
-| Small rim in socket | fits, drops out upside down / loose / loose | gone: rims are printed onto the blocks |
-| Oval rim in socket | not tested | 0.10, meant to lift out |
-
-Nothing was too tight, so a future coupon should add a 0.00 step.
-
-`assembly_order.py` slides every part along that path and fails on any overlap.
+Clearances per side: dovetails 0.15 or less, panel tongues and rims 0.10, twist lock 0.15. A printed corner of the
+body was tried with the real pink parts (2026-12-29) and judged good. Not yet tried in plastic: rails, channel, frames, blocks.
 
 ## Drop-in brush blocks (`blocks.py`)
 
@@ -58,31 +56,7 @@ brushes = one new block, not a new body. All blocks share one outside, so any la
   1.0 to each other or to the outside; rims get narrower by themselves when holes are close.
 - Every layout is written to `output/print/block_<name>.stl`. Print upright, black, `--change 49.4:TRAY` for the rims.
 - Play: 0.2 round the plug, 0.15 round the lid. NOT yet confirmed by a print.
-
-## Edge trim (`trim.py`)
-
-A border printed on the panel leaves its edge half black, half pink. So the edge is a separate pink part, seen as
-pink from the front, the top and the back. The panel's edge is a V ridge, the trim has the V groove; both print
-flat, back down, no supports. The outer size and the slots do not change.
-
-- `trim_frame_x3` (front, wall 2, wall 3), `trim_side_left / _right`, `trim_back`; all in the pink plate.
-- The rail beside the floor and the apron keep a printed border in line with the trim: the hook tabs need that edge.
-- Print 1 (wall 2 + frame, 0.10 play, straight legs): looks good, but the frame SLIDES OFF. The bumps sit at the tips
-  of 35 mm legs that just spring open. The wall is kept; only the frame changes.
-- Side and back strips had no hold at all: now two push-in tabs each (4 x 3.5 x 1.6, crush ribs 0.15 proud,
-  `trim_tab_clear_mm`) in sockets open at the panel's back. All tabs of a strip point along its push direction.
-- Print 2 (legs toed in 3.0 to squeeze): bad idea. It also turns the corners, so the top bar bows up and out.
-- Now KEYED, no pressure (NOT yet printed): each foot has a dovetail key (4 to 6.4 wide, 3 long, 1.2 thick) on the
-  back face, the panel has a pocket for it, open at the back. Slide the frame down with the feet held about 1.3 mm
-  behind the panel; at the bottom they spring forward into the pockets. Then it can neither lift nor spread. To take
-  it off, pull the feet back. The V ridge is only on the top bar (`leg_zone()`): on the sides it would block the legs.
-  `assembly_order.py` checks the slide, the swing and both locks.
-- Old frames and the first wall 2 do not fit the new ones.
-
-## Toppers
-
-On printed 3.8 mm pegs, 5.5 tall (hole 3.9, snug), so the whole thing is PLA only: no hardware to buy. The slim front
-shafts are 3.8 radius (were 3.2) because rings get hung there.
+- The lid has a nose that reaches over the arcade panel below it (0.2 air).
 
 ## Brush height
 
@@ -90,22 +64,21 @@ Front brushes stand level with the palettes, so a palette hides every front brus
 row gets `rear_row_rise_mm` more. Front brush centres are about 16 behind the last slot, so a head wider than
 about 32 leans into a palette there unless it clears the palette's top.
 
-- `brush_lift_mm` (tested 0-20) raises both rows; `rear_row_rise_mm` (tested 15-30) sets the step between them.
-  Block, posts, side and back panels and the test rack follow. Lift 15 + rise 23 = 148.4 tall, all checks pass.
+- Tried on version 1: `brush_lift_mm` (0-20) raises both rows; `rear_row_rise_mm` (15-30) sets the step between them.
+  Body, blocks, side and back panels follow; run all checks again after a change.
 - The traced side and back art stretches with the panel (about 22 % taller at 15 + 23): look at a render.
-- To feel it first: palette on the table 16 in front of the rack's front hole centres, spacers under the rack.
 
-## Printing (0.4 nozzle, 0.20 layers, no supports)
+## Printing (0.4 nozzle, 0.20 layers)
 
 | Plate | Files | Time | Black g | Pink g |
 |---|---|---|---|---|
-| pink | strips, 2 oval rims, 4 finials, stone: PRINTED. Still to print: trim_frame_x3 (x3) | 0h29 | | 10 |
-| panels | plates/panels.stl from `plates.py` (all eight); swap at 3.2 | 3h22 | 81 | 17 |
-| black | core_black + the 4 posts (15 % infill) | 3h40 | 141 | |
-| blocks | print/block_three, block_four (10 % infill); swap at 49.4 | 1h20 | 48 | 2 |
+| pink: PRINTED | finial_rear_x2 (x2), rim_oval_x2 (x2), trim_frame_x2 (x2), trim_back, trim_side_left / _right | 0h39 | | 13 |
+| body | core_black; 10 % infill, `--supports plate --support-grid 5` (tree supports took 6 h) | 3h55 | 145 | |
+| panels | plates/panels.stl from `plates.py` (all seven), `--as-placed`; swap at 3.2 | 2h55 | 70 | 15 |
+| blocks | print/block_three, block_four, candle_left, candle_right, liner_x2_black (x2); 10 % infill; swap at 49.4 | 1h56 | 66 | 3 |
 
-Few, full plates on purpose: every start of the printer costs attention. Do not let the slicer arrange the panels
-(it hung one over the front edge); `plates.py` places them.
+Few, full plates on purpose: every start of the printer costs attention. The black part of a candlestick is as tall as a
+brush block, so both change colour on the same layer and share a plate. Do not let the slicer arrange the panels; `plates.py` places them.
 "Swap at 3.2" = the layer whose TOP is 3.2 is the first pink one (print-lan `--change 3.2:TRAY`).
 Rims print upside down; `tie_up()` adds stalks so no tip of the lace starts in mid-air.
 
@@ -118,24 +91,14 @@ Rims print upside down; `tie_up()` adds stalks so no tip of the lace starts in m
   `python panels.py` (writes output/art/) again.
 - Relief islands are listed in params.json.
 
-## Decisions (2026-12-28)
+## Decisions
 
-- Walls stay 88 wide; palettes lift out from the top.
-- Pink = standard hot pink PLA. Stone = translucent purple if available, else hot pink.
-- Panel art is now TRACED from generated gray height maps in `art/` (`scripts/trace_relief.py`, layout in `panels.artwork()`):
+- Pink = standard hot pink PLA, the stone too (printed with the front panel).
+- Panel art is TRACED from generated gray height maps in `art/` (`scripts/trace_relief.py`, layout in `panels.artwork()`):
   side = rose sheet; front = calm sheet + palmette of the full sheet over the stone; back = calm crest and base +
-  tall acanthus of the full sheet; inner walls = calm arches. The stone frame is drawn, not traced.
-  The arcades and rim lace are still drawn.
+  tall acanthus of the full sheet; inner wall = calm arches. The stone frame, the arcades and the rim lace are drawn.
 - Pictures are only 5-8 px/mm (cut from combined sheets); one full-size picture per panel would sharpen the veins.
-
 - Heights stay as they are (`brush_lift_mm` 0, rise 18): the tallest palette tried did not clash.
-- Big spots stay generic 25 x 20 ovals. Conical handles lean in them; later option: a drop-in rim with a tapered
-  tube below it, shaped to one brush. The body needs no change for that.
-
-## Test prints (`coupons.py`, output/coupons/)
-
-- `gothic_test` (brown, 46 g, 1h48): a USABLE rack of thin tubes and webs holding 2 big + 7 small brushes at the real
-  heights and places, all 50 deep; rear row at the designed 17 mm pitch, front row at 14 to compare. Plus a handle
-  gauge 8-12 and the joints at 0.05 / 0.15 / 0.30 per side (peg 0.05 / 0.13 / 0.25), marked 1 / 2 / 3 dots. Results: table under Construction.
-- `gothic_test_rose` (black, pink from the layer topping 1.4): the rose of the side panel on a 1.2 base.
-- Outcome: 17 mm pitch stays for the standard blocks; other spacings are just other layouts.
+- Big spots stay generic 25 x 20 ovals. Handles that lean in them get their own drop-in tube later, shaped to the brush;
+  the body needs no change for that.
+- Slim front shafts are 3.8 radius because rings get hung there.

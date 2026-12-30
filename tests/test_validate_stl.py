@@ -26,6 +26,21 @@ class ValidateStlTests(unittest.TestCase):
             for axis in report.bbox_size:
                 self.assertAlmostEqual(axis, 10.0, places=3)
 
+    def test_report_says_where_the_hole_is(self):
+        import numpy as np
+        import trimesh
+
+        with tempfile.TemporaryDirectory() as d:
+            stl = Path(d) / "open.stl"
+            mesh = trimesh.creation.box(extents=(10.0, 10.0, 10.0))
+            mesh.update_faces(np.arange(len(mesh.faces)) != int(mesh.triangles_center[:, 2].argmax()))
+            mesh.export(str(stl))
+            report = validate_stl(stl)
+            self.assertFalse(report.is_watertight)
+            text = " ".join(report.warnings)
+            self.assertIn("3 bad edges", text)
+            self.assertIn("5.0)", text)
+
     def test_disconnected_watertight_bodies_fail(self):
         import trimesh
 
