@@ -58,6 +58,13 @@ brushes = one new block, not a new body. All blocks share one outside, so any la
 - Play: 0.2 round the plug, 0.15 round the lid. NOT yet confirmed by a print.
 - The lid has a nose that reaches over the arcade panel below it (0.2 air).
 
+### Customizer (`makerworld/brush_block_maker.scad`)
+
+The same block as one OpenSCAD file for MakerWorld's Parametric Model Maker: type hole sizes per row ("10, 10, 14x8"), it spaces and
+centres them, narrows the gaps when a row is full, and shows a sign instead of a block when they cannot fit. The outside is copied from
+`blocks.py` by number: after changing that file run `check_maker.py`, which compares both and tries 21 inputs. Not published;
+first confirm the fit of a printed block.
+
 ## Brush height
 
 Front brushes stand level with the palettes, so a palette hides every front brush shorter than itself; the rear
