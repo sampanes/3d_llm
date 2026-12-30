@@ -149,7 +149,8 @@ REAR = solve(rear_holes, rear_second_row);
 // both blocks change colour on the same layer, so they share a plate
 module mw_plate_1() {
     translate([0, -20, 0]) make("Front block", FRONT);
-    translate([0, 20, 0]) make("Rear block", REAR);
+    // a sign lies flat: further back, or the front block hides it
+    translate([0, is_string(REAR) ? 75 : 20, 0]) make("Rear block", REAR);
 }
 module mw_assembly_view() mw_plate_1();
 mw_plate_1();
