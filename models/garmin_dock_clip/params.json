@@ -1,0 +1,42 @@
+{
+  "moving_assembly": false,
+
+  "_dock": "Wedge-shaped charging dock, measured with calipers: flat bottom, vertical back, slope with the connector. On the wall (the user's sketch, refs/sketch_on_wall.jpg) the FLAT BOTTOM lies against the clip, the BACK faces DOWN onto the shelf and the tip points UP under the hooks. So the dock is dock_depth tall on the wall and stands dock_back_height out from it. The cable leaves the back face, i.e. straight DOWN, cable_height out from the wall (caliper jaw on the boot; the side photo puts the boot centre nearer 19 mm).",
+  "dock_width_mm": 45.02,
+  "dock_depth_mm": 44.47,
+  "dock_back_height_mm": 37.81,
+  "cable_height_mm": 16.48,
+  "cable_boot_mm": 3.5,
+  "boot_proxy_mm": 6.5,
+  "boot_centres_checked_mm": [13.5, 16.48, 19.5],
+
+  "_board": "openGrid Full: 28 mm pitch, 6.8 mm thick. The clip covers 2 x 2 cells and carries four official Bare Snaps (upstream STEP, unmodified), one per cell, pushed straight in.",
+  "snap_file": "openGrid Bare Snap.step",
+  "pitch_mm": 28.0,
+  "cells": 2,
+  "board_thickness_mm": 6.8,
+
+  "_plate": "Back plate against the board; the dock's flat bottom lies on its front face. No cable runs inside it any more.",
+  "plate_thickness_mm": 5.0,
+  "plate_corner_r_mm": 3.0,
+  "top_margin_mm": 7.0,
+
+  "_fit": "The dock slides in sideways from the open (+X, right) side between the top lips and the shelf, which squeeze its 44.47 mm wall height by pinch_mm. The closed side has a cheek as the end stop.",
+  "side_clear_mm": 0.2,
+  "pinch_mm": 0.1,
+
+  "_cradle": "Shelf under the back face, shallow (the user's sketch curls only a few mm under it) so the cord drops straight down in front of it, anywhere along the slide. Cheek on the closed side only. The shelf stops 1 mm above the plate bottom edge.",
+  "cradle_depth_mm": 9.0,
+  "shelf_thickness_mm": 3.5,
+  "cheek_thickness_mm": 2.4,
+  "cheek_below_slope_mm": 3.0,
+
+  "_hooks": "Two wide lips over the tip, square to the slope: underside on the slope, top parallel to it from the plate top edge, 4.6 mm thick. The watch body sits about 12 mm down the slope from the tip, so the lips reach only 4.5 mm out from the wall (7 mm along the slope).",
+  "hook_reach_mm": 4.5,
+  "hook_x_mm": [7.0, 21.25],
+
+  "_finish": "Visible convex edges on the front (everything you see from the top of the print) get a 45 deg chamfer.",
+  "chamfer_mm": 0.8,
+  "_overhang": "Printed on its back, the lip undersides lean 49.6 deg from vertical (the dock's slope), 7 mm long: fine unsupported.",
+  "max_overhang_deg": 52.0
+}

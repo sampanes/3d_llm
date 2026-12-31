@@ -1,0 +1,26 @@
+{
+  "moving_assembly": false,
+
+  "_halves": "Rumble Pak replica shell halves (refs/). The front half lies rim up (rim z 31.02, its top); the back half lies rim down (its plug rim is z 1.41, outer face up at 9.11).",
+  "front_rim_z_mm": 31.02,
+  "back_rim_z_mm": 1.41,
+  "joint_close_mm": 0.3,
+
+  "_plug": "Assembled plug is 50.0 x 15.0 mm for the first 21.7 mm; then a 30 mm wide half-cylinder bulge on the front face rises to the shoulder (body step, 39.2 mm from the tip), which matches the 40 mm slot depth: the bulge rides in the curved scoop of the slot's top lip. Keep the plug up to just short of the shoulder; the flange is the stop.",
+  "plug_length_mm": 39.0,
+  "thin_until_mm": 21.5,
+
+  "_fill": "The pak is hollow; its inner cavity (x -16..16, z -5.7..5.2 with the joint at z 0) is filled by a core 0.3 mm bigger so it fuses to the walls. The tip has a 32 x 10.9 mm connector mouth into that cavity, where the controller's slot connector enters a real pak; it is kept as a pocket mouth_depth_mm deep (a guess: the real pak is hollow all the way). The two 4 mm keying grooves in the back face (x 17..21) stay as they are.",
+  "core_xz_mm": [-16.3, -6.0, 16.3, 5.5],
+  "mouth_xz_mm": [-16.0, -5.7, 16.0, 5.2],
+  "mouth_depth_mm": 15.0,
+
+  "_flange": "Plug outline grown by the margin: wider than the slot rim on every side, so it stops there; flat top for a holder.",
+  "flange_margin_mm": 3.0,
+  "flange_thickness_mm": 3.0,
+
+  "_slot": "User's controller slot, measured at the rim: 53.57 x 16.5 mm, 40 mm deep.",
+  "slot_mm": [53.57, 16.5, 40.0],
+
+  "voxel_mm": 0.12
+}

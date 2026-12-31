@@ -1,0 +1,22 @@
+{
+  "_units": "mm; board numbers are the user's nominal inches until measured",
+  "board_depth_mm": 228.6,
+  "board_thick_mm": 12.7,
+  "underside_z_mm": 228.6,
+  "gap_clear_mm": 0.4,
+  "rib_proud_mm": 0.5,
+  "lip_t_mm": 6.0,
+  "lip_h_mm": 9.0,
+  "leg_w_mm": 18.0,
+  "post_d_mm": 22.0,
+  "web_t_mm": 8.0,
+  "flange_d_mm": 36.0,
+  "flange_t_mm": 6.0,
+  "apex_below_top_mm": 24.0,
+  "roof_slope": 1.15,
+  "spring_fillet_mm": 25.0,
+  "foot_d_mm": 110.0,
+  "foot_h_mm": 8.0,
+  "plate_gap_mm": 10.0,
+  "colour": "#E4BD68"
+}

@@ -1,0 +1,54 @@
+{
+  "moving_assembly": false,
+
+  "_wall": "bin wall the hook clips over (user: 'like 6mm', plastic trough sitting on the tank)",
+  "WALL_T": 6.0,
+  "GAP_CLR": 0.6,
+
+  "_hook": "J profile; printed flat on its side so layers follow the bend and the stud's length",
+  "HOOK_W": 14.0,
+  "LEG_T": 4.5,
+  "BRIDGE_T": 4.5,
+  "IN_L": 15.0,
+  "OUT_BELOW_BOLT": 13.0,
+  "EDGE_R": 1.5,
+
+  "_stud": "r3: M12 stud through a sleeve that fills the 18 mm hole; axis BOLT_DROP below the wall top",
+  "BOLT_DROP": 19.0,
+  "STUD_D": 12.0,
+  "STUD_PITCH": 1.75,
+  "STUD_FLAT_R": 4.8,
+  "STUD_L": 19.0,
+  "STUD_LEAD": 1.0,
+  "ROOT_FILLET": 0.6,
+
+  "_panel": "estimated from the user's photos (bolt end 17 mm as the scale)",
+  "TARGET_HOLE_D": 18.0,
+  "TARGET_T": 3.0,
+  "RIM_FROM_CENTRE": 10.5,
+
+  "_sleeve": "top hat: flange outside under the hook leg, tube fills the hole, shorter than the panel",
+  "SLEEVE_OD": 17.5,
+  "SLEEVE_ID": 12.7,
+  "SLEEVE_TUBE_L": 2.4,
+  "SLEEVE_FLANGE_D": 24.0,
+  "SLEEVE_FLANGE_T": 1.2,
+
+  "_washer": "inside the box, flat cut on the rim side so the rim keys it",
+  "WASHER_OD": 28.0,
+  "WASHER_ID": 12.7,
+  "WASHER_T": 2.0,
+  "WASHER_FLAT": 10.0,
+  "WASHER_CUT2_AT": 4.0,
+  "WASHER_CUT2_ANG": 30.0,
+
+  "_nut": "slim knurled M12 that fits beside the rim",
+  "NUT_OD": 19.0,
+  "NUT_H": 8.0,
+  "NUT_GROOVES": 14,
+  "NUT_GROOVE_D": 2.6,
+  "NUT_SLOP_A": 0.15,
+  "NUT_SLOP_B": 0.25,
+  "NUT_DOT_D": 1.5,
+  "NUT_DOT_DEPTH": 0.5
+}

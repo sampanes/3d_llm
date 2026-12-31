@@ -1,0 +1,10 @@
+{
+  "board_cells_x": 6,
+  "board_cells_y": 5,
+  "pitch_mm": 28,
+  "thickness_mm": 6.8,
+  "mount_source": "openGrid Wall Mount.step",
+  "mount_shank_diameter_mm": 4.6,
+  "mount_countersink_diameter_mm": 8,
+  "mount_seat_top_z_mm": 2.4
+}

@@ -1,0 +1,29 @@
+{
+  "moving_assembly": false,
+
+  "image": "refs/cat_fish.png",
+  "threshold": 128,
+  "min_shape_area_px": 200,
+  "simplify_px": 0.6,
+
+  "cat_width_mm": 50.0,
+  "fish_scale": 1.0,
+  "min_gap_mm": 5.0,
+
+  "border_mm": 6.0,
+  "thickness_mm": 2.0,
+  "edge_land_mm": 0.4,
+  "bevel_angle_deg": 45.0,
+  "cone_segments": 64,
+
+  "scoops": [
+    {"name": "butt_top",   "anchor_px": [500, 560],  "width_mm": 16.0, "reach_mm": 11.0, "rise_mm": 8.0},
+    {"name": "back_feet",  "anchor_px": [400, 1090], "width_mm": 16.0, "reach_mm": 11.0, "rise_mm": 8.0}
+  ],
+  "scoop_shift_in_mm": 0.0,
+  "scoop_min_clear_mm": 2.0,
+  "scoop_overlap_mm": 3.0,
+  "scoop_lip_mm": 2.0,
+  "scoop_fillet_mm": 1.5,
+  "scoop_inset_mm": 0.5
+}

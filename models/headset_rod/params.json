@@ -1,0 +1,43 @@
+{
+  "moving_assembly": false,
+
+  "_use": "v3. One openGrid cell. A short rod sticks out of the wall angled up. The charging cord's USB-A plug plugs into a pocket in the rod's tip, the cable comes back over the tip and wraps round the rod toward the wall, and the last bit of cable before the magnetic plug snaps into a flexing two-prong clip on the plate under the rod. The headset hangs by its back band over the wrapped rod. The whole cell pulls off the wall with the cord on it. v1 (V notches, kept as model_v1_notch.py) captured nothing; v2 (pigtail) was rejected.",
+
+  "_board": "openGrid Full: 28 mm pitch, 6.8 mm thick, one official Bare Snap (upstream STEP, unmodified).",
+  "snap_file": "openGrid Bare Snap.step",
+  "pitch_mm": 28.0,
+  "board_thickness_mm": 6.8,
+
+  "_plate": "Back plate, one cell.",
+  "plate_thickness_mm": 4.0,
+  "plate_corner_r_mm": 3.0,
+  "chamfer_mm": 0.8,
+
+  "_rod": "Rod axis tilted up from horizontal by tilt_deg, root centred on the cell. Stadium section core_w x core_h (flat top so the band does not roll), flaring at the tip to core + 2 * flange_radial_mm over flare_angle_deg from the axis, then a short straight rim. rod_length_mm is along the axis from the plate front.",
+  "tilt_deg": 15.0,
+  "rod_length_mm": 28.0,
+  "core_w_mm": 16.0,
+  "core_h_mm": 10.0,
+  "flange_radial_mm": 6.0,
+  "flare_angle_deg": 35.0,
+  "rim_mm": 1.5,
+  "root_embed_mm": 2.0,
+
+  "_usb": "USB-A plug shell is standard 12.0 x 4.5 mm, 12 mm long. The pocket in the tip end takes it like a slightly loose port.",
+  "usb_pocket_w_mm": 12.3,
+  "usb_pocket_h_mm": 4.8,
+  "usb_pocket_depth_mm": 11.0,
+
+  "_cable": "Cable not measured: about 2.2 mm judged from the photo against the 12 mm USB-A shell. Clip works for about 1.8 to 3 mm.",
+  "cable_guess_mm": 2.2,
+
+  "_clip": "Two prongs stand out of the plate front below the rod, centred, running from the plate's bottom edge up clip_height_mm. Between them a vertical channel: a round seat clip_seat_mm across at the plate, a mouth clip_mouth_mm wide at the prong tips (narrower than the cable, so it snaps past and stays), with a lead-in. Prongs are clip_prong_mm thick so they flex.",
+  "clip_height_mm": 5.0,
+  "clip_reach_mm": 6.0,
+  "clip_prong_mm": 1.8,
+  "clip_seat_mm": 2.3,
+  "clip_mouth_mm": 1.5,
+  "clip_leadin_mm": 3.2,
+
+  "max_overhang_deg": 52.0
+}

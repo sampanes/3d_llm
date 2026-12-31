@@ -1,0 +1,25 @@
+{
+  "length_mm": 355.6,
+  "base_depth_mm": 127.0,
+  "height_mm": 152.4,
+
+  "ridge_radius_mm": 3.8,
+  "strut_radius_mm": 3.5,
+
+  "cell_size_mm": 34.0,
+  "relax_iters": 8,
+
+  "warp_amplitude_mm": 1.5,
+  "warp_frequency": 0.03,
+
+  "rail_width_mm": 12.0,
+  "base_height_mm": 6.0,
+  "end_rail_radius_mm": 3.5,
+  "center_rib_thickness_mm": 6.0,
+
+  "blend_mm": 2.5,
+
+  "seed": 7,
+  "voxel_mm": 0.6,
+  "decimate_to": 450000
+}

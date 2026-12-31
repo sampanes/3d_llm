@@ -1,0 +1,38 @@
+{
+  "moving_assembly": false,
+
+  "_laptops": "User 2026-12-01, round 3: 'more scoopy'. ONE laptop at a time, either of two (refs/two_laptops_edge.jpg: rounded bottom edges, one tapered). The pair stacked measures 41.69 mm (refs/caliper_two_laptops.jpg); the user puts one at 'like 22', so the pocket takes 22 mm. Folded shut, flat against the wall, standing on a long edge. Round 2 (one 16 mm laptop, 42 deg sloped floor, one piece on the snaps) is kept as output/laptop_wall_scoop_r2_slope.stl.",
+  "laptops_thickness_mm": 22.0,
+  "pocket_clear_mm": 2.3,
+  "laptop_edge_r_mm": 3.0,
+  "laptop_proxy_width_mm": 120.0,
+  "laptop_proxy_height_mm": 120.0,
+
+  "_board": "openGrid Full: 28 mm pitch, 6.8 mm thick. 2 x 2 cells, four official Bare Snaps (upstream STEP, unmodified), one per cell, as garmin_dock_clip.",
+  "snap_file": "openGrid Bare Snap.step",
+  "pitch_mm": 28.0,
+  "cells": 2,
+  "board_thickness_mm": 6.8,
+  "plate_thickness_mm": 5.0,
+  "plate_corner_r_mm": 3.0,
+
+  "_two_parts": "A real U (upright front wall) cannot print on the snaps (front wall = ceiling) and snaps cannot print on their side (235 mm2 overhang each vs 63 flat). So: PLATE printed flat on its back with a vertical dovetail rail on its front; SCOOP printed upright (as installed) with a matching slot in its back, open at the bottom and closed at the top: it drops onto the rail from above and its weight seats the slot's roof on the rail's top.",
+  "rail_base_w_mm": 12.0,
+  "rail_top_w_mm": 18.0,
+  "rail_h_mm": 5.0,
+  "rail_top_y_mm": 22.0,
+  "slot_clear_mm": 0.05,
+  "slot_depth_clear_mm": 0.3,
+
+  "_scoop": "U profile extruded across X: back wall (holds the slot), floor, front wall. Inner corners filleted big for the scoop look and to cradle the laptops' rounded edges. Outer bottom-front edge chamfered 45 deg (prints upright). The slot's roof is a 45 deg peak so it needs no bridge; the rail's top is the same peak.",
+  "scoop_width_mm": 56.0,
+  "back_wall_mm": 8.5,
+  "floor_mm": 4.0,
+  "front_wall_mm": 4.0,
+  "retention_mm": 25.0,
+  "inner_r_mm": 10.0,
+  "outer_chamfer_mm": 10.0,
+  "lip_chamfer_mm": 2.0,
+
+  "max_overhang_deg": 46.0
+}

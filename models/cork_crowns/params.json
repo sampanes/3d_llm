@@ -1,0 +1,36 @@
+{
+  "moving_assembly": false,
+
+  "_cork": "CORK_D is a nominal wine cork (24 mm), not measured. The crush ribs grip roughly 22.5-24.5; measure the real cork and change CORK_D if it is outside that.",
+  "CORK_D": 24.0,
+  "CORK_CLR": 0.2,
+  "RIB_N": 8,
+  "RIB_H": 0.8,
+  "RIB_W": 1.6,
+  "LEADIN": 0.6,
+  "SOCKET_H": 7.0,
+  "LEDGE": 1.6,
+
+  "BAND_WALL": 2.4,
+  "BAND_H": 10.0,
+  "BEAD": 0.8,
+  "BEAD_H": 1.6,
+  "GEM_W": 3.6,
+  "GEM_H": 4.4,
+  "GEM_P": 1.0,
+
+  "PT_WALL": 2.0,
+  "FLARE": 12.0,
+  "VALLEY": 0.6,
+  "BALL_R": 2.2,
+
+  "PRINCESS_N": 5,
+  "HEARTS_N": 5,
+  "STARS_N": 5,
+  "STAR_R": 5.0,
+  "FLOWER_N": 8,
+  "PETAL_TALL": [8.0, 3.4],
+  "PETAL_SHORT": [5.5, 2.8],
+
+  "STYLES": ["princess", "hearts", "stars", "flower"]
+}

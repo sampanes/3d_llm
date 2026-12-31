@@ -1,0 +1,53 @@
+{
+  "moving_assembly": true,
+  "_note": "Handheld gear bar v1. Upper-case keys are written to output/gen/params.scad. Units mm.",
+
+  "GRID": 28.0,
+  "MOD": 2.0,
+  "PA": 20.0,
+  "Z_BIG": 36,
+  "Z_SMALL": 20,
+  "BACKLASH_EACH": 0.125,
+  "GEAR_T": 8.2,
+
+  "_bearing": "608 = 8 x 22 x 7. Seat grips 5 mm, rest relieved. Ledge touches the outer ring only, shoulders (boss, knob neck) touch the inner ring only.",
+  "BRG_ID": 8.0,
+  "BRG_OD": 22.0,
+  "BRG_W": 7.0,
+  "SEAT_D": 22.0,
+  "SEAT_GRIP": 5.0,
+  "RELIEF_D": 22.4,
+  "LEDGE_T": 1.2,
+  "LEDGE_ID": 19.8,
+  "SHOULDER_D": 11.0,
+  "SPIGOT_D": 7.8,
+  "SPIGOT_H": 3.2,
+
+  "_hardware": "1/4-20 x 1-1/4 in hex bolt (31.75 under head, head 10.9 AF x 4.5) and nut 11.1 AF x 5.5. Pocket 11.3 AF and bore 6.8 were coupon-tested on the laptop holder.",
+  "BOLT_LEN": 31.75,
+  "HEAD_H": 4.5,
+  "NUT_H": 5.5,
+  "HEX_AF": 11.3,
+  "BORE": 6.8,
+  "NUT_POCKET": 6.0,
+  "HEAD_POCKET": 4.8,
+
+  "FRAME_T": 9.0,
+  "BOSS_H": 2.0,
+  "HUB_R": 15.0,
+  "WAIST_W": 22.0,
+  "GRIP_X0": 100.0,
+  "GRIP_X1": 148.0,
+  "GRIP_R": 13.0,
+  "GRIP_H": 14.0,
+  "GRIP_HOLES": [112.0, 140.0],
+
+  "CRANK_R": 24.0,
+  "CRANK_D": 10.0,
+  "CRANK_H": 14.0,
+
+  "KNOB_D": 24.0,
+  "KNOB_NECK_H": 1.0,
+  "KNOB_SCALLOPS": 8,
+  "KNOB_SCALLOP_D": 6.0
+}

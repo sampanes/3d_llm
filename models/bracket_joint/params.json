@@ -1,0 +1,43 @@
+{
+  "moving_assembly": false,
+
+  "_frame": "X = along the bracket, Y = bracket height (the main load plane, in the bed plane), Z = thickness (up on the bed). Both halves print as modelled; the assembled frame is the print frame.",
+  "H": 24.0,
+  "T": 12.0,
+  "LM": 30.0,
+  "LF": 24.0,
+
+  "_tongue": "Hex tongue on the male: flat bottom on the bed, 45 deg chevron faces out to +-A at z C, back in to a flat top at 2C. Only the four chevron faces locate it (through crush ribs); the flats are clear.",
+  "LT": 18.0,
+  "TONGUE_A": 7.0,
+  "TONGUE_C": 4.0,
+  "TIP_LEAD": 2.0,
+  "SOCK_CLR": 0.15,
+  "TOP_CLR": 0.4,
+  "SOCK_EXTRA": 1.0,
+  "MOUTH": 0.8,
+  "RIB_W": 1.2,
+
+  "_sweep": "One coupon pair per entry. Round 1 (A/B/C = rib 0.1/0.2/0.3, hook 1.0, arm 18): C forced in 75% and needed pliers, A and B fit but the click was weak (arm snapped back only 0.4). Round 2 keeps rib 0.2 and deepens the hook.",
+  "VARIANTS": [
+    {"LABEL": "D", "RIB_I": 0.2, "HOOK_H": 1.4},
+    {"LABEL": "E", "RIB_I": 0.2, "HOOK_H": 1.8}
+  ],
+
+  "_latch": "Two latch arms on the female's Y edges reach over the male and hook a notch. The catch face leans CATCH_ANGLE from square so the arm's leftover deflection DRAW pulls the end faces shut; at 20 deg it is close to self-locking in pull.",
+  "ARM_L": 22.0,
+  "ARM_T": 1.8,
+  "ARM_GAP": 0.2,
+  "HOOK_LEAD": 30.0,
+  "HOOK_FLAT": 0.8,
+  "CATCH_ANGLE": 20.0,
+  "DRAW": 0.4,
+  "NOTCH_DEEP": 0.3,
+  "ARM_TIP_GAP": 1.5,
+  "FLOOR_LEAD_EXTRA": 0.4,
+
+  "_ef": "Elephant-foot relief: the bottom EF_H of every part is inset EF_D so the end faces close flat.",
+  "EF_D": 0.15,
+  "EF_H": 0.4,
+  "LABEL_DEPTH": 0.4
+}

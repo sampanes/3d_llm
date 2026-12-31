@@ -1,0 +1,83 @@
+{
+  "_units": "mm; board numbers are the user's nominal inches until measured",
+  "_plan": "per frame: white upper (top to the cuff, printed upside down) + 2 black socks (feet up to a pointed cuff) on a hidden white core; gold holder on 4 mm dowels",
+  "board_depth_mm": 228.6,
+  "board_thick_mm": 12.7,
+  "underside_z_mm": 228.6,
+  "holder_seat_t_mm": 10.0,
+  "lip_h_mm": 10.0,
+  "lip_t_mm": 6.0,
+  "lip_curl_mm": 3.0,
+  "gap_clear_mm": 0.4,
+  "rib_proud_mm": 0.5,
+  "holder_reveal_mm": 1.5,
+  "holder_round_mm": 3.0,
+  "foot_half_mm": 124.0,
+  "waist_half_mm": 100.0,
+  "waist_z_mm": 92.0,
+  "top_half_mm": 121.0,
+  "arch_half_mm": 62.0,
+  "arch_apex_z_mm": 190.0,
+  "arch_apex_deg": 52.0,
+  "arch_floor_x_mm": 54.0,
+  "half_t_top_mm": 20.0,
+  "half_t_waist_mm": 11.0,
+  "half_t_foot_mm": 55.0,
+  "foot_flare_h_mm": 55.0,
+  "top_flare_from_z_mm": 110.0,
+  "edge_round_mm": 7.0,
+  "pin_d_mm": 4.0,
+  "pin_len_mm": 25.0,
+  "pin_x_mm": 92.0,
+  "leg_hole_d_mm": 4.3,
+  "leg_hole_depth_mm": 18.5,
+  "holder_hole_d_mm": 4.5,
+  "holder_hole_depth_mm": 7.5,
+  "voxel_mm": 0.8,
+  "final_voxel_mm": 0.5,
+  "colours": {
+    "white": "#F2F0EA",
+    "gold": "#E4BD68",
+    "black": "#1C1C1C"
+  },
+  "core_wall_mm": 3.5,
+  "core_bottom_z_mm": 40.0,
+  "core_clear_mm": 0.2,
+  "core_floor_gap_mm": 1.0,
+  "_cuff": "front-view line (right leg, x z) where black meets white, from outside the outer edge, through a small point on the outer edge, diagonally up to a tip on the arch edge (user's sketch 2026-12-07)",
+  "cuff_line": [
+    [
+      112,
+      86
+    ],
+    [
+      99,
+      84
+    ],
+    [
+      90,
+      79
+    ],
+    [
+      76,
+      95
+    ],
+    [
+      52,
+      131
+    ],
+    [
+      33,
+      156
+    ],
+    [
+      16,
+      172
+    ],
+    [
+      4,
+      184
+    ]
+  ],
+  "core_top_z_mm": 140.0
+}
