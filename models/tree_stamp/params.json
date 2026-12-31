@@ -1,0 +1,19 @@
+{
+ "clearance": 0.25,
+ "lead_in": 0.4,
+ "lead_in_h": 0.6,
+ "plug": 3.0,
+ "line_h": 2.65,
+ "lip": 3.0,
+ "ear_span": 92.0,
+ "ear_w": 20.0,
+ "dough": 6.35,
+ "press_depth": 2.0,
+ "edge_t": 0.84,
+ "edge_flat": 1.6,
+ "edge_taper": 2.4,
+ "ko_clearance": 0.4,
+ "ko_wall": 2.5,
+ "ko_travel": 10.6,
+ "ko_lip": 2.4
+}

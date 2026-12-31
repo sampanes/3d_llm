@@ -29,6 +29,9 @@ no_track_scratchpad/
 # Model build outputs (regenerable from model.py + params.json)
 models/*/output/
 
+# Someone else's download, not ours to publish (see models/tree_stamp/spec.md)
+models/tree_stamp/vendor/
+
 # Reference pictures (concepts, photos): local only. Add one with `git add -f` after checking it is OK to publish
 models/*/refs/
 
