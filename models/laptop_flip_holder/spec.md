@@ -27,7 +27,7 @@ World frame = the user's `mockup.blend`: X right, Y back (screen hangs at -Y), Z
 | Ports from hinge edge | USB-C 19, audio 38 | measured by the user |
 | Roll axis | along Y at x 0, z 103.5 | raised to clear the measured arm head |
 | Roll range | +-12 deg | |
-| Laptop bottom | z 144.0 | spine top 135.5 + 8.5 retainer shelf |
+| Laptop bottom | z 144.9 | arm top (6 under the spine top) + 9.4 retainer shelf (2026-12-04 rack) |
 | 608 seat | 21.9 press, ledge 20 | fit coupon (gear3d) |
 | Pin core hole | 4.3 slide with two 4.1 x 2 mm pinch rings (1 mm tapers) at 30% / 70% of the length; push by hand, never hammer | 4.1 was too tight over 25-30 mm vertical cores: hammering the pin in snapped a bolt_cup at the head (fit test 2026-11-10) |
 | 608 seat 21.9 / ledge 20 | good | fit test 2026-11-10 |
@@ -37,7 +37,7 @@ World frame = the user's `mockup.blend`: X right, Y back (screen hangs at -Y), Z
 | Spine hex hardware, all 8 pockets | head measured 10.9 AF x 4.5 tall; rod measured about 6.1; model 11.3 AF x 4.8 deep with a 0.6 opening lead-in and 6.8 through-bore | user 2026-11-14; this row remains the head geometry. The 11.1 AF x 5.5 mating nut is now parameterized separately for the lugs below; update the remaining parts one at a time |
 | Spine-to-lug nuts, 4 pockets | nut measured 11.1 AF x 5.5 tall; coupon-selected pocket 11.3 AF, 3.0 capture depth, 6.8 through-bore, 18 x 3 downward collar | user 2026-11-14: the middle coupon feels good for both nut and bolt. The nut may protrude; preserve the original 6 mm flange as its load-bearing roof |
 | Gold knob hardware, 8 identical | 1/4-20 x 1-1/4 in hex bolt (31.75 under-head), measured nut 11.1 AF x 5.5; knob pocket 11.3 AF x 6.0, 4.0 bearing floor, pause Z 10.0 after layer 50 at fixed 0.20 | user 2026-11-14: knobs capture the nuts and rotate; the stationary bolt heads remain in the spine or laptop retainers. The 26.8 mm capped tower hides the hinge's worst-case 20.55 mm bolt protrusion |
-| Retainer slider hardware, 4 identical | measured head 10.9 AF x 4.5; pocket 11.3 AF x 5.5 with 0.6 lead-in; 6.8 bore; 3.0 load-bearing floor in an 8.5 shelf; 20.0 minimum boss | same 1/4-20 x 1-1/4 in bolt and rotating captive-nut knob as the hinges. The deeper application pocket leaves the head about 1.0 mm shy of the hard laptop plane; cover the support face with about 0.8 mm adhesive felt/TPU |
+| Retainer slider hardware, 4 identical | measured head 10.9 AF x 4.5; pocket 11.3 AF x 5.5 with 0.6 lead-in; 6.8 bore; 3.9 load-bearing floor in a 9.4 shelf (3.0 under the rack grooves); 20.0 minimum boss | same 1/4-20 x 1-1/4 in bolt and rotating captive-nut knob as the hinges. The deeper application pocket leaves the head about 1.0 mm shy of the hard laptop plane; cover the support face with about 0.8 mm adhesive felt/TPU |
 | Printed threads | M12 x 1.75, BOSL2 $slop 0.15 | test knob + lock bolt printed 2026-11-10: runs smooth |
 
 ## Parts (print orientation, supports)
@@ -50,9 +50,10 @@ World frame = the user's `mockup.blend`: X right, Y back (screen hangs at -Y), Z
 | spine | 1 | upside down, no supports | drone-frame style (user 2026-11-12: "not so blocky and boring"): waisted bar, 7 diamond windows (45 deg, self-supporting), swept ear wings; all 8 top-opening hex pockets use the 2026-11-14 measured hardware. v2 (2026-11-13, folds flat): pivots at x +-56 front, +-29 back, full-depth gusset under the front wings |
 | spine_hex_coupon | 1 test only | pocket openings down, matching the spine | left-to-right: 11.1 / 11.3 / 11.5 AF. Physical result 2026-11-14: middle 11.3 feels good for both nut and bolt; 4.8 depth leaves the bolt head barely shy, while the taller nut would need more depth to sit shy |
 | arm | 4 | flat | tapered (28 -> 20), knuckle bore 11.5 on the spigot, window, side flutes, 6.8-wide rod slot with centers 47..145 from the pivot |
-| cup_front_r/l (front adjustment fins) | 1 + 1 | base down, no supports | rounded 8.5 mm shelf + 10.5 mm tall side fin that ramps away before the first port at 19 mm; top-loaded 1/4-20 head on a 3 mm floor |
+| cup_front_r/l (front adjustment fins) | 1 + 1 | base down, no supports | rounded 9.4 mm shelf (rack grooves underneath) + 10.5 mm tall side fin that ramps away before the first port at 19 mm; top-loaded 1/4-20 head on a 3.9 mm floor |
 | cup_back_r/l (rear scoop grabbers) | 1 + 1 | base down; tree supports below the upper lip | deep rounded scoop with rising side/back walls, M12 upper pressure adjuster, and the same top-loaded 1/4-20 slider interface |
 | knob_q20 | 8 | bearing face down; fixed 0.20 layers; pause after layer 50 at Z 10.0 | one universal gold 26 mm scalloped knob. Drop a plain 1/4-20 nut into each calibrated 11.3 AF pocket, then the print contracts to a 7.2 mm blind well and closes as a capped teepee. Four serve the hinges; four serve the laptop retainers |
+| knob_wing | 1 | rim down, wings up; no supports; 4 mm brim | loose wing key for any 26 mm scalloped knob (q20 and the #8 spares). Slide it up over the tower: the 0.4-clearance socket keys on the six scallops and a 45-degree seat stops it on the grip edge, rim 2.4 mm off the arm. Pinch the 74 mm wings like a wing nut. Fits every knob position: tightest is the front hinge (lug_front at r 40, mount at r 32 but 5 mm deeper than the key) |
 | axle_bolt | 1 | knob down | rear 608 axle, threads into the rear cheek |
 | lock_bolt | 1 | knob down | roll lock through the arc slot into the rear lug |
 | thumbscrew, lip_nut | 2 + 2 | knob down / flat | press the palm-rest corners down |
@@ -209,3 +210,65 @@ at their measured 10.9 AF x 4.5 envelope so laptop clearance is checked rather t
   be inspected to prove its pause occurs after layer 50 at Z 10.0, before the first capture-taper
   path at Z 10.2. At the pause, all eight nuts must sit below the rim and all insertion bolts must
   be removed before resume.
+
+## Toothed hinges (user 2026-12-03)
+
+Prototype assembled and used for an evening. Verdict: "it bows and doesn't stay put no
+matter how much I tighten." The ear/knuckle faces were flat and smooth, so only friction on a
+26 mm disc resisted a 100-150 mm arm lever, and the 8 mm knuckle / 7.6 mm ear (2.8 mm under the
+bolt head) flexed. User: "thicken and add grooves to these joints such that they interlock more
+and more when tight."
+
+Round 2 (teeth only, arms 5 lower) was sliced as a test pair (hinge_coupon_teal, printed
+2026-12-03). User then asked for: teeth "recessed about 50% on each surface ... protrusion proud
+of the surface but also cut ins shy of it, and the flat area around teeth touch flat to flat",
+"a lot more strength for the bowing", and accepts buying longer bolts. Round 3 (current):
+
+- Face: flat land ring at `HIRTH_ZP` from `HIRTH_R` 9 to `HIRTH_LAND_R` 12.5 where ear and
+  knuckle bear flat on flat; inside it 24 Hirth teeth (15 deg steps, 60 deg flanks, every facet
+  through a point on the axis) standing half above and half below the land plane (2.04 mm valley
+  to peak at r 9). Each part's tooth sheet sits `HIRTH_GAP`/2 = 0.1 into the part (flank play
+  ~0.1 mm) and its peaks are cut back `HIRTH_TRUNC` 0.15, so the land takes the clamp. Outside
+  the land each part steps back `HIRTH_RIM` 0.3, so the knuckle neck never rubs a wing.
+  Geometry: one stepped polyhedron `hirth_cap` (knuckle); the ear is it mirrored about the land
+  plane and turned half a tooth. Ring points include the half-tooth-shifted set, so both walls
+  at r 9 share facets (otherwise 0.008 mm^3 chord overlap).
+- Phase: teeth are phased per pivot to the deployed arm angle (`HINGE_PHASE`), so the current
+  laptop fits exactly; folding is a whole-tooth turn (90 deg = 6 teeth). To swing an arm: back
+  the knob off ~1.5 turns, drop the arm `HZ_LIFT` (1.53 mm), turn, re-seat, tighten.
+  fold_check.py models that drop while an arm moves; spine/arm clearance 0 (land contact).
+- Strength: `SPINE_H` 16 -> 22 (spine and arms), `ARM_DROP` 6: joint 28 thick, knuckle 14 (12.8
+  under its valleys, vs 8), ear 14 (8.0 under the bolt head, vs 2.8). Stiffness ~ h^3: arms and
+  spine ~2.6x, knuckle ~4x, ear wings ~6x. Laptop height unchanged (bottom 144.0, 2.5 above the
+  spine top).
+- Bolts: all eight knob bolts become 1/4-20 x 1-1/2 in (`KNOB_Q20_BOLT_LENGTH` 38.1): hinge stack
+  23.2 (tip 14.9 into the knob), retainer stack 25.0 (tip 13.1, 3.6 past a full nut). Same gold
+  knobs. Lug bolts unchanged: their spine pockets are `SPINE_H - SPINE_H_LUG_REF` (6) deeper.
+- Reprint: spine + 4 arms. Knobs, retainers, roll head unchanged. Test pair:
+  `hinge_coupon_ear` + `hinge_coupon_knuckle`.
+
+## Slider rack (user 2026-12-04)
+
+User: "for the swingy arms i almost wanna add a sort of tiny-toothed 'ridged' strip on each side
+of the bolt channel and opposite ridges on the bottom of my thingies that I place." Retainers
+only held by friction on the arm top; this makes them lock in steps.
+
+- Arm: two strips of cross ridges on the arm top, lanes `RACK_Y0` 4.0 to 8.0 off the slot axis,
+  from x `RACK_X0` 39 to the tip, clipped `RACK_EDGE` 2 inside the arm outline. Ridges
+  `RACK_PITCH` 2.0, `RACK_H` 0.8 tall, 45 deg flanks (90 deg V), 0.4 crest flat, crests at
+  x = k * pitch from the pivot.
+- Retainers: matching V grooves cut up into the base (the ridge profile grown `RACK_GAP` 0.1,
+  lanes `RACK_LANE_CLR` 0.3 wider each side), phased to each bolt's design radius (`CUP_ARM`,
+  written by model.py) so the current laptop position is seated. The rest of the base bears flat
+  on the arm top. About 0.14 mm play along the arm.
+- Why ridges on the arm and grooves in the retainers: the arm prints top up; the retainers print
+  base down, where a groove is a 45 deg overhang and a ridge would stand on its tip.
+- Floor: the grooves take 0.9 out of the retainer floor, so `SLIDER_FLOOR` 3.0 -> 3.9 and
+  `SHELF_T` 8.5 -> 9.4 (3.0 still under the bolt head). Laptop rises 0.9 (bottom 144.9).
+  Retainer stack 25.9: a 1-1/2 in bolt reaches 12.2 into the knob, 2.7 past a full nut.
+- Use: loosen the knob about one turn so the retainer lifts off the ridges, slide, re-tighten.
+  Steps of 2 mm. The grooves follow the deployed arm angle: if an arm is turned to another tooth
+  for a different laptop, the retainer crosses the ridges at that angle and will not seat.
+- Reprint: 4 arms (with the hinge round 3) + 4 retainers. Test pair: `rack_coupon_arm` (arm tip
+  end from z 6 up, slot end included so it is one piece) + `rack_coupon_cup` (real pocket, floor
+  and grooves). Its short stack takes the current 1-1/4 in bolt and a gold knob.

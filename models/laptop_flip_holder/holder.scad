@@ -23,8 +23,18 @@ BOSS = [LOCK_RS * cos(LOCK_THETA0), Z_ROLL + LOCK_RS * sin(LOCK_THETA0)];
 BOSS_Y1 = R_CHEEK0 - 0.2;
 SB = Z_ROLL + SPINE_ABOVE_AXIS;        // spine bottom = arm bottom
 ST = SB + SPINE_H;                     // spine top = arm top
-PAD_TOP = ST + SHELF_T;                // laptop bottom
-EAR_Z0 = SB + KNUCKLE_T + KN_GAP;
+// The arms hang ARM_DROP below the spine so the hinge (knuckle + ear) is SPINE_H + ARM_DROP
+// thick; the laptop still clears the spine top because the arm top is ARM_DROP under it.
+ARM_Z0 = SB - ARM_DROP;                // arm bottom
+ARM_TOP = ARM_Z0 + SPINE_H;            // arm top: the retainers sit here
+PAD_TOP = ARM_TOP + SHELF_T;           // laptop bottom
+// Hinge face (arm-local z, 0 = arm bottom): knuckle and ear meet flat-to-flat on a land ring
+// at HIRTH_ZP (r HIRTH_R..HIRTH_LAND_R); inside it, Hirth teeth stand half above and half
+// below that plane.  Every tooth facet runs through a point on the axis, so the teeth mesh at
+// every radius: HZ_S * r valley to peak.
+HZ_STEP = 360 / HIRTH_N;
+HZ_S = 2 * sin(HZ_STEP / 4) * tan(HIRTH_FLANK);
+EAR_Z0 = ARM_Z0 + HIRTH_ZP;            // ear underside = the land plane (teeth inside HIRTH_R)
 SP_Y1 = PY_B + EAR_R;
 XE = LAPTOP_W / 2;
 YF = HINGE_Y;
@@ -103,11 +113,12 @@ module nut8_pocket(x, y, z_top, z_bot) {
 // the spine's top face, which is placed against the bed, to tolerate elephant
 // foot.  Rotate 30 degrees so the paired centre pockets face flats toward one
 // another and retain the most material between them.
-module spine_hex_pocket(x, y, z_top, z_bot, af = SPINE_HEX_AF_MEASURED + SPINE_HEX_AF_CLEARANCE) {
+module spine_hex_pocket(x, y, z_top, z_bot, af = SPINE_HEX_AF_MEASURED + SPINE_HEX_AF_CLEARANCE,
+                        depth = SPINE_HEX_DEPTH) {
     d = af / cos(30);
     d_open = (af + SPINE_HEX_LEADIN_EXTRA) / cos(30);
-    translate([x, y, z_top - SPINE_HEX_DEPTH]) rotate([0, 0, 30])
-        cylinder(d = d, h = SPINE_HEX_DEPTH - SPINE_HEX_LEADIN + E, $fn = 6);
+    translate([x, y, z_top - depth]) rotate([0, 0, 30])
+        cylinder(d = d, h = depth - SPINE_HEX_LEADIN + E, $fn = 6);
     translate([x, y, z_top - SPINE_HEX_LEADIN]) rotate([0, 0, 30])
         cylinder(d1 = d, d2 = d_open, h = SPINE_HEX_LEADIN + E, $fn = 6);
     translate([x, y, z_bot - 1]) cylinder(d = SPINE_HEX_BORE, h = z_top - z_bot + 2, $fn = 32);
@@ -253,6 +264,115 @@ module lug(front) {
     }
 }
 
+// ---------------- hinge face (user 2026-12-03) ----------------
+// Round 1 (flat smooth faces) slipped at any torque.  Round 2 (teeth only) was redone so the
+// teeth are half proud of / half cut into each face and the land around them bears flat on
+// flat (user: "protrusion proud of the surface but also cut ins shy of it").
+// hirth_cap(z_base) is the KNUCKLE side: solid from z_base up to a stepped sheet: teeth
+// (r <= HIRTH_R), flat land at HIRTH_ZP (to HIRTH_LAND_R), then a rim HIRTH_RIM lower (to
+// HIRTH_OUT_R) so nothing outside the land touches.  Its tooth sheet sits HIRTH_GAP / 2 into
+// the part and its peaks are cut back HIRTH_TRUNC of the full height (valleys stay sharp), so
+// the land, not a tooth tip, takes the clamp.  The knuckle is intersected with this cap.  The
+// EAR side is a plug: the same solid (no rim, r <= HIRTH_R + 0.5) mirrored about HIRTH_ZP and
+// turned half a tooth, set into a hole in an ear layer whose underside is the land plane.
+function hz_w(u) = 1 - abs(2 * u - 1);
+function hz_dedupe(f) = [for (i = [0 : len(f) - 1]) if (f[i] != f[(i + 1) % len(f)]) f[i]];
+module hirth_cap(z_base, RL = HIRTH_LAND_R, RO = HIRTH_OUT_R) {
+    tr = HIRTH_TRUNC; R = HIRTH_R;
+    rim = RO > RL;
+    zp = HIRTH_ZP; dz = -HIRTH_GAP / 2;
+    wc = 0.5 - dz / (HZ_S * R);                 // the tooth sheet crosses zp at w = wc
+    u0 = [0, tr / 2, wc / 2, (1 - tr) / 2, 0.5, (1 + tr) / 2, 1 - wc / 2, 1 - tr / 2];
+    // plus the same points half a tooth on, so the ear (this cap turned half a tooth) has its
+    // facets at exactly the same angles and the two walls at HIRTH_R coincide instead of cross
+    us = deduplicate(sort(concat(u0, [for (u = u0) (u + 0.5) % 1])));
+    m = len(us);
+    n = HIRTH_N * m;
+    ang = [for (k = [0 : HIRTH_N - 1]) for (u = us) (k + u) * HZ_STEP];
+    zt = [for (k = [0 : HIRTH_N - 1]) for (u = us) zp + dz + HZ_S * R * (min(hz_w(u), 1 - tr) - 0.5)];
+    cross = [for (i = [0 : n - 1]) abs(zt[i] - zp) < 1e-9];
+    fpos = [for (i = [0 : n - 1]) if (!cross[i]) i];               // land-edge points not on a crossing
+    frank = [for (i = [0 : n - 1]) len([for (j = fpos) if (j < i) j])];
+    ring = function(r, z) [for (i = [0 : n - 1]) [r * cos(ang[i]), r * sin(ang[i]), z]];
+    T = [for (i = [0 : n - 1]) [R * cos(ang[i]), R * sin(ang[i]), zt[i]]];
+    F = [for (i = fpos) [R * cos(ang[i]), R * sin(ang[i]), zp]];
+    nf = len(F);
+    pts = rim ? concat(T, F, ring(RL, zp), ring(RL, zp - HIRTH_RIM), ring(RO, zp - HIRTH_RIM), ring(RO, z_base),
+                       [[0, 0, zp + dz], [0, 0, z_base]])
+              : concat(T, F, ring(RL, zp), ring(RL, z_base), [[0, 0, zp + dz], [0, 0, z_base]]);
+    t = function(i) i % n;
+    f = function(i) cross[i % n] ? i % n : n + frank[i % n];
+    l = function(i) n + nf + i % n;
+    mm = function(i) 2 * n + nf + i % n;
+    o = function(i) 3 * n + nf + i % n;
+    b = function(i) 4 * n + nf + i % n;
+    A = (rim ? 5 : 3) * n + nf;
+    D = A + 1;
+    faces = rim ? concat(
+        [for (i = [0 : n - 1]) [A, t(i + 1), t(i)]],
+        [for (i = [0 : n - 1]) hz_dedupe([t(i), t(i + 1), f(i + 1), f(i)])],
+        [for (i = [0 : n - 1]) [f(i), f(i + 1), l(i + 1), l(i)]],
+        [for (i = [0 : n - 1]) [l(i), l(i + 1), mm(i + 1), mm(i)]],
+        [for (i = [0 : n - 1]) [mm(i), mm(i + 1), o(i + 1), o(i)]],
+        [for (i = [0 : n - 1]) [o(i), o(i + 1), b(i + 1), b(i)]],
+        [for (i = [0 : n - 1]) [D, b(i), b(i + 1)]])
+      : concat(
+        [for (i = [0 : n - 1]) [A, t(i + 1), t(i)]],
+        [for (i = [0 : n - 1]) hz_dedupe([t(i), t(i + 1), f(i + 1), f(i)])],
+        [for (i = [0 : n - 1]) [f(i), f(i + 1), l(i + 1), l(i)]],
+        [for (i = [0 : n - 1]) [l(i), l(i + 1), mm(i + 1), mm(i)]],
+        [for (i = [0 : n - 1]) [D, mm(i), mm(i + 1)]]);
+    polyhedron(pts, faces, convexity = 10);
+}
+// ear plug, arm-local: teeth + a 0.5 land ring, from the ear sheet up to HIRTH_ZP + 3
+module hirth_ear_plug() rotate([0, 0, HZ_STEP / 2])
+    translate([0, 0, HIRTH_ZP]) mirror([0, 0, 1]) translate([0, 0, -HIRTH_ZP])
+        hirth_cap(HIRTH_ZP - 3, HIRTH_R + 0.5, 0);
+// the hole the plug sits in (0.25 inside the plug's rim, up past the deepest valley)
+module hirth_ear_hole() translate([0, 0, HIRTH_ZP - 1]) cylinder(r = HIRTH_R + 0.25, h = 3.5, $fn = 96);
+
+// ---------------- slider rack (user 2026-12-04) ----------------
+// Two strips of cross ridges on the arm top, one each side of the slot, and matching
+// V grooves cut up into each retainer base.  Tightening the knob seats the ridges in
+// the grooves, so a retainer moves only in RACK_PITCH steps and cannot twist on its
+// bolt.  Ridges sit on the arm (it prints top up); grooves go in the retainers (they
+// print base down, and a groove is a 45 deg overhang where a ridge tip would be a
+// point on the bed).  Each groove is the ridge grown by RACK_GAP, so the flat base
+// around the strips bears flat on the arm top.
+RK_TF = RACK_PITCH - 2 * RACK_H;       // crest flat (45 deg flanks, sharp valleys)
+function rack_pts(k0, k1, below) = concat(
+    [[(k0 - 0.5) * RACK_PITCH, -below]],
+    [for (k = [k0 : k1]) each [[(k - 0.5) * RACK_PITCH, 0],
+                               [k * RACK_PITCH - RK_TF / 2, RACK_H],
+                               [k * RACK_PITCH + RK_TF / 2, RACK_H]]],
+    [[(k1 + 0.5) * RACK_PITCH, 0], [(k1 + 0.5) * RACK_PITCH, -below]]);
+// profile in the XZ plane (crests at x = k * RACK_PITCH), extruded across Y
+module rack_bar(x0, x1, below, grow, wy) rotate([90, 0, 0]) linear_extrude(wy, center = true)
+    offset(delta = grow) polygon(rack_pts(floor(x0 / RACK_PITCH) - 1, ceil(x1 / RACK_PITCH) + 1, below));
+module rack_lanes_2d(x0, x1, clr) for (s = [-1, 1])
+    translate([x0, s > 0 ? RACK_Y0 - clr : -RACK_Y0 - RACK_W - clr]) square([x1 - x0, RACK_W + 2 * clr]);
+// arm frame: ridges stand on the arm top (z SPINE_H), rooted 0.3 into it
+module arm_rack() intersection() {
+    translate([0, 0, SPINE_H]) rack_bar(RACK_X0, ARM_L + ARM_TIP_W, 0.3, 0, 2 * (RACK_Y0 + RACK_W) + 2);
+    translate([0, 0, SPINE_H - 1]) linear_extrude(RACK_H + 2) intersection() {
+        offset(delta = -RACK_EDGE) arm_body_2d();
+        rack_lanes_2d(RACK_X0, ARM_L + ARM_TIP_W, 0);
+    }
+}
+// retainer frame: bolt at the origin, arm direction along +X, retainer base at z 0.
+// R = this bolt's design radius from the pivot, so the grooves line up with the ridges.
+module rack_cut(R) {
+    f = R - RACK_PITCH * round(R / RACK_PITCH);
+    intersection() {
+        translate([-f, 0, 0]) rack_bar(-RACK_CUP_HALF_L - 2, RACK_CUP_HALF_L + 2, 1, RACK_GAP,
+                                       2 * (RACK_Y0 + RACK_W) + 4);
+        translate([0, 0, -2]) linear_extrude(RACK_H + 3)
+            rack_lanes_2d(-RACK_CUP_HALF_L, RACK_CUP_HALF_L, RACK_LANE_CLR);
+    }
+}
+// ca = [arm angle, bolt radius] from CUP_ARM (written by model.py)
+module cup_rack_cut(b, ca) translate([b[0], b[1], 0]) rotate([0, 0, ca[0]]) rack_cut(ca[1]);
+
 // ---------------- moving: spine (drone-frame style) with the four hinge ears ----------------
 // Bar with a soft waist and a row of diamond windows (45 deg sides, print without support);
 // the ear wings sit above the arm knuckles. Each ear has a spigot the knuckle turns on and a
@@ -304,13 +424,21 @@ module spine() difference() {
         // bar below the ears, ear layer (bar + wings) above: they meet flush at EAR_Z0, because
         // overlapping slabs whose outlines blend tangentially left zero-volume slivers
         translate([0, 0, SB]) slab(EAR_Z0 - SB, 0, EDGE_R) spine_low_2d();
-        translate([0, 0, EAR_Z0]) slab(ST - EAR_Z0, EDGE_R, 0, cht = true) spine_top_2d();
-        for (p = PIVOTS) translate([p[0], p[1], SB + 1])
-            cyl(d = SPIGOT_D, h = EAR_Z0 - SB, chamfer1 = 0.6, anchor = BOTTOM);
+        difference() {
+            translate([0, 0, EAR_Z0]) slab(ST - EAR_Z0, EDGE_R, 0, cht = true) spine_top_2d();
+            for (p = PIVOTS) translate([p[0], p[1], ARM_Z0]) hirth_ear_hole();
+        }
+        for (i = [0 : 3]) translate([PIVOTS[i][0], PIVOTS[i][1], ARM_Z0])
+            rotate([0, 0, HINGE_PHASE[i]]) hirth_ear_plug();
+        for (i = [0 : 3]) translate([PIVOTS[i][0], PIVOTS[i][1], ARM_Z0 + 1])
+            cyl(d = SPIGOT_D, h = HIRTH_ZP + 1, chamfer1 = 0.6, anchor = BOTTOM);
     }
-    for (p = PIVOTS) spine_hex_pocket(p[0], p[1], ST, SB);
+    for (p = PIVOTS) spine_hex_pocket(p[0], p[1], ST, ARM_Z0);
     // Four lug fasteners plus the four pivots above make all eight enlarged pockets.
-    for (sx = [-1, 1]) for (sy = [F_SCREW_Y, R_SCREW_Y]) spine_hex_pocket(sx * 8, sy, ST, SB);
+    // lug bolts keep the stack they were bought for: their heads sit as deep as in a
+    // SPINE_H_LUG_REF spine
+    for (sx = [-1, 1]) for (sy = [F_SCREW_Y, R_SCREW_Y])
+        spine_hex_pocket(sx * 8, sy, ST, SB, depth = SPINE_HEX_DEPTH + SPINE_H - SPINE_H_LUG_REF);
     for (i = [0 : WIN_N - 1]) translate([0, WIN_Y[0] + i * (WIN_Y[1] - WIN_Y[0]) / (WIN_N - 1), SB + SPINE_H / 2])
         rotate([0, 90, 0]) cylinder(d = WIN_D, h = 2 * SP_HW + 2, center = true, $fn = 4);
 }
@@ -324,7 +452,7 @@ module spine_hex_coupon() difference() {
                          SPINE_HEX_AF_MEASURED + 0.2 + i * 0.2);
 }
 
-// ---------------- moving: arm (local: pivot at origin, along +X, z 0 = SB) ----------------
+// ---------------- moving: arm (local: pivot at origin, along +X, z 0 = ARM_Z0) ----------------
 // tapered drone arm: knuckle under the ear, a window, the cup slot, a flute along each side
 module arm_body_2d() hull() {
     translate([ARM_BODY_X0, -ARM_W / 2]) square([1, ARM_W]);
@@ -333,8 +461,12 @@ module arm_body_2d() hull() {
 module arm_knuckle_2d() hull() { circle(r = EAR_R); translate([ARM_BODY_X0, -ARM_W / 2]) square([4, ARM_W]); }
 module arm() difference() {
     union() {
-        slab(KNUCKLE_T, EDGE_R, EDGE_R, chb = true) arm_knuckle_2d();
+        intersection() {
+            slab(SPINE_H, 0, EDGE_R, chb = true) arm_knuckle_2d();
+            hirth_cap(-1);
+        }
         slab(SPINE_H, EDGE_R, EDGE_R, chb = true) arm_body_2d();
+        arm_rack();
     }
     translate([0, 0, -1]) cylinder(d = KNUCKLE_BORE, h = SPINE_H + 2);
     hull() for (r = [ARM_SLOT_R0, ARM_SLOT_R1])
@@ -344,6 +476,39 @@ module arm() difference() {
         difference() { offset(delta = 1) arm_body_2d(); offset(delta = -1.2) arm_body_2d(); }
         translate([26, -50]) square([ARM_L - 34, 100]);
     }
+}
+
+// Hinge test pair (one ear + one knuckle with the arm's first window), printed like the
+// real parts, to check the teeth mesh and hold with a real bolt and knob before reprinting.
+module hinge_coupon_knuckle() intersection() {
+    arm();
+    translate([-EAR_R - 1, -ARM_W, -1]) cube([EAR_R + 1 + 43, 2 * ARM_W, SPINE_H + 2]);
+}
+module hinge_coupon_ear() difference() {
+    top = SPINE_H + ARM_DROP;
+    union() {
+        difference() {
+            translate([0, 0, HIRTH_ZP]) slab(top - HIRTH_ZP, EDGE_R, 0, cht = true)
+                hull() { circle(r = EAR_R); translate([-45, -EAR_R]) square([1, 2 * EAR_R]); }
+            hirth_ear_hole();
+        }
+        hirth_ear_plug();
+        translate([0, 0, 1]) cyl(d = SPIGOT_D, h = HIRTH_ZP + 1, chamfer1 = 0.6, anchor = BOTTOM);
+    }
+    spine_hex_pocket(0, 0, SPINE_H + ARM_DROP, 0);
+}
+
+// Rack test pair: the arm's tip end (slot end included, so it stays one piece) from
+// RACK_CPN_Z0 up, and a retainer pad with the real head pocket, floor and grooves.
+// The short stack (arm piece + floor) lets a 1-1/4 in bolt reach the knob's full nut.
+module rack_coupon_arm() translate([-RACK_CPN_X0, 0, -RACK_CPN_Z0]) intersection() {
+    arm();
+    translate([RACK_CPN_X0, -ARM_W, RACK_CPN_Z0]) cube([ARM_L + ARM_TIP_W, 2 * ARM_W, SPINE_H + 2]);
+}
+module rack_coupon_cup() difference() {
+    slab(SHELF_T, 1, 1) hull() for (s = [-1, 1]) translate([s * 8, 0]) circle(r = 11);
+    slider_head_pocket(0, 0, SHELF_T, 0);
+    rack_cut(0);
 }
 
 // ---------------- moving: laptop retainers (local: laptop corner at origin, z 0 = arm top) ----------------
@@ -374,6 +539,7 @@ module cup_front_r() difference() {
         }
     }
     slider_head_pocket(F_BOLT[0], F_BOLT[1], SHELF_T, 0);
+    cup_rack_cut(F_BOLT, CUP_ARM[0]);
 }
 function ease(t) = (1 - cos(180 * t)) / 2;
 H_WALL = SHELF_T + LIP_GAP + 0.6;         // walls end inside the lip's bottom band (see the walls)
@@ -407,6 +573,7 @@ module cup_back_r() difference() {
         }
     }
     slider_head_pocket(B_BOLT[0], B_BOLT[1], SHELF_T, 0);
+    cup_rack_cut(B_BOLT, CUP_ARM[1]);
     translate([LIP_SCREW[0], LIP_SCREW[1], SHELF_T + LIP_GAP - E]) {
         cylinder(d = (NUT_AF + 0.3) / cos(30), h = NUT_H + 0.3, $fn = 6);
         cylinder(d = HOLE12, h = LIP_T + 1);
@@ -480,6 +647,59 @@ module knob_q20_print() {
 }
 module knob_q20()
     translate([0, 0, KNOB_Q20_H]) rotate([180, 0, 0]) knob_q20_print();
+
+// Loose wing key: slides over a knob's tower from below, its socket keys on the six
+// scallops, and two wings in one axial plane give a wing-nut pinch close to the axis.
+// Print frame = use frame: z=0 is the rim that faces the arm (on the bed), wings point
+// away from the arm.  The seat is a 45-degree cone so the socket ceiling needs no support
+// and stops on the grip's square tower-side edge.
+module knob_wing_2d() {
+    hub_r = KNOB_Q20_D / 2 + KNOB_WING_CLR + KNOB_WING_WALL;
+    c = [KNOB_WING_SPAN / 2 - KNOB_WING_TIP_R, KNOB_WING_H - KNOB_WING_TIP_R];
+    hull() {
+        translate([hub_r - 2, 0]) square([2, 1]);
+        translate([hub_r - 2, KNOB_WING_H - 6]) square([2, 1]);
+        translate(c) circle(r = KNOB_WING_TIP_R, $fn = 48);
+    }
+}
+module knob_wing() {
+    sock_r = KNOB_Q20_D / 2 + KNOB_WING_CLR;
+    hub_r = sock_r + KNOB_WING_WALL;
+    seat_h = sock_r - KNOB_WING_TOP_HOLE_D / 2;
+    hub_h = KNOB_WING_SOCKET_H + seat_h + KNOB_WING_TOP_T;
+    t = KNOB_WING_T;
+    dimple_r = 20;
+    c = [KNOB_WING_SPAN / 2 - KNOB_WING_TIP_R - 2, KNOB_WING_H - KNOB_WING_TIP_R - 2];
+    // The bottom edge of each wing must stay self-supporting.
+    tip_c = [KNOB_WING_SPAN / 2 - KNOB_WING_TIP_R, KNOB_WING_H - KNOB_WING_TIP_R];
+    dx = tip_c[0] - hub_r; dz = tip_c[1];
+    assert(atan2(dz, dx) - asin(KNOB_WING_TIP_R / sqrt(dx * dx + dz * dz)) >= 45,
+           "wing underside is flatter than 45 degrees");
+    difference() {
+        union() {
+            slab(hub_h, 1.0, 0.3, chb = true) circle(r = hub_r, $fn = 96);
+            for (a = [0, 180]) rotate([0, 0, a]) minkowski() {
+                rotate([90, 0, 0]) linear_extrude(t - 2, center = true)
+                    offset(delta = -1) knob_wing_2d();
+                sphere(r = 1, $fn = 12);
+            }
+        }
+        // Socket keyed to the six scallops, with a flared lead-in at the rim.
+        translate([0, 0, -E]) linear_extrude(KNOB_WING_SOCKET_H + 2 * E)
+            offset(r = KNOB_WING_CLR) knob_q20_grip_2d();
+        for (i = [0 : 5]) translate([0, 0, -E + i * KNOB_WING_LEADIN / 6])
+            linear_extrude(KNOB_WING_LEADIN / 6 + 2 * E)
+                offset(r = KNOB_WING_CLR + KNOB_WING_LEADIN * (1 - i / 6)) knob_q20_grip_2d();
+        // 45-degree seat, then the hole the tower passes through.
+        translate([0, 0, KNOB_WING_SOCKET_H])
+            cylinder(r1 = sock_r, r2 = KNOB_WING_TOP_HOLE_D / 2, h = seat_h + E, $fn = 96);
+        translate([0, 0, -1]) cylinder(d = KNOB_WING_TOP_HOLE_D, h = hub_h + 2, $fn = 96);
+        // Shallow fingertip dishes on both faces of both wings.
+        for (a = [0, 180], s = [-1, 1]) rotate([0, 0, a])
+            translate([c[0], s * (t / 2 + dimple_r - KNOB_WING_DIMPLE), c[1]])
+                sphere(r = dimple_r, $fn = 64);
+    }
+}
 // rear axle: tip into the rear 608 at z 0, thread through the cheek, knob head.
 // No shoulder: nothing fixed touches the rear inner ring, so the roll lock's clamp
 // (rear lug pulled 0.2 onto the cheek) goes lug -> cheek and never through the balls.
@@ -550,11 +770,16 @@ else if (PART == "lug_rear") lug(false);
 else if (PART == "spine") spine();
 else if (PART == "spine_hex_coupon") spine_hex_coupon();
 else if (PART == "arm") arm();
+else if (PART == "hinge_coupon_knuckle") hinge_coupon_knuckle();
+else if (PART == "hinge_coupon_ear") hinge_coupon_ear();
+else if (PART == "rack_coupon_arm") rack_coupon_arm();
+else if (PART == "rack_coupon_cup") rack_coupon_cup();
 else if (PART == "cup_front_r") cup_front_r();
 else if (PART == "cup_front_l") mirror([1, 0, 0]) cup_front_r();
 else if (PART == "cup_back_r") cup_back_r();
 else if (PART == "cup_back_l") mirror([1, 0, 0]) cup_back_r();
 else if (PART == "knob_q20") knob_q20();
+else if (PART == "knob_wing") knob_wing();
 else if (PART == "knob8_hinge") knob8(KNOB8_FLOOR_HINGE);
 else if (PART == "knob8_cup") knob8(KNOB8_FLOOR_CUP);
 else if (PART == "axle_bolt") axle_bolt();

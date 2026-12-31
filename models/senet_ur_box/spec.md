@@ -44,18 +44,19 @@ in each end stores the shared pieces and throw sticks.
 - Size B, 290 x 120: Senet squares 28 (26 clear), Ur squares (L - W) / 5 = 34 (32 clear), 2 mm dividers.
   Ur border 9 on all sides. Senet margins 5 at the ends, 18 at the sides (room for hieroglyph bands).
   Picked against A 240 x 100 (21 / 26 clear, too much of a travel game) and C 340 x 140 (`layout_sizes.py`).
-- Panel (`fliptop.scad`, `fliptop.json`, `fliptop.py`): two 5.3 mm faces joined back to back, 10.6 thick.
+- Panel (`fliptop.scad`, `fliptop.json`, `fliptop.py`): two 4.9 mm faces joined back to back, 9.8 thick.
   Each face has a steel-disc pocket under each of its own squares, 30 + 20 = 50, loaded by hand from the back.
-  Pocket takes one or two 15 x 0.5 discs. 1 mm of plastic between disc and piece.
+  One 25 x 0.5 sticky-backed iron disc per square, sticky side to the pocket roof. 1 mm of plastic between disc
+  and piece (FLOOR: thin it if the hold is weak). Beside a Senet pocket 1.3 mm is left at the seam.
 - Each face prints face up in two halves. Senet splits at x = 0, Ur at the divider one square to the left,
   so each face bridges the other's joint. Bits of 1.75 filament in 10 back holes line them up.
 - Cell glyphs are flush 0.4 mm inlays (second colour).
 - No magnets inside any print: each piece has a magnet hole in its base and a screw pilot. A countersunk ring
-  magnet (10 x 3, 3 mm hole) goes in with an M3 flat-head screw, dab of glue and felt optional.
+  magnet (12 x 5, 3 mm hole) goes in with an M3 x 12 flat-head screw, dab of glue and felt optional.
 - Printed legs v1 are kept. No reprint.
 - Not modelled yet: body, drawers and stand frame at this size, side decoration, hieroglyph bands, Ur border pattern.
 - Before the panel: measure the real discs, magnets and screws; print the test tile (two Senet squares, one Ur
-  square) and one piece; choose one disc or two by feel.
+  square) and one piece, and judge the pull. Sizes above are the listing's, 2026-12-27.
 
 ## Open
 

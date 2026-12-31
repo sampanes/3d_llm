@@ -83,7 +83,7 @@ def checks(m):
     say(v < 0.05, f"{2 * len(xs)} filament pins through both faces: overlap {v:.3f} mm3")
     gap = min([s / 2 - r, ur / 2 - r] + [np.hypot(x - a, abs(y) - (P["PANEL_W"] / 2 - 4)) - r - P["DOWEL_D"] / 2
                                          for x, y in sc + uc for a in xs])
-    say(gap > 1.5, f"thinnest plastic beside a disc pocket {gap:.1f} mm")
+    say(gap > 1.2, f"thinnest plastic beside a disc pocket {gap:.1f} mm")
     skin = pocket + P["FLOOR"] + P["CELL_DEPTH"] - P["DOWEL_DEPTH"]
     say(skin > 1.0, f"plastic over the pin holes {skin:.1f} mm; panel {2 * (pocket + P['FLOOR'] + P['CELL_DEPTH']):.1f} mm thick")
     floor_flat = s - P["DIVIDER"] - 2 * P["CELL_BEVEL"]

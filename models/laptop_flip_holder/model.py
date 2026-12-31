@@ -41,6 +41,12 @@ def write_params():
     for k, v in L.P.items():
         if k.isupper():
             lines.append(f"{k} = {scad_value(v)};")
+    # hinge teeth phase per pivot (spine PIVOTS order fr, fl, br, bl): the deployed arm angle
+    geo = L.arm_geometry()
+    lines.append(f"HINGE_PHASE = {scad_value([geo[k][0] for k in ('fr', 'fl', 'br', 'bl')])};")
+    # slider rack: [arm angle, bolt radius] for the right front and right back retainers
+    # (the left ones are their mirror images), so the grooves line up with the arm ridges
+    lines.append(f"CUP_ARM = {scad_value([list(geo['fr']), list(geo['br'])])};")
     (OUT / "params.scad").write_text("\n".join(lines) + "\n", encoding="ascii")
 
 
@@ -173,7 +179,7 @@ def main():
     nut_vertical_clearance = (
         L.P["KNOB_Q20_PAUSE_Z"] - L.P["KNOB_Q20_FLOOR"] - L.P["LUG_NUT_HARDWARE_H"]
     )
-    hinge_stack = L.P["SPINE_H"] - L.P["SPINE_HEX_DEPTH"]
+    hinge_stack = L.P["SPINE_H"] + L.P["ARM_DROP"] - L.P["SPINE_HEX_DEPTH"]
     hinge_tip_z = L.P["KNOB_Q20_BOLT_LENGTH"] - hinge_stack
     slider_stack = L.P["SPINE_H"] + L.P["SLIDER_FLOOR"]
     slider_tip_z = L.P["KNOB_Q20_BOLT_LENGTH"] - slider_stack
@@ -230,6 +236,39 @@ def main():
             f"knob tower wall {tower_wall:.2f} mm is below "
             f"{L.P['KNOB_Q20_MIN_TOWER_WALL']:.2f} mm"
         )
+    if hinge_stack > max_full_nut_stack:
+        problems.append(
+            f"hinge stack {hinge_stack:.2f} mm exceeds the full-nut limit {max_full_nut_stack:.2f} mm"
+        )
+    hz_s = L.HZ_S
+    print(
+        f"hinge teeth: {L.P['HIRTH_N']} ({L.HZ_STEP:.1f} deg steps), flanks {L.P['HIRTH_FLANK']:.0f} deg, "
+        f"{hz_s * L.P['HIRTH_R']:.2f} mm tall at r {L.P['HIRTH_R']:.0f} (half each side of a land to r "
+        f"{L.P['HIRTH_LAND_R']:.1f}); joint {L.P['SPINE_H'] + L.P['ARM_DROP']:.1f} "
+        f"thick (arms {L.P['ARM_DROP']:.1f} below the spine); drop {L.HZ_LIFT:.2f} to turn; laptop {L.PAD_TOP - L.ST:.1f} above the spine top"
+    )
+    if L.PAD_TOP - L.ST < 2.0:
+        problems.append(f"laptop only {L.PAD_TOP - L.ST:.2f} mm above the spine top")
+    # slider rack: ridges on the arm, grooves in the retainers; the groove depth comes out
+    # of the retainer floor, so the floor under the bolt head must stay >= 3.0
+    rk_p, rk_h = L.P["RACK_PITCH"], L.P["RACK_H"]
+    rk_floor = L.P["SLIDER_FLOOR"] - rk_h - L.P["RACK_GAP"]
+    rk_tf = rk_p - 2 * rk_h
+    tip_half_w = L.P["ARM_TIP_W"] / 2
+    rk_edge = tip_half_w - L.P["RACK_Y0"] - L.P["RACK_W"]
+    print(
+        f"slider rack: {rk_p:.1f} mm pitch, {rk_h:.1f} tall 90 deg ridges ({rk_tf:.2f} crest), "
+        f"lanes {L.P['RACK_Y0']:.1f}..{L.P['RACK_Y0'] + L.P['RACK_W']:.1f} off the slot axis; "
+        f"retainer floor {rk_floor:.2f} under the grooves; {rk_edge:.2f} plain edge at the arm tip"
+    )
+    if rk_floor < 3.0 - 1e-6:
+        problems.append(f"retainer floor under the rack grooves is only {rk_floor:.2f} mm")
+    if rk_tf < 0.2:
+        problems.append(f"rack crest flat {rk_tf:.2f} mm is too sharp to print")
+    if L.P["RACK_Y0"] - L.P["RACK_LANE_CLR"] < L.P["SLIDER_BORE"] / 2 + 0.2:
+        problems.append("rack grooves run into the retainer bore")
+    if rk_edge < 1.5:
+        problems.append(f"rack lanes leave only {rk_edge:.2f} mm at the arm tip")
     if slider_stack > max_full_nut_stack:
         problems.append(
             f"retainer slider stack {slider_stack:.2f} mm exceeds the full-nut limit "

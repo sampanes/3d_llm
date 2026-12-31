@@ -67,7 +67,7 @@ module side(seam, sx) {                              // keep the part on side sx
 }
 
 // ---------------------------------------------------------------- test tile and piece
-// Two Senet squares (one disc / two discs) and one Ur square, same floor and pockets as the panel.
+// Two Senet squares and one Ur square, same floor and pockets as the panel.
 T_R = 5;
 T_L = 2 * SENET + UR + 2 * T_R - DIVIDER;
 T_W = UR + 2 * T_R - DIVIDER;

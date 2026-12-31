@@ -37,7 +37,9 @@ PARTS = {"spine": OUT / "spine.stl"}
 PARTS.update({f"arm_{corner}": OUT / "arm.stl" for corner in ("fr", "fl", "br", "bl")})
 
 PAIRS = [
-    PairRule("spine", f"arm_{corner}", min_clearance_mm=L.P["ARM_FOLD_SPINE_CLEARANCE"])
+    # the hinge lands bear flat on flat by design: allow float32 round-off at that contact
+    PairRule("spine", f"arm_{corner}", min_clearance_mm=L.P["ARM_FOLD_SPINE_CLEARANCE"],
+             max_intersection_mm3=0.01)
     for corner in ("fr", "fl", "br", "bl")
 ]
 # Only the front/rear pair on each side can approach.  Left/right arms remain
@@ -95,9 +97,14 @@ def pose(angle_rad):
     out = {"spine": inv["spine"]}
     for corner in ("fr", "fl", "br", "bl"):
         start = deployed[corner][0]
-        arm_angle = start + fractions[corner] * _shortest_delta(start, targets[corner])
+        # the toothed hinge only locks on whole teeth: fold by the nearest whole-tooth turn
+        turn = round(_shortest_delta(start, targets[corner]) / L.HZ_STEP) * L.HZ_STEP
+        arm_angle = start + fractions[corner] * turn
         px, py = pivots[corner]
-        out[f"arm_{corner}"] = L.T(px, py, L.SB) @ L.Rz(arm_angle) @ inv["arm"]
+        # while it turns, the arm hangs HZ_LIFT lower (knob backed off) so the teeth pass
+        moving = 0.0 < fractions[corner] < 1.0
+        z0 = L.ARM_Z0 - (L.HZ_LIFT if moving else 0.0)
+        out[f"arm_{corner}"] = L.T(px, py, z0) @ L.Rz(arm_angle) @ inv["arm"]
     return out
 
 

@@ -24,7 +24,13 @@ T0 = math.radians(P["LOCK_THETA0"])
 BOSS = (P["LOCK_RS"] * math.cos(T0), ZR + P["LOCK_RS"] * math.sin(T0))
 SB = ZR + P["SPINE_ABOVE_AXIS"]
 ST = SB + P["SPINE_H"]
-PAD_TOP = ST + P["SHELF_T"]
+ARM_Z0 = SB - P["ARM_DROP"]             # arms hang below the spine: thicker toothed hinge
+ARM_TOP = ARM_Z0 + P["SPINE_H"]
+PAD_TOP = ARM_TOP + P["SHELF_T"]
+HZ_STEP = 360.0 / P["HIRTH_N"]
+HZ_S = 2 * math.sin(math.radians(HZ_STEP / 4)) * math.tan(math.radians(P["HIRTH_FLANK"]))
+# how far the arm must drop (knob backed off) before it can turn: the engaged tooth height + 0.3
+HZ_LIFT = (1 - 2 * P["HIRTH_TRUNC"]) * HZ_S * P["HIRTH_R"] - P["HIRTH_GAP"] + 0.3
 XE = P["LAPTOP_W"] / 2
 YF = P["HINGE_Y"]
 YB = YF + P["LAPTOP_D"]
@@ -66,12 +72,17 @@ PRINT = {
     "lug_rear":     (Rx(-90), 1, "bearing face down; nut collars print horizontally with point-up hex roofs"),
     "spine":        (Rx(180), 1, "upside down (top face on the bed); diamond windows need no support"),
     "spine_hex_coupon": (Rx(180), 1, "pocket openings on the same bed face as the spine; test before reprinting spine"),
-    "arm":          (np.eye(4), 4, "flat, knuckle on the bed"),
+    "arm":          (np.eye(4), 4, "flat, knuckle on the bed; knuckle teeth face up"),
+    "hinge_coupon_knuckle": (np.eye(4), 1, "flat like the arm; test the teeth before reprinting"),
+    "hinge_coupon_ear": (Rx(180), 1, "upside down like the spine; ear teeth face up"),
+    "rack_coupon_arm": (np.eye(4), 1, "flat like the arm; ridges face up; test the slider rack"),
+    "rack_coupon_cup": (np.eye(4), 1, "base down like the retainers; grooves on the bed side"),
     "cup_front_r":  (np.eye(4), 1, "base down; front adjustment fin; no supports"),
     "cup_front_l":  (np.eye(4), 1, "base down; front adjustment fin; no supports"),
     "cup_back_r":   (np.eye(4), 1, "base down; rear scoop; tree supports below the upper lip"),
     "cup_back_l":   (np.eye(4), 1, "base down; rear scoop; tree supports below the upper lip"),
     "knob_q20":     (Rx(180), 8, "bearing face down; pause after layer 50 at Z=10.0 and insert 1/4-20 nuts"),
+    "knob_wing":    (np.eye(4), 1, "rim down, wings up; no supports; loose wing key for any 26 mm knob"),
     "axle_bolt":    (Rx(180), 1, "knob down; 4 x 25.15 pin core"),
     "lock_bolt":    (Rx(180), 1, "knob down; 4 x 25.15 pin core"),
     "thumbscrew":   (Rx(180), 2, "knob down; 4 x 30.15 pin core"),
@@ -129,19 +140,19 @@ def instances():
     geo, pv, cb = arm_geometry(), pivots(), cup_bolts()
     for k in ("fr", "fl", "br", "bl"):
         ang, _ = geo[k]
-        inst[f"arm_{k}"] = ("arm", T(pv[k][0], pv[k][1], SB) @ Rz(ang), True)
-        inst[f"knob_hinge_{k}"] = ("knob_q20", T(pv[k][0], pv[k][1], SB - KNOB_Q20_H), True)
+        inst[f"arm_{k}"] = ("arm", T(pv[k][0], pv[k][1], ARM_Z0) @ Rz(ang), True)
+        inst[f"knob_hinge_{k}"] = ("knob_q20", T(pv[k][0], pv[k][1], ARM_Z0 - KNOB_Q20_H), True)
         # The captive-nut knob is the only rotating member.  The measured bolt
         # head is captured in the retainer above the arm and checked against the
         # laptop as a separate real-size hardware envelope.
-        inst[f"knob_cup_{k}"] = ("knob_q20", T(cb[k][0], cb[k][1], SB - KNOB_Q20_H), True)
+        inst[f"knob_cup_{k}"] = ("knob_q20", T(cb[k][0], cb[k][1], ARM_Z0 - KNOB_Q20_H), True)
         side = "r" if k[1] == "r" else "l"
         cy = YF if k[0] == "f" else YB
         cx = XE if side == "r" else -XE
-        inst[f"cup_{k}"] = (f"cup_{'front' if k[0] == 'f' else 'back'}_{side}", T(cx, cy, ST), True)
+        inst[f"cup_{k}"] = (f"cup_{'front' if k[0] == 'f' else 'back'}_{side}", T(cx, cy, ARM_TOP), True)
         inst[f"slider_head_{k}"] = (
             "slider_head_dummy",
-            T(cb[k][0], cb[k][1], ST + P["SLIDER_FLOOR"]),
+            T(cb[k][0], cb[k][1], ARM_TOP + P["SLIDER_FLOOR"]),
             True,
         )
     ls = P["LIP_SCREW"]
