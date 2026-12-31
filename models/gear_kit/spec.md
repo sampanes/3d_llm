@@ -9,7 +9,7 @@ case) as well as flat on a table.
 
 | Part | What | Print pose |
 |---|---|---|
-| post | official openGrid Bare Snap (unmodified, CC BY 4.0, David D) + 27.4 mm square flange resting on the board face + d 11 shoulder + d 7.85/7.95 journal for the 608 + 2-start thread | snap back face down |
+| post | official openGrid Bare Snap (shape unmodified, CC BY 4.0, David D, see `vendor/ATTRIBUTION.md`) + 27.4 mm square flange resting on the board face + d 11 shoulder + d 7.85/7.95 journal for the 608 + 2-start thread | snap back face down |
 | gear_big | 36T module 2 spur, 608 pressed in from the back, ledge on the front holds the outer ring, crank d 12 x 26 tall on the front face at r 24 | back face down, crank up |
 | gear_small | 20T, same bearing seat | back face down |
 | cap | d 24 knob, screws on clockwise (about 2 turns, lead 4), contact face clamps the bearing inner ring only | top face down |
