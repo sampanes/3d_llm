@@ -1,0 +1,64 @@
+{
+  "moving_assembly": false,
+
+  "_about": "Official openGrid geometry, unmodified. model.py only moves each upstream mesh (translation) so it is centred on XY and sits on z=0, then checks it against the published openGrid dimensions.",
+
+  "parts": [
+    {"src": "openGrid 6x6.3mf",                              "out": "opengrid_6x6_full"},
+    {"src": "openGrid Wall Mount.3mf",                       "out": "snap_wall_mount"},
+    {"src": "openGrid Connector.3mf",                        "out": "tile_connector"},
+    {"src": "openGrid Multiconnect Snap.3mf",                "out": "snap_multiconnect"},
+    {"src": "openGrid Multiconnect Directional Snap v2.3mf", "out": "snap_multiconnect_directional_v2"},
+    {"src": "openGrid M3 Nut Snap.3mf",                      "out": "snap_m3_nut"}
+  ],
+
+  "_tile": "Official spec (openGrid Tile Dimensions.pdf, opengrid.world/guides/board): 28 mm pitch, Full board 6.8 mm thick, 24.7 mm cell opening.",
+  "tile_part": "opengrid_6x6_full",
+  "cells_x": 6,
+  "cells_y": 6,
+  "pitch_mm": 28.0,
+  "thickness_mm": 6.8,
+  "dim_tol_mm": 0.02,
+
+  "_bed": "Bambu Lab P1S plate is 256 x 256 mm; demand a margin all round for the skirt/brim and purge line.",
+  "bed_mm": [256.0, 256.0, 256.0],
+  "bed_margin_mm": 10.0,
+
+  "_generator": "Cross-check: render the upstream parametric generator (QuackWorks openGrid.scad, pinned) as Full 6x6, Chamfers=Corners, no screw holes, and require it to match the official mesh. Proves the editable source reproduces the official board.",
+  "compare_generator": true,
+  "generator_overrides": {
+    "Full_or_Lite": "Full",
+    "Board_Width": 6,
+    "Board_Height": 6,
+    "Screw_Mounting": "None",
+    "Chamfers": "Corners"
+  },
+  "generator_max_symdiff_pct": 0.1,
+
+  "_generated": "Non-6x6 boards from the pinned generator, same settings that reproduce the official 6x6 (Full, Chamfers=Corners, no screw holes, connector holes on all four sides). Board_Width runs along X (the long side on the plate).",
+  "bed_edge_min_mm": 10.0,
+  "_bed_edge": "5x9 (252 mm, 2 mm from the plate edges) lifted and peeled at one end on 2026-11-26 and was cancelled; keep boards about 10+ mm in from the plate edge.",
+  "generated_boards": [
+    {"out": "opengrid_5x8_full",
+     "overrides": {"Full_or_Lite": "Full", "Board_Width": 8, "Board_Height": 5,
+                   "Screw_Mounting": "None", "Chamfers": "Corners", "Connector_Holes": true}},
+    {"out": "opengrid_8x8_full",
+     "overrides": {"Full_or_Lite": "Full", "Board_Width": 8, "Board_Height": 8,
+                   "Screw_Mounting": "None", "Chamfers": "Corners", "Connector_Holes": true}},
+    {"out": "opengrid_5x7_full",
+     "overrides": {"Full_or_Lite": "Full", "Board_Width": 7, "Board_Height": 5,
+                   "Screw_Mounting": "None", "Chamfers": "Corners", "Connector_Holes": true}},
+    {"out": "opengrid_3x8_full",
+     "overrides": {"Full_or_Lite": "Full", "Board_Width": 8, "Board_Height": 3,
+                   "Screw_Mounting": "None", "Chamfers": "Corners", "Connector_Holes": true}},
+    {"out": "opengrid_3x4_full",
+     "overrides": {"Full_or_Lite": "Full", "Board_Width": 4, "Board_Height": 3,
+                   "Screw_Mounting": "None", "Chamfers": "Corners", "Connector_Holes": true}},
+    {"out": "opengrid_3x7_full",
+     "overrides": {"Full_or_Lite": "Full", "Board_Width": 7, "Board_Height": 3,
+                   "Screw_Mounting": "None", "Chamfers": "Corners", "Connector_Holes": true}},
+    {"out": "opengrid_6x7_full",
+     "overrides": {"Full_or_Lite": "Full", "Board_Width": 7, "Board_Height": 6,
+                   "Screw_Mounting": "None", "Chamfers": "Corners", "Connector_Holes": true}}
+  ]
+}

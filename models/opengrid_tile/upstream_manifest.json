@@ -1,0 +1,55 @@
+{
+  "_about": "Official openGrid files used by this model, pinned by Printables file id. fetch_upstream.py downloads them into upstream/ unmodified and records sha256 in upstream/SOURCES.json. Nothing here is regenerated or edited.",
+  "sources": {
+    "1214361": {
+      "title": "openGrid - Wall/Desk mounting framework and ecosystem",
+      "author": "David D",
+      "url": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+      "mirror": "https://makerworld.com/en/models/1179191-opengrid-wall-desk-mounting-framework-ecosystem",
+      "license": "CC-BY-4.0"
+    },
+    "1217921": {
+      "title": "openGrid - Metric Screw Snaps",
+      "author": "David D",
+      "url": "https://www.printables.com/model/1217921-opengrid-metric-screw-snaps",
+      "mirror": "https://makerworld.com/en/models/1179230-opengrid-metric-screw-snaps",
+      "license": "CC-BY-4.0"
+    }
+  },
+  "files": [
+    {"print": "1214361", "id": "5051211", "type": "stl",   "name": "openGrid 6x6.3mf",  "role": "board", "print_now": true},
+    {"print": "1214361", "id": "5051258", "type": "stl",   "name": "openGrid 6x6.step", "role": "board"},
+
+    {"print": "1214361", "id": "5051322", "type": "stl",   "name": "openGrid Connector.3mf",       "role": "tile-to-tile connector", "print_now": true},
+    {"print": "1214361", "id": "5051325", "type": "stl",   "name": "openGrid Edge Connector.step", "role": "tile-to-tile connector"},
+    {"print": "1214361", "id": "5830303", "type": "stl",   "name": "Connector Insert Tool.3mf",    "role": "tool"},
+    {"print": "1214361", "id": "5830304", "type": "stl",   "name": "Connector Insert Tool.step",   "role": "tool"},
+
+    {"print": "1214361", "id": "5064423", "type": "stl",   "name": "openGrid Wall Mount.3mf",            "role": "board-to-substrate mounting snap", "print_now": true},
+    {"print": "1214361", "id": "5064420", "type": "stl",   "name": "openGrid Wall Mount.step",           "role": "board-to-substrate mounting snap"},
+    {"print": "1214361", "id": "5064424", "type": "stl",   "name": "openGrid Wall Mount 2mm Offset.3mf", "role": "board-to-substrate mounting snap (shim)"},
+    {"print": "1214361", "id": "5064419", "type": "stl",   "name": "openGrid Wall Mount 2mm Offset.step","role": "board-to-substrate mounting snap (shim)"},
+    {"print": "1214361", "id": "5064422", "type": "stl",   "name": "openGrid Wall Mount 4mm Offset.3mf", "role": "board-to-substrate mounting snap (shim)"},
+    {"print": "1214361", "id": "5064418", "type": "stl",   "name": "openGrid Wall Mount 4mm Offset.step","role": "board-to-substrate mounting snap (shim)"},
+    {"print": "1214361", "id": "5064429", "type": "stl",   "name": "openGrid Open Wall Mount.3mf",       "role": "board-to-substrate mounting snap (covered)"},
+    {"print": "1214361", "id": "5064425", "type": "stl",   "name": "openGrid Open Wall Mount.step",      "role": "board-to-substrate mounting snap (covered)"},
+    {"print": "1214361", "id": "5064447", "type": "stl",   "name": "openGrid Color_Cover Snap for Open Wall Mount.3mf",  "role": "cover for open wall mount"},
+    {"print": "1214361", "id": "5064445", "type": "stl",   "name": "openGrid Color_Cover Snap for Open Wall Mount.step", "role": "cover for open wall mount"},
+
+    {"print": "1214361", "id": "5784092", "type": "stl",   "name": "openGrid Multiconnect Snap.3mf",                "role": "accessory interface (Multiconnect)", "print_now": true},
+    {"print": "1214361", "id": "5784096", "type": "stl",   "name": "openGrid Multiconnect Snap.step",               "role": "accessory interface (Multiconnect)"},
+    {"print": "1214361", "id": "5784089", "type": "stl",   "name": "openGrid Multiconnect Directional Snap v2.3mf", "role": "accessory interface (Multiconnect, load-bearing)", "print_now": true},
+    {"print": "1214361", "id": "5784093", "type": "stl",   "name": "openGrid Multiconnect Directional Snap v2.step","role": "accessory interface (Multiconnect, load-bearing)"},
+
+    {"print": "1214361", "id": "5805721", "type": "stl",   "name": "openGrid Bare Snap.step",                  "role": "modeling base, not for printing"},
+    {"print": "1214361", "id": "5828016", "type": "stl",   "name": "openGrid Bare Directional Snap v2.1.step", "role": "modeling base, not for printing"},
+
+    {"print": "1214361", "id": "134131",  "type": "other", "name": "openGrid Tile Dimensions.pdf",       "role": "spec"},
+    {"print": "1214361", "id": "133383",  "type": "other", "name": "openGrid Multiconnect Thread Docs.pdf", "role": "spec"},
+
+    {"print": "1217921", "id": "5805929", "type": "stl",   "name": "openGrid M3 Nut Snap.3mf",                "role": "accessory interface (M3 screw)", "print_now": true},
+    {"print": "1217921", "id": "5805934", "type": "stl",   "name": "openGrid M3 Nut Snap.step",               "role": "accessory interface (M3 screw)"},
+    {"print": "1217921", "id": "5805933", "type": "stl",   "name": "openGrid M3 Nut Directional Snap v2.3mf", "role": "accessory interface (M3 screw, load-bearing)"},
+    {"print": "1217921", "id": "5805937", "type": "stl",   "name": "openGrid M3 Nut Directional Snap v2.step","role": "accessory interface (M3 screw, load-bearing)"}
+  ]
+}

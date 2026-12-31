@@ -1,0 +1,282 @@
+{
+  "openGrid 6x6.3mf": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5051211",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "board",
+    "bytes": 216514,
+    "sha256": "5e1c8ab63bd7f3183c602c9ff247c6279b3bdd89b6c18c071b3acfdf3fd37984",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid 6x6.step": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5051258",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "board",
+    "bytes": 2170817,
+    "sha256": "7d5d0a3cd2a26a839acf09a01e8c2692d9f62af2d7a30c66e228bfd7de808447",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Connector.3mf": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5051322",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "tile-to-tile connector",
+    "bytes": 13162,
+    "sha256": "ab919acd326b7432ecb02feda4a37b63e553ad0858ca39c2ff78b6785e0b6bc7",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Edge Connector.step": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5051325",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "tile-to-tile connector",
+    "bytes": 26484,
+    "sha256": "96ef8fb5c170cdb7ace942aff1f1c118415429eade5c287b6267f0c515c2b78b",
+    "downloaded": "2026-11-25"
+  },
+  "Connector Insert Tool.3mf": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5830303",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "tool",
+    "bytes": 11423,
+    "sha256": "5d4ec5edce7dfcc5d462814df7eeeb9470237a3f1b30a7364341499502b9cf1f",
+    "downloaded": "2026-11-25"
+  },
+  "Connector Insert Tool.step": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5830304",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "tool",
+    "bytes": 25275,
+    "sha256": "92f30dc5e46fbe39ebf50937f89065a4922ebbb8fd3d048991f9c0aaf4577bce",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Wall Mount.3mf": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5064423",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "board-to-substrate mounting snap",
+    "bytes": 16769,
+    "sha256": "85ffcdd7fdd71585c63c92ecd06b195634f0801c09ead89dfc484f93fcd5b515",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Wall Mount.step": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5064420",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "board-to-substrate mounting snap",
+    "bytes": 101951,
+    "sha256": "c2397fd12c1be7a27fa33db96d68b9ba99cdc1b800539c428c3a81877d77f520",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Wall Mount 2mm Offset.3mf": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5064424",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "board-to-substrate mounting snap (shim)",
+    "bytes": 17316,
+    "sha256": "cf30b3030001d34a6c647fb18592bd4878fae1503687703234ae816b2b96330c",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Wall Mount 2mm Offset.step": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5064419",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "board-to-substrate mounting snap (shim)",
+    "bytes": 96303,
+    "sha256": "c0db194c4f54743d9c9ea0f28aedcfa88c105249840e8159278a1c52742a7eb8",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Wall Mount 4mm Offset.3mf": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5064422",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "board-to-substrate mounting snap (shim)",
+    "bytes": 16996,
+    "sha256": "7a72e4b1d5ea6d3d11497f93520863994500bbae81e2ab44ccf9db48653b2266",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Wall Mount 4mm Offset.step": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5064418",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "board-to-substrate mounting snap (shim)",
+    "bytes": 96303,
+    "sha256": "81e1313c09fdd83ee9558912f24e2cafe5767d1cfc85ab79c779d98e62bd756a",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Open Wall Mount.3mf": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5064429",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "board-to-substrate mounting snap (covered)",
+    "bytes": 22607,
+    "sha256": "dbb07527e9890e31082a9020ce3cf8147e445bb9a9102f8563b7964f1fe55eea",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Open Wall Mount.step": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5064425",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "board-to-substrate mounting snap (covered)",
+    "bytes": 118309,
+    "sha256": "92967ba937282b744b6630ed1df1f06414bfeb44e9910fcb1894c4f5aa98bc25",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Color_Cover Snap for Open Wall Mount.3mf": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5064447",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "cover for open wall mount",
+    "bytes": 7835,
+    "sha256": "130ad43570aab3b83db89541dc275df52cabd8db98001b53c08ce312ed062cdf",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Color_Cover Snap for Open Wall Mount.step": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5064445",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "cover for open wall mount",
+    "bytes": 80273,
+    "sha256": "ac60530059fd150da7af1924e25e5f1a5aac806cc471d5859a19a13b775581ae",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Multiconnect Snap.3mf": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5784092",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "accessory interface (Multiconnect)",
+    "bytes": 149860,
+    "sha256": "72d06a8a519b87bc71ec065271bb6e039a5c0e1294e928022984fee62c1e04c1",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Multiconnect Snap.step": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5784096",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "accessory interface (Multiconnect)",
+    "bytes": 291539,
+    "sha256": "c3f8955856fc525e6cf4ef9594885c44963edc4d7fead3b12484f58ac82465dc",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Multiconnect Directional Snap v2.3mf": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5784089",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "accessory interface (Multiconnect, load-bearing)",
+    "bytes": 156828,
+    "sha256": "7337554349604ed4a52ebd38dda448641535bbb21358768812cc18b62d6322e0",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Multiconnect Directional Snap v2.step": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5784093",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "accessory interface (Multiconnect, load-bearing)",
+    "bytes": 305918,
+    "sha256": "e621a188f98e37c937faca561b368a4125fca11b978e6da3e3cdd54f721a1995",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Bare Snap.step": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5805721",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "modeling base, not for printing",
+    "bytes": 164780,
+    "sha256": "e416e458bed61a493c62a799ef29d4f3a8475ffc5ec7f8a80d63d8f46627bded",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Bare Directional Snap v2.1.step": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "5828016",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "modeling base, not for printing",
+    "bytes": 165398,
+    "sha256": "537b40d03ea88ea8215fd2c7674ad84c1c02376803cd3ca6e825b76d86f7e716",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Tile Dimensions.pdf": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "134131",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "spec",
+    "bytes": 49749,
+    "sha256": "7ff1906fa0c1dd58e02e860645f29a151392a561bdb5e2b05ddf9ea0d3983925",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid Multiconnect Thread Docs.pdf": {
+    "printables_model": "https://www.printables.com/model/1214361-opengrid-walldesk-mounting-framework-and-ecosystem",
+    "printables_file_id": "133383",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "spec",
+    "bytes": 54699,
+    "sha256": "414bc69acec664d6440a5b3ef499d4e4b33636768fafafd3035f747ea8c92448",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid M3 Nut Snap.3mf": {
+    "printables_model": "https://www.printables.com/model/1217921-opengrid-metric-screw-snaps",
+    "printables_file_id": "5805929",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "accessory interface (M3 screw)",
+    "bytes": 46785,
+    "sha256": "93ef2ab78b91b689f03d4bcf722d60a9a3e84693b45d9a0ad4ce3083085096fd",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid M3 Nut Snap.step": {
+    "printables_model": "https://www.printables.com/model/1217921-opengrid-metric-screw-snaps",
+    "printables_file_id": "5805934",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "accessory interface (M3 screw)",
+    "bytes": 155996,
+    "sha256": "2bd0390b29db23cf6dc3e0846f9fd6ef04e705ed0396b01cd01bbbf1e48a8545",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid M3 Nut Directional Snap v2.3mf": {
+    "printables_model": "https://www.printables.com/model/1217921-opengrid-metric-screw-snaps",
+    "printables_file_id": "5805933",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "accessory interface (M3 screw, load-bearing)",
+    "bytes": 54324,
+    "sha256": "33f10d2f343af2f3db9145cfb6887224ef0924eaef5ea13de2cc4a3854bc077b",
+    "downloaded": "2026-11-25"
+  },
+  "openGrid M3 Nut Directional Snap v2.step": {
+    "printables_model": "https://www.printables.com/model/1217921-opengrid-metric-screw-snaps",
+    "printables_file_id": "5805937",
+    "author": "David D",
+    "license": "CC-BY-4.0",
+    "role": "accessory interface (M3 screw, load-bearing)",
+    "bytes": 168637,
+    "sha256": "bfb13caf8c1c41883d0a4a77d832562fc37c64c5159c15072a533eeaef144fb2",
+    "downloaded": "2026-11-25"
+  }
+}
