@@ -9,9 +9,10 @@ AI-generated 3D models require extra scrutiny before printing. This guide covers
 1. [Before You Slice: Evaluating Printability](#before-you-slice-evaluating-printability)
 2. [Recommended Slicer Settings](#recommended-slicer-settings)
 3. [Common Issues with AI-Generated Geometry](#common-issues-with-ai-generated-geometry)
-4. [Material Recommendations](#material-recommendations)
-5. [Post-Processing Tips](#post-processing-tips)
-6. [Quick Checklist](#quick-checklist)
+4. [Moving Mechanisms](#moving-mechanisms)
+5. [Material Recommendations](#material-recommendations)
+6. [Post-Processing Tips](#post-processing-tips)
+7. [Quick Checklist](#quick-checklist)
 
 ---
 
@@ -30,24 +31,24 @@ Before exporting to STL, preview the model in OpenSCAD:
 
 ### Automated Checks
 
-```bash
-# Run the built-in printability check (if available)
-python main.py check output/stl/my_model.stl
+```cmd
+:: Validate watertightness, volume, connected shells, and dimensions
+.venv\Scripts\python -m scripts.validate_stl output\stl\my_model.stl
 
-# Or use admesh for quick analysis
-admesh output/stl/my_model.stl
+:: Render a four-view contact sheet and inspect it
+.venv\Scripts\python -m scripts.mesh_preview output\stl\my_model.stl
 ```
 
 ### What to Look For
 
 | Check                | What It Means                                           | Action If Failed          |
 |----------------------|---------------------------------------------------------|---------------------------|
-| Watertight mesh      | No holes in the surface                                 | Repair in Meshmixer       |
-| Manifold edges       | Every edge shared by exactly 2 faces                    | Re-generate or repair     |
+| Watertight mesh      | No holes in the surface                                 | Re-generate or run `scripts.edit_stl repair` |
+| One connected shell  | One printable is one closed solid                       | Union intended bodies or export parts separately |
 | Positive volume      | Model has inside and outside                            | Check normals direction   |
-| Min. wall thickness  | Walls ≥ 0.8mm for 0.4mm nozzle                         | Increase in parameters    |
+| Min. wall thickness  | Walls/features >= 1.2 mm for the canonical 0.4 mm-nozzle baseline | Increase the source parameter |
 | No self-intersection | Geometry doesn't pass through itself                    | Simplify boolean ops      |
-| Reasonable size       | Model fits on your print bed                            | Scale or adjust parameters|
+| Reasonable size      | Model fits on the print bed in its intended orientation | Split, scale, or adjust parameters |
 
 ---
 
@@ -110,7 +111,9 @@ These settings work well as starting points for AI-generated models:
 **Why it happens:** LLMs sometimes calculate wall thickness incorrectly, especially when subtracting shells.
 
 **Fix:**
-- Check that `wall_thickness` ≥ 2× nozzle diameter
+- Keep `wall_thickness` and ordinary features at or above the repo's
+  **1.2 mm canonical minimum** for a 0.4 mm nozzle, unless a documented coupon
+  on the target process proves a narrower feature is reliable
 - In slicer: enable "Detect thin walls" (PrusaSlicer) or "Print thin walls" (Cura)
 
 ### 3. Internal Geometry / Trapped Volumes
@@ -166,6 +169,52 @@ These settings work well as starting points for AI-generated models:
 - Use `$fa` and `$fs` instead of `$fn` for adaptive resolution
 
 ---
+
+## Moving Mechanisms
+
+Static validation is necessary but insufficient for gears, pins, cams, Geneva
+drives, and linkages. A mechanism that is clear at its home pose can collide a
+few degrees later.
+
+Follow [`mechanisms.md`](mechanisms.md) and add `assembly.py` beside the model's
+`model.py`. `PARTS` names the generated STLs, `pose(angle_rad)` returns a 4x4
+world transform for each part, and `PAIRS` is the complete checked set of
+`PairRule(a, b, min_clearance_mm)` entries. Run a full input cycle:
+
+```cmd
+.venv\Scripts\python -m scripts.assembly_check models\<name>\assembly.py
+```
+
+`scripts.build_model` also runs that check automatically when `assembly.py` is
+present. Set `"moving_assembly": true` in `params.json` so the build fails if
+the file is absent, and so its part paths must be outputs refreshed by that
+same run. A pair designed for surface contact can use 0 mm minimum clearance,
+but its intersection volume must still remain zero. If a pair intentionally
+overlaps or its contact is not meaningfully represented by the mesh, omit it
+from `PAIRS` only when that exclusion is explicit in `spec.md`.
+
+Before a full mechanism print:
+
+- Print a small coupon for bearing seats, pin holes, sliding fits, and gear
+  backlash. Fit values are process-specific; numbers in `mechanisms.md` are
+  qualified case studies, not defaults.
+- Inspect tooth phase and axis placement. Meshing gears share module and
+  pressure angle, and their centre distance must come from the same parameters
+  used to generate the teeth.
+- Check shaft/pin length in Z as well as planar clearance. A correct top view
+  can still strike the layer above or below.
+- For windows or channels that must pass through the part, create and inspect
+  a hole map alongside the ordinary preview:
+
+  ```cmd
+  .venv\Scripts\python -m scripts.holemap part.stl part_holemap.png --step 0.25
+  ```
+
+  This is sampled visual evidence, not proof of continuous clearance; inspect
+  it with the mesh preview and validator.
+
+- Write support requirements per printable part. Internal supports in an
+  assembled lattice or enclosed mechanism may be impossible to remove.
 
 ## Material Recommendations
 
@@ -225,12 +274,15 @@ Use this checklist before every print of an AI-generated model:
 - [ ] Imported into slicer without warnings
 - [ ] Dimensions match expectations (measure in slicer)
 - [ ] No red/error highlights in sliced preview
-- [ ] Wall thickness ≥ 0.8mm everywhere
+- [ ] Wall thickness and ordinary features >= 1.2 mm everywhere, or a narrower documented feature passed a target-process coupon
 - [ ] Overhangs have supports (or are < 45°)
 - [ ] First layer preview looks good (adequate bed contact)
 - [ ] Estimated print time is reasonable
 - [ ] Using appropriate material for the part's function
 - [ ] Brim enabled for first print of this design
+- [ ] Moving assembly passed a complete-cycle `scripts.assembly_check` sweep
+- [ ] Hardware fits/backlash were calibrated with coupons where critical
+- [ ] Critical through-openings were inspected with `scripts.holemap`
 
 > [!WARNING]
 > AI-generated models have a higher-than-average rate of subtle geometry errors. Always do a careful visual inspection of the sliced preview (layer-by-layer) before starting a long print. A 5-minute inspection can save hours of wasted filament.

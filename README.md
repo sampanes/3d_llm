@@ -1,6 +1,11 @@
 # 3D LLM — AI-Assisted STL Generation for 3D Printing
 
-Use various LLMs to reliably generate 3D-printable STL files through programmatic CAD pipelines (OpenSCAD and CadQuery). Instead of prompting an LLM for raw mesh data, this project asks models to write **CAD code** — OpenSCAD scripts or CadQuery Python — which is then compiled into watertight, printable STL files. The result is a repeatable, validated pipeline from natural-language description to physical print.
+Use various LLMs to reliably generate 3D-printable STL files through
+programmatic CAD pipelines (OpenSCAD, CadQuery, and the repo's SDF toolkit).
+Instead of prompting an LLM for raw mesh data, this project asks models to
+write reproducible geometry code, then validates and previews the resulting
+STLs. Moving mechanisms add reusable gear/Geneva math and a full-cycle
+assembly check, so a clean home pose is not mistaken for a working design.
 
 **Characters and animals** (Hello Kitty, a lion) come out of code as primitives stuck together. `AGENTS.md` § "Characters and animals" has the two routes: smooth SDF blends in this repo, or an image-to-3D model (Hunyuan3D-2 needs 6 GB of VRAM; TRELLIS.2 needs 24 GB) whose mesh comes back here for repair and scaling.
 
@@ -28,6 +33,9 @@ Use various LLMs to reliably generate 3D-printable STL files through programmati
 │   ├── openscad_runner.py    #   OpenSCAD CLI wrapper (Manifold backend)
 │   ├── sdf_kit.py            #   SDF toolkit (organic shapes)
 │   ├── organic.py            #   Skeletons, branches, voronoi lattices
+│   ├── mech/                 #   Gear + Geneva geometry and kinematics
+│   ├── assembly_check.py     #   Full-cycle collision/clearance sweep
+│   ├── holemap.py            #   Sampled top-view through-opening diagnostic
 │   ├── edit_stl.py           #   Mesh surgery (scale/hollow/cut/boolean/...)
 │   ├── mesh_tools.py         #   Shared mesh helpers (weld, IO, info)
 │   ├── mesh_preview.py       #   Contact-sheet PNG of any mesh
@@ -35,6 +43,7 @@ Use various LLMs to reliably generate 3D-printable STL files through programmati
 │   ├── validate_stl.py       #   STL validation & light repair
 │   └── gui_server.py         #   Local web workbench
 ├── models/                   # One folder per model: spec.md + params.json + model.py
+│   │                         #   Moving models also add assembly.py
 │   └── _template/            #   Self-documenting starting point — copy it
 ├── templates/                # Known-good OpenSCAD + CadQuery reference parts
 │   ├── openscad/
@@ -47,7 +56,7 @@ Use various LLMs to reliably generate 3D-printable STL files through programmati
 ├── experiments/              # Scratch space (STLs gitignored)
 ├── tests/                    # Unit tests (run: python -m unittest discover -s tests)
 ├── tools/openscad/           # Portable OpenSCAD + BOSL2 (gitignored; see setup_guide)
-└── docs/                     # setup_guide, organic_modeling, printing_guidelines, ...
+└── docs/                     # setup, organic modeling, mechanisms, printing, ...
 ```
 
 ---
@@ -107,6 +116,33 @@ copy .env.example .env        # Windows
 # 5. Generate your first STL (run as a module so `scripts/` imports resolve)
 python -m scripts.generate --prompt "A small box with a lid" --pipeline openscad
 ```
+
+### Moving mechanisms
+
+For gears, Geneva drives, cams, and linkages, start with
+[`docs/mechanisms.md`](docs/mechanisms.md) and the runnable BOSL2 reference
+[`templates/openscad/gear_pair_plate.scad`](templates/openscad/gear_pair_plate.scad).
+Use the calculations under `scripts.mech` instead of duplicating tooth and
+kinematic formulas in each model.
+
+A moving model defines `models/<name>/assembly.py`: `PARTS` maps stable names
+to its generated STLs, `pose(angle_rad)` returns a 4x4 transform for every
+part, and `PAIRS` lists the complete set of clearance/contact rules. The normal
+build runs this automatically when the file exists. Set
+`"moving_assembly": true` in `params.json` so a missing definition fails
+closed; assembly parts must also be STLs refreshed by that build. The check
+can also be run alone:
+
+```powershell
+.venv\Scripts\python -m scripts.build_model models\my_mechanism
+.venv\Scripts\python -m scripts.assembly_check models\my_mechanism\assembly.py
+.venv\Scripts\python -m scripts.holemap models\my_mechanism\output\plate.stl models\my_mechanism\output\plate_holemap.png --step 0.25
+```
+
+Hardware fits and backlash depend on the printer, material, orientation, and
+measured hardware. The values in the mechanism guide are explicitly case-study
+starting points: print a coupon and record the calibrated numbers in
+`params.json` and `spec.md`.
 
 ---
 

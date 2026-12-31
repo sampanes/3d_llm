@@ -1,0 +1,50 @@
+{
+  "name": "p1s",
+  "machine": "Bambu Lab P1S",
+  "slicer": "BambuStudio 01.06.09.02",
+  "source": "P1S_3DBenchy by Creative Tools_PLA.gcode",
+  "extraction": "config_block",
+  "nozzle_diameter_mm": 0.4,
+  "layer_height_mm": 0.25,
+  "initial_layer_height_mm": 0.25,
+  "line_width_mm": 0.5,
+  "wall_loops": 3,
+  "top_layers": 3,
+  "bottom_layers": 3,
+  "infill_density": "15%",
+  "infill_pattern": "tri-hexagon",
+  "speeds_mm_s": {
+    "outer_wall": 160.0,
+    "inner_wall": 500.0,
+    "sparse_infill": 500.0,
+    "solid_infill": 120.0,
+    "top_surface": 80.0,
+    "initial_layer": 150.0,
+    "travel": 500.0
+  },
+  "accel_mm_s2": {
+    "default": 20000.0,
+    "outer_wall": 5000.0,
+    "inner_wall": null,
+    "initial_layer": 5000.0,
+    "travel": null
+  },
+  "temps_c": {
+    "nozzle": 220.0,
+    "nozzle_initial": 220.0,
+    "bed": 55.0,
+    "bed_initial": 55.0
+  },
+  "filament": {
+    "type": "PLA",
+    "diameter_mm": 1.75,
+    "flow_ratio": 0.98,
+    "max_volumetric_speed": 99.0
+  },
+  "info": {
+    "time": "20m 43s; total estimated time: 26m 27s",
+    "layers": 192,
+    "bed_plate": "Textured PEI Plate"
+  },
+  "notes": []
+}

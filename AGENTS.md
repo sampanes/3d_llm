@@ -33,6 +33,10 @@ machine (Windows 10, Python 3.11 venv at `.venv`, portable OpenSCAD in
    (seconds–tens of seconds), final export at 0.4–0.5 (a minute or two).
 7. Run everything through the venv interpreter: `.venv\Scripts\python`.
    Never install packages globally; never assume `python` on PATH is the venv.
+8. **Moving assemblies must pass a full-cycle check.** A valid STL and a clean
+   home pose do not prove that gears, cams, pins, or linkages clear in motion.
+   Add `assembly.py` beside `model.py`; `build_model` runs it automatically.
+   See `docs/mechanisms.md` for the contract and calibration workflow.
 
 ---
 
@@ -69,12 +73,14 @@ add-ons are worth anything, is in `docs/resources.md` under "Neural 3D Generatio
 
 | Request smells like… | Use | Why |
 |---|---|---|
-| Boxes, brackets, mounts, enclosures, threads, gears | **OpenSCAD** (`templates/openscad/`, BOSL2 is bundled) | LLMs write it fluently; compiles in ms with the Manifold backend |
+| Boxes, brackets, mounts, enclosures, threads, individual gears | **OpenSCAD** (`templates/openscad/`, BOSL2 is bundled) | LLMs write it fluently; compiles in ms with the Manifold backend |
+| Gear trains, Geneva drives, cams, moving linkages | **OpenSCAD/BOSL2** for solids + **`scripts.mech`** for kinematics + **`scripts.assembly_check`** for the full motion | Exact tooth/axis math and a complete-cycle collision/clearance sweep; see `docs/mechanisms.md` |
 | Precise mechanical part needing fillets/chamfers/STEP export | **CadQuery** (`templates/cadquery/`) | Real B-rep kernel, exact dims, `.fillet()` |
 | Coral, antlers, bones, plants, blobby/grown/melted anything | **SDF toolkit** (`scripts/sdf_kit.py` + `scripts/organic.py`) | Smooth blending, noise, branching — impossible in CSG |
 | Voronoi lattice / open-cell shells (vases, lamps, "skeleton" surfaces) | **SDF toolkit**: `og.voronoi_lattice` (worked example: `models/voronoi_funnel/`) | Round struts along Voronoi cell edges on any revolved surface |
 | Carved ornament on flat panels (scrollwork, tracery, roses), or relief traced from a picture | **Relief kit** (`scripts/ornament.py`, `scripts/trace_relief.py`, `scripts/relief_mesh.py`) | One colour swap per panel, print-safe line widths; worked example: `models/gothic_vanity/` |
 | "Edit this STL" (scale, hollow, cut, repair, merge) | **`scripts/edit_stl.py`** | Works on any mesh, no source needed |
+| Flat extruded part (bracket, hook, holder): bend it, add sideways trapped nuts, or measure a heat-gunned test print | **`scripts/profile2d.py bend`**, **`scripts/nut_slot.py`**, **`scripts/photo_fit.py`** | Edits the 2D outline instead of the mesh; nut_slot prints the `--pause` Z; photo_fit registers a top-down photo to the STL and reports how far a region turned |
 | A recognizable character or animal (Hello Kitty, a lion), anything that must look like a reference | **SDF kit with smooth blends** for simple ones, else **image-to-3D** (Hunyuan3D-2, TRELLIS.2), then repair/scale here. See "Characters and animals" above | Parametric code can't do likeness |
 
 Mixing is normal: grow an organic SDF part, then boolean a CadQuery-precise
@@ -87,25 +93,35 @@ mount onto it with `edit_stl boolean`.
 ```
 1. CAPTURE   Write models/<name>/spec.md — plain-language description,
              a table of hard dimensions with tolerances, look references,
-             print notes. If the user gave images, list them here.
+             print notes. For moving models, also list every part, axis,
+             hardware fit, motion range, and checked pair. If the user gave
+             images, list them here.
 2. PARAMS    Put every number you might tune into params.json.
+             Set moving_assembly=true for every moving mechanism; this makes
+             a missing assembly.py a build failure instead of a silent skip.
              Every STL must be one connected body. A part that is several
              pieces on purpose (inlay islands, a strip of coupon tabs) goes in
              "multi_body": {"<stl stem>": "<why>"}; each body must still be
              watertight.
 3. GENERATE  Write model.py (start from models/_template/). Read params.json,
              build the shape, enforce hard dims via envelope/primitives,
-             self-check dims before export, write STL to output/.
+             self-check dims before export, write STL to output/. Moving
+             models also define PARTS + pose(angle_rad) in assembly.py.
 4. BUILD     .venv\Scripts\python -m scripts.build_model models\<name>
-             → runs model.py, validates every STL, renders preview PNGs,
-             writes output/report.json. Non-zero exit = not done.
+             -> runs model.py, validates every STL refreshed by that run,
+             renders preview PNGs,
+             runs assembly.py when present, requires its PARTS to be current
+             outputs, writes output/report.json.
+             Non-zero exit = not done.
 5. LOOK      Open output/<name>_preview.png (agents: use your image input).
-             Compare silhouette, proportions, detail against spec.md.
+             Compare silhouette, proportions, detail against spec.md. Inspect
+             all printable parts and use a hole map for critical through-cuts.
 6. ITERATE   Adjust params.json (or model.py), go to 4. Coarse voxel while
              iterating; final voxel for the last pass.
-7. DONE when build_model prints ALL CHECKS PASSED, dims are within spec
-             tolerance, and the preview matches the spec visually.
-             Tell the user the STL path + final dims + tri count.
+7. DONE when build_model prints ALL CHECKS PASSED, dims are within spec,
+             the preview matches visually, and any assembly sweep passes.
+             Tell the user the STL path + final dims + tri count; for moving
+             models, also report the assembly-check result.
 ```
 
 For **image-reference requests** ("make an antler like these photos"): put the
@@ -134,11 +150,17 @@ your preview renders against the refs side by side.
 | `.venv\Scripts\python -m scripts.edit_stl convert FILE -o out.3mf` | STL/OBJ/PLY/GLB/3MF conversion |
 | `.venv\Scripts\python -m scripts.openscad_runner render F.scad -o F.stl` | Compile OpenSCAD (portable binary, BOSL2 include path, Manifold backend — automatic) |
 | `.venv\Scripts\python -m scripts.openscad_runner check F.scad` | Syntax-check a .scad without rendering |
+| `.venv\Scripts\python -m scripts.assembly_check models\<name>\assembly.py` | Sweep a moving assembly through a complete cycle and check its declared `PairRule`s (`build_model` also runs this automatically) |
+| `.venv\Scripts\python -m scripts.holemap FILE.stl holemap.png --step 0.25` | Sampled top-view diagnostic for through-openings: white pixels have no sampled surface on the vertical ray; inspect it as evidence, not proof |
 | `.venv\Scripts\python -m scripts.generate -p "..." --llm anthropic` | Tier B: API-driven generation (needs key in `.env`); `--pipeline sdf` for organic shapes; `--image photo.jpg` sends reference image(s) the LLM sees |
 | `.venv\Scripts\python -m scripts.gui_server` | Local web workbench: 3D viewer, command builder, job runner, prompt+image generation (see `docs/gui_guide.md`) |
 
 CadQuery scripts are plain Python: `.venv\Scripts\python my_part.py`
 (export with `cq.exporters.export(result, "part.stl")`).
+
+Mechanism scripts import the tested calculations under `scripts.mech` rather
+than reimplementing gear/Geneva formulas in each model. The complete workflow,
+fit qualifications, and `assembly.py` schema are in `docs/mechanisms.md`.
 
 ---
 
@@ -215,9 +237,12 @@ to_tri(solid(m)).export("relief.stl")
 - Flat bottom at z=0 for bed adhesion; avoid >45° unsupported overhangs where
   cheap to do so (near-vertical growth, taper *inward* going up)
 - Mating parts: 0.2 mm clearance per side
+- Hardware fits and gear backlash are printer/material-specific: print a
+  coupon, put the calibrated value in `params.json`, and document it in
+  `spec.md`; values in `docs/mechanisms.md` are case-study starting points
 - `hollow` creates sealed cavities — boolean-subtract a drain cylinder for
   resin printing
-- Note the intended print orientation in spec.md
+- Note the intended print orientation (and supports per part) in spec.md
 
 ---
 
@@ -243,6 +268,9 @@ to_tri(solid(m)).export("relief.stl")
 | Tubes look like stacked beads | Too few path steps / too much wander — raise `steps`, lower `wander` |
 | OpenSCAD output garbled / UnicodeEncodeError | Don't print `→`/`✓` to Windows consoles; ASCII only in CLI output |
 | `cq` import slow first time | Normal (OCP loads ~5 s); subsequent imports are faster |
+| `trimesh.load("x.3mf")` -> `No module named 'lxml'` | The venv has no lxml. Use `scripts.mesh_tools.load_mesh` / `load_3mf` (stdlib reader: components, transforms, units); `edit_stl info/convert` already do |
+| Using an official third-party standard (openGrid, Gridfinity...) | Vendor the upstream files unmodified with sha256 + license (worked example: `models/opengrid_tile/`, `fetch_upstream.py`); don't re-model the interface |
+| Mechanism clears at rest but jams later | Add/repair `assembly.py`; declare the complete checked pair set and sweep the full input cycle (see `docs/mechanisms.md`) |
 
 ---
 
@@ -274,12 +302,14 @@ and use the toolbox above. Tier B exists for batch jobs
 
 ```
 models/          one folder per model: spec.md + params.json + model.py + output/
+                 moving models also add assembly.py
 models/_template self-documenting starting point — copy it
 scripts/         all tooling (toolbox above) — importable package
+scripts/mech/    reusable gear and Geneva geometry/kinematics
 templates/       known-good OpenSCAD + CadQuery reference parts
 prompts/         system prompts / few-shot examples for Tier B
 tools/openscad/  portable OpenSCAD 2025.08.04 + BOSL2 (gitignored; see setup guide)
-docs/            setup_guide, organic_modeling cookbook, printing_guidelines, resources
+docs/            setup, organic modeling, mechanisms, printing guidance, resources
 stl_library/     curated, print-tested STLs (committed)
 experiments/     scratch space (STLs gitignored)
 output/          Tier B pipeline outputs (gitignored)

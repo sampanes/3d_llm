@@ -1,4 +1,6 @@
 {
+  "moving_assembly": false,
+
   "width_mm": 40.0,
   "depth_mm": 30.0,
   "height_mm": 20.0,

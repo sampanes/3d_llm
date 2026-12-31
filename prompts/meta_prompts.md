@@ -197,7 +197,7 @@ Check for ALL of the following and report issues found:
 
 ## Printability Checks
 - [ ] Minimum wall thickness ≥ 1.2mm everywhere
-- [ ] Minimum feature size ≥ 0.8mm
+- [ ] Minimum ordinary feature size >= 1.2mm (or a narrower exception is backed by a target-process coupon)
 - [ ] No unsupported overhangs > 45° from vertical
 - [ ] Flat bottom surface for bed adhesion
 - [ ] No bridging spans > 30mm without support

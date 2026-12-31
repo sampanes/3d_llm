@@ -26,7 +26,67 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 
+def _3mf_transform(s: Optional[str]) -> np.ndarray:
+    """3MF 'transform' attr (12 numbers, row-vector 3x4) -> 4x4 column matrix."""
+    t = np.eye(4)
+    if s:
+        v = [float(x) for x in s.split()]
+        t[:3, :3] = np.array(v[:9]).reshape(3, 3).T
+        t[:3, 3] = v[9:12]
+    return t
+
+
+def load_3mf(path) -> trimesh.Trimesh:
+    """Read a 3MF core-spec file with the stdlib XML parser.
+
+    trimesh's 3MF loader needs lxml, which the venv does not carry. This
+    handles mesh objects, component objects, build-item transforms and the
+    model unit; materials/colours are ignored. Every build item is merged
+    into one mesh (bodies stay separate components).
+    """
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    scale = {"micron": 0.001, "millimeter": 1.0, "centimeter": 10.0,
+             "inch": 25.4, "foot": 304.8, "meter": 1000.0}
+    with zipfile.ZipFile(str(path)) as z:
+        name = next((n for n in z.namelist() if n.lower() == "3d/3dmodel.model"), None)
+        if name is None:
+            raise ValueError(f"{path}: no 3D/3dmodel.model part")
+        root = ET.fromstring(z.read(name))
+    ns = {"c": root.tag.split("}")[0].strip("{")}
+    unit = scale.get(root.get("unit", "millimeter"), 1.0)
+    objects = {o.get("id"): o for o in root.iterfind("c:resources/c:object", ns)}
+
+    def build(oid: str, tf: np.ndarray, out: list) -> None:
+        o = objects[oid]
+        mesh = o.find("c:mesh", ns)
+        if mesh is not None:
+            v = np.array([[float(e.get(k)) for k in "xyz"]
+                          for e in mesh.iterfind("c:vertices/c:vertex", ns)])
+            f = np.array([[int(e.get(k)) for k in ("v1", "v2", "v3")]
+                          for e in mesh.iterfind("c:triangles/c:triangle", ns)])
+            m = trimesh.Trimesh(v, f, process=False)
+            m.apply_transform(tf)
+            out.append(m)
+        for c in o.iterfind("c:components/c:component", ns):
+            build(c.get("objectid"), tf @ _3mf_transform(c.get("transform")), out)
+
+    parts: list = []
+    for item in root.iterfind("c:build/c:item", ns):
+        build(item.get("objectid"), _3mf_transform(item.get("transform")), parts)
+    if not parts:
+        raise ValueError(f"No geometry in {path}")
+    m = trimesh.util.concatenate(parts)
+    if unit != 1.0:
+        m.apply_scale(unit)
+    m.merge_vertices()
+    return m
+
+
 def load_mesh(path) -> trimesh.Trimesh:
+    if str(path).lower().endswith(".3mf"):
+        return load_3mf(path)
     m = trimesh.load(str(path), force="mesh")
     if m.is_empty:
         raise ValueError(f"No geometry in {path}")

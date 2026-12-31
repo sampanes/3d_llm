@@ -1,0 +1,52 @@
+{
+  "name": "ender3_v2",
+  "machine": "Marlin printer (measured)",
+  "slicer": "Cura_SteamEngine 5.3.0",
+  "source": "sample part, Cura 5.3",
+  "extraction": "measured",
+  "nozzle_diameter_mm": null,
+  "layer_height_mm": 0.2,
+  "initial_layer_height_mm": null,
+  "line_width_mm": null,
+  "wall_loops": null,
+  "top_layers": null,
+  "bottom_layers": null,
+  "infill_density": null,
+  "infill_pattern": null,
+  "speeds_mm_s": {
+    "outer_wall": 22.0,
+    "inner_wall": 25.1,
+    "sparse_infill": 40.0,
+    "solid_infill": null,
+    "top_surface": 16.4,
+    "initial_layer": 15.0,
+    "travel": 150.0
+  },
+  "accel_mm_s2": {
+    "default": null,
+    "outer_wall": null,
+    "inner_wall": null,
+    "initial_layer": null,
+    "travel": null
+  },
+  "temps_c": {
+    "nozzle": 215.0,
+    "nozzle_initial": null,
+    "bed": 50.0,
+    "bed_initial": null
+  },
+  "filament": {
+    "type": null,
+    "diameter_mm": 1.75,
+    "flow_ratio": null,
+    "max_volumetric_speed": null
+  },
+  "info": {
+    "time": "11h 39m 4s",
+    "filament_used": "27.7895m"
+  },
+  "notes": [
+    "Speeds/temps MEASURED from motion (no settings block in this g-code). Speeds are top commanded feedrate per feature; 'top_surface' is Cura's SKIN (top+bottom); 'solid_infill' is not distinguished by Cura.",
+    "No M204 in file -> acceleration is the firmware default."
+  ]
+}

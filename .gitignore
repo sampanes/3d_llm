@@ -23,6 +23,9 @@ experiments/_gui_debug/
 # Personal print collection - not part of the toolkit, names are personal
 gcode_examples/
 
+# Private local scratch material (printer files, reference images, notes)
+no_track_scratchpad/
+
 # Model build outputs (regenerable from model.py + params.json)
 models/*/output/
 
