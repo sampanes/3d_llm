@@ -1,7 +1,7 @@
 """Lacquer vanity: the gothic_vanity organizer in a Chinese lacquerware style.
 
 Only the ornament is new.  Joints, slots, brush blocks and twist locks come unchanged from ../gothic_vanity, so
-blocks, liners and plates fit both.  The overrides sit at import level because the carving workers import this file.
+blocks and liners fit both.  The overrides sit at import level because the carving workers import this file.
 Three filaments, still two swaps: BASE (black), CARVING (gold, on the panels), TRIM (red: edges, rims, toppers)."""
 import math
 import sys

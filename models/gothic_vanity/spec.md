@@ -69,8 +69,8 @@ brushes = one new block, not a new body. All blocks share one outside, so any la
 
 The same block as one OpenSCAD file for MakerWorld's Parametric Model Maker: type hole sizes per row ("10, 10, 14x8"), it spaces and
 centres them, narrows the gaps when a row is full, and shows a sign instead of a block when they cannot fit. The outside is copied from
-`blocks.py` by number: after changing that file run `check_maker.py`, which compares both and tries 21 inputs. Not published;
-first confirm the fit of a printed block.
+`blocks.py` by number: after changing that file run `check_maker.py`, which compares both and tries 21 inputs. Submitted to
+MakerWorld with the organizer on 2026-12-30.
 
 ## Brush height
 
