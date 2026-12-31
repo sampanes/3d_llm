@@ -42,8 +42,15 @@ Order: arcades, wall 2 + frame, side panels, front, back, caps, tubes, rims, blo
 on any overlap, then pushes every part 1 mm in six directions. The slots of the rails run out through the lower edge of the
 panels; that is on purpose. The sockets are open to the ground: `print/liner_through.stl` is a tube without a floor for a very tall brush.
 
-Clearances per side: dovetails 0.15 or less, panel tongues and rims 0.10, twist lock 0.15. A printed corner of the
-body was tried with the real pink parts (2026-12-29) and judged good. Not yet tried in plastic: rails, channel, frames, blocks.
+Clearances per side: dovetails 0.15 or less, rims and short tongues 0.10, twist lock 0.15.
+
+First full print (2026-12-30): goes together; dovetail rails good, front panel (12 mm of groove) good. The back panel stuck
+half way: 0.10 is too tight over 90 mm of groove, because drag adds up with the length. Changed since, NOT yet printed:
+
+- The grooves in the two rear posts have 0.25 to 0.30 air, and small round reliefs in their deep corners (`roomy()`).
+- Only the lowest `groove_snug_mm` (10) keep 0.10; a pad one layer thick near the top of the tongue (`tongue_pads()`)
+  fills the wide part there. So the panel runs free and both ends get snug together in the last 10 mm.
+- Panels without pads fit the new body. Panels WITH pads do not fit a body from before this change (commit 43ef7e8).
 
 ## Drop-in brush blocks (`blocks.py`)
 

@@ -276,6 +276,8 @@ def make_panel(name, design, frame, pockets=(), mirror=False):
         black = bevelled(outline)
     for q in pockets:
         black = black - q
+    for q in tongue_pads(key):
+        black = black + flip(extrude(q, PAD + 0.5, T - 0.5))
     pink = flip(CARVED[key].translate((0, 0, T)))
     put(f"{name}_black", "black", black, frame)
     put(f"{name}_pink", "pink", pink, frame)
@@ -505,6 +507,39 @@ def flute(th, amt):
     return amt * (np.abs(np.cos(4 * th)) - 0.62)
 
 
+PAD = tr.LAYER                                       # one print layer on the front of a panel's tongue, near its top
+
+
+def roomy(sx, r_in, z0, top):
+    """The rear posts' grooves are about 90 long, and drag adds up over the length: above the snug bottom they are
+    wide, with a small round relief in both deep corners.  The PAD on the panel fills the wide part at the top, so
+    the panel runs free and both ends get snug together over the last bit."""
+    w, out = P["long_groove_clear_mm"], []
+    lo, hi = 1.0 - w, 4.0 + C + PAD                          # behind the panel; in front of it, pad included
+    for turn in (False, True):                               # side panel's groove; back panel's groove
+        def bar(a, b, za, zb):
+            c = cube(-8.5, a, za, -r_in, b, zb)              # runs along -x; mirrored into place below
+            return c.transform(np.array([[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0]], float)) if turn else c
+        g = M.hull(bar(1.0 - C, 4.0 + C, z0, z0 + 0.01) + bar(lo, hi, z0 + 2, z0 + 2.01)) + bar(lo, hi, z0 + 2, top + 0.01)
+        for v, r in ((1.0 - C, 0.4), (4.0 + C, 0.2)):        # the snug part too; the reeds leave little wall in front
+            p = (v, -r_in) if turn else (-r_in, v)
+            g = g + M.cylinder(z0 + 3 - 10.5, r, r, 24).translate((*p, 10.5))
+        for v in (lo, hi):
+            p = (v, -r_in) if turn else (-r_in, v)
+            g = g + M.cylinder(top + 0.01 - z0 - 2, 0.4, 0.4, 24).translate((*p, z0 + 2))
+        out.append(g)
+    g = out[0] + out[1]
+    return g if sx > 0 else g.mirror((1, 0, 0))
+
+
+def tongue_pads(key):
+    """Where the tongues in the rear posts are one layer thicker (hidden inside the post, below the pink strip)."""
+    ends = [(s, G.HX) for s in (-1, 1)] if key == "back" else [(1, G.HY)] if key == "side" else []
+    z1 = G.SIDE_TOP - 3.0 if key == "back" else G.Z_HIGH - 4.0      # the right post is cut away for the block's lid above that
+    z0 = z1 - P["groove_snug_mm"] + 1
+    return [Polygon([(s * (h - 0.1), z0), (s * (h - 0.1), z1), (s * (h - 1.8), z1), (s * (h - 1.8), z0 + 1.7)]) for s, h in ends]
+
+
 def post(sx, sy):
     """(corner post with its stud, grooves for the two panels): part of the body.  The front ones end under the floor's
     level, there a candlestick twists on; the rear ones run up to the toppers."""
@@ -522,6 +557,8 @@ def post(sx, sy):
     yy, xx = sorted((-sy * r_in, -sy * 14)), sorted((-sx * r_in, -sx * 14))
     cuts = cube(gx[0], yy[0], g0, gx[1], yy[1], top + 40) + cube(xx[0], gy[0], g0, xx[1], gy[1], top + 40)
     cuts = cuts + cube(gx[0] - 0.4, yy[0], top - 0.8, gx[1] + 0.4, yy[1], top + 1) + cube(xx[0], gy[0] - 0.4, top - 0.8, xx[1], gy[1] + 0.4, top + 1)   # lead-in
+    if sy > 0:
+        cuts = cuts + roomy(sx, r_in, g0 + P["groove_snug_mm"], top)
     at = (sx * G.XC, sy * G.YC, 0)
     return (s + stud().translate((0, 0, top))).translate(at), cuts.translate(at)
 

@@ -18,6 +18,8 @@
   "panel_thick_mm": 3.0,
   "post_radius_mm": 8.0,
   "joint_clear_mm": 0.10,
+  "long_groove_clear_mm": 0.25,
+  "groove_snug_mm": 10.0,
   "oval_rim_clear_mm": 0.10,
   "tongue_mm": 3.7,
   "relief_wall_mm": 1.4,
