@@ -25,7 +25,7 @@ def to_tri(man):
 
 def solid(man):
     """Collapse sliver edges until the mesh survives the float32 STL round trip."""
-    for tol in (0.0, 0.003, 0.006, 0.01, 0.015, 0.02):
+    for tol in (0.0, 0.003, 0.006, 0.01, 0.015, 0.02, 0.03):
         c = man if tol == 0 else man.simplify(tol)
         t = to_tri(c)
         r = trimesh.Trimesh(np.asarray(t.triangles, np.float32).reshape(-1, 3), np.arange(len(t.faces) * 3).reshape(-1, 3))
